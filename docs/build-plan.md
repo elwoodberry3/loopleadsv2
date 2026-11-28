@@ -12,7 +12,7 @@ Labels: APPROVED, PROPOSED, OPEN. Nothing here decides an OPEN item.
 | --- | --- | --- | --- |
 | D1 | One name for the free product | Phase 2a (landing copy) | OPEN |
 | D2 | Database host | Phase 1 slice 1.3 | APPROVED: Supabase Postgres |
-| D3 | ORM and migration tool (Drizzle proposed) | Phase 1 slice 1.3 | OPEN |
+| D3 | ORM and migration tool | Phase 1 slice 1.3 | APPROVED (2026-11-28): Drizzle |
 | D4 | n8n in or out of the scan pipeline | Phase 2b | OPEN |
 | D20 | Auth: Supabase Auth vs a separate library | Phase 4 | OPEN |
 | — | File storage: Supabase Storage vs another private store | Phase 3 | OPEN |
@@ -29,7 +29,7 @@ The full list (D1–D24) is in section 13 of the assessment.
 Goal: a scaffolded app with tokens, CI, the versioned report contract and a database
 connection, with no external services and no product features.
 
-### Slice 1.1 — Scaffold, tokens, CI (can start now)
+### Slice 1.1 — Scaffold, tokens, CI (done, PR #2)
 
 - Next.js (latest stable, App Router, strict TypeScript, `src/`), pnpm, ESLint, Prettier.
 - Tailwind theme from the approved tokens in `src/styles/`; proposed extensions
@@ -41,7 +41,7 @@ connection, with no external services and no product features.
 
 Acceptance: all four checks pass locally and in CI; empty home page passes an axe check.
 
-### Slice 1.2 — Report contract and fixtures (can start now)
+### Slice 1.2 — Report contract and fixtures (done, PR #2)
 
 - `src/contracts/report-snapshot.ts`: Zod schema v1 for the canonical snapshot (metadata,
   scope, methodology version, score and benchmark, mention and first-choice frequency,
@@ -58,7 +58,7 @@ Acceptance: unit tests prove the fixture validates, nulls stay null, and the fre
 projection contains no premium keys (deep key scan). Preview reads correctly with
 JavaScript off and at 360 px width.
 
-### Slice 1.3 — Database foundation (needs D3)
+### Slice 1.3 — Database foundation (funnel Slice 0, in review)
 
 - Supabase projects for local/preview and production (separate).
 - ORM and migrations per D3. First migration: `organization`, `user`, `membership`,
@@ -69,7 +69,7 @@ JavaScript off and at 360 px width.
 Acceptance: migrations apply and roll back cleanly on a fresh database; a test proves a
 query without an organization scope is rejected.
 
-### Slice 1.4 — Decision records
+### Slice 1.4 — Decision records (funnel Slice 0, in review)
 
 - `docs/decisions/ADR-0001-stack.md` (approved vs proposed choices).
 - `docs/decisions/ADR-0002-database.md` (Supabase, ORM, RLS approach).
