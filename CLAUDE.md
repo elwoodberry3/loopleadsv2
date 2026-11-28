@@ -1,0 +1,98 @@
+# CLAUDE.md — LoopLeads
+
+LoopLeads gives local service businesses (HVAC, plumbing, contractors) a free Local
+Visibility Report on how they show up in Google and AI assistants, then sells optional
+paid analysis and help. Read `docs/build-plan.md` for the phase you are working in.
+
+## Current state
+
+- Phase 0 (discovery) is done. Phase 1 (foundation) has not started.
+- There is **no application code yet**. The commands below apply once Phase 1 scaffolds the app.
+- Full assessment: Engineering Readiness Assessment (Claude Doc, 2026-11-28), linked from `docs/build-plan.md`.
+
+## Decisions
+
+Labels: APPROVED (owner decided), PROPOSED (recommended, not approved), OPEN (undecided).
+Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop and ask.
+
+| Area | Choice | Status |
+| --- | --- | --- |
+| Framework | Next.js, TypeScript, Tailwind CSS | APPROVED |
+| Hosting | Vercel | APPROVED |
+| Email / CRM / payments | Resend / HubSpot / Stripe | APPROVED |
+| Database host | Supabase Postgres | APPROVED (2026-11-28) |
+| Next.js mode | App Router, strict TypeScript | PROPOSED |
+| ORM and migrations | Drizzle | PROPOSED (OPEN) |
+| Auth and file storage | Supabase Auth/Storage vs separate library and store | OPEN |
+| Background jobs | Durable workflow service (Inngest or Trigger.dev) | PROPOSED |
+| n8n | Not in the core scan pipeline | OPEN |
+| Free product name | "Free Local Visibility Report" suggested | OPEN |
+| Paid tiers and prices | Prototype tiers $79 / $297 / $149 mo / $497 mo | OPEN (draft only) |
+| Scoring formula | None approved | OPEN |
+| AI surfaces measured | None confirmed | OPEN |
+
+## Commands (after Phase 1 scaffolding)
+
+```bash
+pnpm install
+pnpm dev          # local dev server
+pnpm lint
+pnpm typecheck    # tsc --noEmit, strict
+pnpm test         # unit + integration (Vitest)
+pnpm build        # production build
+```
+
+All four of lint, typecheck, test and build must pass before a PR is ready. Never disable
+a rule, skip a test or loosen `tsconfig` to make a check pass.
+
+## Architecture rules
+
+Modular monolith. Layout:
+
+```
+src/app/            routes and pages only
+src/components/ui/  shared UI (button, field, card, gauge, table, dialog, status)
+src/domain/         pure logic: scoring, entitlements, report projections (no I/O)
+src/use-cases/      orchestration: intake, start scan, fulfil purchase
+src/server/         db/, auth/, jobs/
+src/integrations/   one folder per provider (stripe, resend, hubspot, places, ai-surfaces/*)
+src/contracts/      Zod schemas shared by server and client
+src/styles/         design tokens
+tests/              unit/, integration/, e2e/, fixtures/
+docs/decisions/     architecture decision records
+```
+
+- Imports flow `app → use-cases → domain | server | integrations`. `domain` has no side effects.
+- Server components by default; client components only for real interaction.
+- Validate every external input and provider response with Zod.
+- Long work (scans, PDFs) runs in durable jobs, never inside a web request.
+
+## Never do
+
+- Never send premium report data to a browser that is not entitled to it. CSS blur is not access control. Build the free projection on the server.
+- Never hardcode prototype values (Ridgeline Air & Heat, DeSoto, score 23, leader 78, 4.6 stars, 38 reviews). They live only in `tests/fixtures/`.
+- Never fabricate or simulate AI answers, mentions, citations, reviews or provider results, and never present an estimate as an observation.
+- Never store an unknown value as 0. Use `null` plus a reason. A failed request is not a "not mentioned".
+- Never trust prices, entitlements or payment status from the client or a return URL. Only a verified Stripe webhook grants access.
+- Never commit secrets or `.env` files, or put secrets in logs, prompts or memory. Keep `.env.example` names-only.
+- Never guarantee rankings, leads, revenue or AI recommendations in UI copy.
+
+## Data and evidence
+
+- Every report metric carries an evidence label: `OBSERVED`, `ESTIMATED` or `UNAVAILABLE`, plus source and timestamp.
+- Report snapshots are immutable and versioned; web and PDF render from the same snapshot.
+- Every customer-owned row has an `organization_id`; every protected query is scoped by verified membership. Deny by default.
+
+## Design
+
+- Tokens from the approved palette: navy.900 #121627, navy.700 #1C2333, slate.500 #38434F, orange.500 #E07A40, ivory.500 #DAD4BE, neutral.200 #E9ECEA, neutral.100 #F6F4EF, neutral.0 #FFFFFF. Define them once in `src/styles/`.
+- Do not recolor the logo SVG (#E07A3F, #38434F).
+- White text on #E07A40 is 2.99:1 and fails WCAG AA. Use navy text on orange (6.01:1).
+- Target WCAG 2.2 AA, mobile-first, visible focus, reduced motion. Report numbers must render without JavaScript.
+
+## Workflow
+
+- Work on a `claude/` branch and open a PR. Never push to `main`.
+- Use plan mode for anything touching scoring, payments, auth or the database schema, and get approval first.
+- Ask for explicit permission before: merging, production deploys, live Stripe keys, emailing real customers, destructive migrations, or any external write.
+- Finish each task with a readout: files changed, exact check output, what was not verified, what is blocked.

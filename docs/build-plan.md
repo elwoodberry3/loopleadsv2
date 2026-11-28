@@ -1,0 +1,132 @@
+# LoopLeads build plan
+
+Status as of 2026-11-28. Source: Engineering Readiness Assessment (Phase 0),
+https://claude.ai/artifact/9qWBogxLxWkigzoR5Sx9Hf
+
+Each phase is a testable vertical slice. A phase starts only when its gate is met.
+Labels: APPROVED, PROPOSED, OPEN. Nothing here decides an OPEN item.
+
+## Open decisions that gate work
+
+| ID | Decision | Blocks | Status |
+| --- | --- | --- | --- |
+| D1 | One name for the free product | Phase 1 slice 1.3 (copy), Phase 2a | OPEN |
+| D2 | Database host | Phase 1 slice 1.2 | APPROVED: Supabase Postgres |
+| D3 | ORM and migration tool (Drizzle proposed) | Phase 1 slice 1.2 | OPEN |
+| D4 | n8n in or out of the scan pipeline | Phase 2b | OPEN |
+| D20 | Auth: Supabase Auth vs a separate library | Phase 4 | OPEN |
+| — | File storage: Supabase Storage vs another private store | Phase 3 | OPEN |
+| D7 | Which AI surfaces the free report measures, and how | Phase 2b | OPEN |
+| D11 | Cost ceiling per free and paid report | Phase 2b | OPEN |
+| D8 | Scoring spec v0 | Phase 3 | OPEN |
+| D12–D14 | Launch tiers, prices, entitlement matrix | Phase 4 | OPEN |
+| D15 | Account before or after payment | Phase 4 | OPEN (after payment proposed) |
+
+The full list (D1–D24) is in section 13 of the assessment.
+
+## Phase 1 — Foundation and contracts
+
+Goal: a scaffolded app with tokens, CI, the versioned report contract and a database
+connection, with no external services and no product features.
+
+### Slice 1.1 — Scaffold, tokens, CI (can start now)
+
+- Next.js (latest stable, App Router, strict TypeScript, `src/`), pnpm, ESLint, Prettier.
+- Tailwind theme from the approved tokens in `src/styles/`; proposed extensions
+  (orange.600, orange.100, good, bad) marked PROPOSED in comments.
+- Inter and Inter Tight via `next/font`.
+- Folder layout and import rule from `CLAUDE.md`, enforced by lint.
+- GitHub Actions: install, lint, typecheck, test (Vitest), build.
+- `.env.example` with names only.
+
+Acceptance: all four checks pass locally and in CI; empty home page passes an axe check.
+
+### Slice 1.2 — Report contract and fixtures (can start now)
+
+- `src/contracts/report-snapshot.ts`: Zod schema v1 for the canonical snapshot (metadata,
+  scope, methodology version, score and benchmark, mention and first-choice frequency,
+  engine coverage, review metrics, engine breakdown, representative Q&A, anonymized
+  leaderboard, comparative signals, gaps, premium previews, limitations).
+- Every metric: evidence label (`OBSERVED` | `ESTIMATED` | `UNAVAILABLE`), source,
+  timestamp, nullable value.
+- `src/domain/report/project.ts`: `toFreeProjection` and `toPremiumProjection`.
+- `tests/fixtures/desoto-hvac.ts`: prototype values, `dataMode: "fixture"`.
+- `/dev/report-preview` page (disabled in production) rendering the free projection with
+  server components only.
+
+Acceptance: unit tests prove the fixture validates, nulls stay null, and the free
+projection contains no premium keys (deep key scan). Preview reads correctly with
+JavaScript off and at 360 px width.
+
+### Slice 1.3 — Database foundation (needs D3)
+
+- Supabase projects for local/preview and production (separate).
+- ORM and migrations per D3. First migration: `organization`, `user`, `membership`,
+  `lead`, `intake_session`, `business`, `location`, `category`, `report_target`.
+- Query helpers that require an `organization_id` scope.
+- Row Level Security policy decision recorded in an ADR (Supabase-specific).
+
+Acceptance: migrations apply and roll back cleanly on a fresh database; a test proves a
+query without an organization scope is rejected.
+
+### Slice 1.4 — Decision records
+
+- `docs/decisions/ADR-0001-stack.md` (approved vs proposed choices).
+- `docs/decisions/ADR-0002-database.md` (Supabase, ORM, RLS approach).
+
+**Gate to Phase 2:** slices 1.1–1.4 merged; retention rules drafted; category list
+source chosen (D6).
+
+## Phase 2a — Landing and intake
+
+Landing page with video and form (email required, category optional); multi-step
+calculator with server validation, resume, Back and duplicate prevention; business
+matching with ambiguity handling; lead stored with consent flags; HubSpot sync retried
+independently; bot check and rate limits.
+
+Acceptance: end-to-end test from landing to stored request on mobile width; duplicate
+submissions reuse one request; HubSpot failure does not block the user.
+
+## Phase 2b — Scan spike (in parallel with 2a)
+
+Time-boxed research, not production code. Confirm legitimate access, terms, location
+control, answer variability and cost per call for each candidate surface (ChatGPT via
+API, Gemini via API, Google Places, a search-results provider). Output: a written
+findings report with measured costs. No AI Overviews scraping.
+
+**Gate to Phase 3:** spike accepted (D7), cost ceiling set (D11), scoring spec v0
+approved (D8), n8n decision made (D4).
+
+## Phase 3 — Evidence pipeline and free report
+
+Durable scan workflow with idempotency, timeouts, bounded retries and a per-scan budget;
+provider adapters with capability metadata; evidence storage; deterministic scoring with
+fixture tests; immutable snapshots; free report page; PDF from the same projection;
+Resend delivery with resend-without-rescan; truthful status page.
+
+Acceptance: partial and failed provider runs produce labelled "not measured" sections;
+no premium data in HTML, JSON, PDF or logs (automated test).
+
+**Gate to Phase 4:** tiers, prices, entitlement matrix and refund policy approved
+(D12–D14, D18); ads revised to match the product.
+
+## Phase 4 — Checkout and activation
+
+Stripe Checkout in test mode from approved price IDs; signed, deduplicated webhooks;
+purchase and entitlement records; account creation per D15 and D20; linking of report,
+business and purchase; edge cases (existing account, email mismatch, expired link,
+duplicate purchase).
+
+**Gate to Phase 5:** end-to-end test from ad click to paid access passes.
+
+## Phase 5 — Dashboard and entitlements
+
+Report history, businesses, locations and categories kept separate; new reports and
+extra profiles gated by entitlements; cross-tenant denial tests.
+
+**Gate to Phase 6:** staffing and fulfilment workflow for human services approved.
+
+## Phase 6 — Recurring and human services
+
+Re-scans, Autopilot automation, Done-With-You and Fully Managed fulfilment tasks. Only
+the tiers leadership approves.
