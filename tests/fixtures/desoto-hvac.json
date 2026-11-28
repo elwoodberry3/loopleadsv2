@@ -1,0 +1,406 @@
+{
+  "schemaVersion": 1,
+  "dataMode": "fixture",
+  "metadata": {
+    "snapshotId": "fixture-desoto-hvac-2026-11-26",
+    "createdAt": "2026-11-26T00:00:00Z",
+    "scanDate": "2026-11-26"
+  },
+  "subject": {
+    "businessName": "Ridgeline Air & Heat",
+    "category": "HVAC"
+  },
+  "scope": {
+    "city": "DeSoto",
+    "region": "TX",
+    "postalCode": "75115",
+    "country": "US"
+  },
+  "methodology": {
+    "version": "fixture-v0"
+  },
+  "score": {
+    "value": {
+      "value": 23,
+      "evidence": "OBSERVED",
+      "source": "fixture",
+      "observedAt": "2026-11-26T00:00:00Z"
+    },
+    "benchmark": {
+      "leaderScore": {
+        "value": 78,
+        "evidence": "OBSERVED",
+        "source": "fixture",
+        "observedAt": "2026-11-26T00:00:00Z"
+      },
+      "rank": {
+        "value": 6,
+        "evidence": "OBSERVED",
+        "source": "fixture",
+        "observedAt": "2026-11-26T00:00:00Z"
+      },
+      "rankedCount": {
+        "value": 9,
+        "evidence": "OBSERVED",
+        "source": "fixture",
+        "observedAt": "2026-11-26T00:00:00Z"
+      }
+    }
+  },
+  "visibility": {
+    "mentionFrequency": {
+      "value": {
+        "count": 5,
+        "total": 30
+      },
+      "evidence": "OBSERVED",
+      "source": "fixture",
+      "observedAt": "2026-11-26T00:00:00Z"
+    },
+    "firstChoiceFrequency": {
+      "value": {
+        "count": 0,
+        "total": 30
+      },
+      "evidence": "OBSERVED",
+      "source": "fixture",
+      "observedAt": "2026-11-26T00:00:00Z"
+    },
+    "engineCoverage": {
+      "value": {
+        "count": 2,
+        "total": 3
+      },
+      "evidence": "OBSERVED",
+      "source": "fixture",
+      "observedAt": "2026-11-26T00:00:00Z"
+    }
+  },
+  "reviews": {
+    "rating": {
+      "value": 4.6,
+      "evidence": "OBSERVED",
+      "source": "fixture",
+      "observedAt": "2026-11-26T00:00:00Z"
+    },
+    "count": {
+      "value": 38,
+      "evidence": "OBSERVED",
+      "source": "fixture",
+      "observedAt": "2026-11-26T00:00:00Z"
+    },
+    "newPerMonth": {
+      "value": 1,
+      "evidence": "OBSERVED",
+      "source": "fixture",
+      "observedAt": "2026-11-26T00:00:00Z"
+    },
+    "replyRatePercent": {
+      "value": 8,
+      "evidence": "OBSERVED",
+      "source": "fixture",
+      "observedAt": "2026-11-26T00:00:00Z"
+    }
+  },
+  "reviewAnalysis": {
+    "value": null,
+    "evidence": "UNAVAILABLE",
+    "unavailableReason": "Not included in demonstration data.",
+    "source": "fixture",
+    "observedAt": "2026-11-26T00:00:00Z"
+  },
+  "engineBreakdown": [
+    {
+      "engineId": "chatgpt",
+      "label": "ChatGPT",
+      "mentions": {
+        "value": {
+          "count": 2,
+          "total": 10
+        },
+        "evidence": "OBSERVED",
+        "source": "fixture",
+        "observedAt": "2026-11-26T00:00:00Z"
+      }
+    },
+    {
+      "engineId": "gemini",
+      "label": "Gemini",
+      "mentions": {
+        "value": {
+          "count": 3,
+          "total": 10
+        },
+        "evidence": "OBSERVED",
+        "source": "fixture",
+        "observedAt": "2026-11-26T00:00:00Z"
+      }
+    },
+    {
+      "engineId": "google-ai-overviews",
+      "label": "Google AI Overviews",
+      "mentions": {
+        "value": {
+          "count": 0,
+          "total": 10
+        },
+        "evidence": "OBSERVED",
+        "source": "fixture",
+        "observedAt": "2026-11-26T00:00:00Z"
+      }
+    }
+  ],
+  "representativeAnswer": {
+    "engineId": "chatgpt",
+    "question": "Who is the best HVAC company in DeSoto, TX?",
+    "answerExcerpt": "[Example data] Placeholder answer text. Not a real AI response.",
+    "subjectMentioned": false,
+    "source": "fixture",
+    "observedAt": "2026-11-26T00:00:00Z"
+  },
+  "leaderboard": [
+    {
+      "rank": 1,
+      "label": "Competitor A",
+      "isSubject": false,
+      "score": {
+        "value": 78,
+        "evidence": "OBSERVED",
+        "source": "fixture",
+        "observedAt": "2026-11-26T00:00:00Z"
+      }
+    },
+    {
+      "rank": 2,
+      "label": "Competitor B",
+      "isSubject": false,
+      "score": {
+        "value": 61,
+        "evidence": "OBSERVED",
+        "source": "fixture",
+        "observedAt": "2026-11-26T00:00:00Z"
+      }
+    },
+    {
+      "rank": 3,
+      "label": "Competitor C",
+      "isSubject": false,
+      "score": {
+        "value": 49,
+        "evidence": "OBSERVED",
+        "source": "fixture",
+        "observedAt": "2026-11-26T00:00:00Z"
+      }
+    },
+    {
+      "rank": 4,
+      "label": "Competitor D",
+      "isSubject": false,
+      "score": {
+        "value": 37,
+        "evidence": "OBSERVED",
+        "source": "fixture",
+        "observedAt": "2026-11-26T00:00:00Z"
+      }
+    },
+    {
+      "rank": 5,
+      "label": "Competitor E",
+      "isSubject": false,
+      "score": {
+        "value": 31,
+        "evidence": "OBSERVED",
+        "source": "fixture",
+        "observedAt": "2026-11-26T00:00:00Z"
+      }
+    },
+    {
+      "rank": 6,
+      "label": "You",
+      "isSubject": true,
+      "score": {
+        "value": 23,
+        "evidence": "OBSERVED",
+        "source": "fixture",
+        "observedAt": "2026-11-26T00:00:00Z"
+      }
+    }
+  ],
+  "comparativeSignals": [
+    {
+      "id": "review-count",
+      "label": "Total Google reviews",
+      "unit": "count",
+      "subject": {
+        "value": 38,
+        "evidence": "OBSERVED",
+        "source": "fixture",
+        "observedAt": "2026-11-26T00:00:00Z"
+      },
+      "leader": {
+        "value": 412,
+        "evidence": "OBSERVED",
+        "source": "fixture",
+        "observedAt": "2026-11-26T00:00:00Z"
+      }
+    },
+    {
+      "id": "new-reviews-per-month",
+      "label": "New reviews per month",
+      "unit": "perMonth",
+      "subject": {
+        "value": 1,
+        "evidence": "OBSERVED",
+        "source": "fixture",
+        "observedAt": "2026-11-26T00:00:00Z"
+      },
+      "leader": {
+        "value": 14,
+        "evidence": "OBSERVED",
+        "source": "fixture",
+        "observedAt": "2026-11-26T00:00:00Z"
+      }
+    },
+    {
+      "id": "review-reply-rate",
+      "label": "Reviews with an owner reply",
+      "unit": "percent",
+      "subject": {
+        "value": 8,
+        "evidence": "OBSERVED",
+        "source": "fixture",
+        "observedAt": "2026-11-26T00:00:00Z"
+      },
+      "leader": {
+        "value": 71,
+        "evidence": "OBSERVED",
+        "source": "fixture",
+        "observedAt": "2026-11-26T00:00:00Z"
+      }
+    }
+  ],
+  "gaps": [
+    {
+      "id": "too-few-recent-reviews",
+      "title": "Too few recent reviews",
+      "severity": "High",
+      "detail": "You get about 1 new review a month. The leading business gets about 14."
+    },
+    {
+      "id": "invisible-to-google-ai",
+      "title": "Invisible to Google's AI",
+      "severity": "High",
+      "detail": "Your business was not named in any of the Google AI Overviews answers we checked."
+    },
+    {
+      "id": "silent-on-reviews",
+      "title": "Silent on reviews",
+      "severity": "Medium",
+      "detail": "You reply to 8% of reviews. The leading business replies to 71%."
+    }
+  ],
+  "premiumPreviews": [
+    {
+      "id": "named-competitors",
+      "title": "Who the other businesses are",
+      "description": "See the businesses behind each leaderboard position."
+    },
+    {
+      "id": "all-answers",
+      "title": "Every answer we checked",
+      "description": "Read each AI answer in full, by engine and question."
+    },
+    {
+      "id": "more-signals",
+      "title": "More comparison signals",
+      "description": "Compare more profile and review signals against the leader."
+    }
+  ],
+  "limitations": [
+    "Example data: these values demonstrate the report layout and are not a scan of a real business.",
+    "AI answers change between runs. Frequencies describe the questions we checked, not every search.",
+    "Rank is relative to the businesses checked in this area. It does not guarantee placement."
+  ],
+  "premium": {
+    "competitorIdentities": [
+      {
+        "label": "Competitor A",
+        "businessName": "Example Competitor A (fixture)"
+      },
+      {
+        "label": "Competitor B",
+        "businessName": "Example Competitor B (fixture)"
+      },
+      {
+        "label": "Competitor C",
+        "businessName": "Example Competitor C (fixture)"
+      },
+      {
+        "label": "Competitor D",
+        "businessName": "Example Competitor D (fixture)"
+      },
+      {
+        "label": "Competitor E",
+        "businessName": "Example Competitor E (fixture)"
+      }
+    ],
+    "additionalAnswers": [
+      {
+        "engineId": "gemini",
+        "question": "Which HVAC company in DeSoto, TX should I call for AC repair?",
+        "answerExcerpt": "[Example data] Placeholder premium answer one. Not a real AI response.",
+        "subjectMentioned": true,
+        "source": "fixture",
+        "observedAt": "2026-11-26T00:00:00Z"
+      },
+      {
+        "engineId": "google-ai-overviews",
+        "question": "Best rated heating repair near DeSoto, TX",
+        "answerExcerpt": "[Example data] Placeholder premium answer two. Not a real AI response.",
+        "subjectMentioned": false,
+        "source": "fixture",
+        "observedAt": "2026-11-26T00:00:00Z"
+      }
+    ],
+    "lockedSignals": [
+      {
+        "id": "profile-photo-count",
+        "label": "Locked signal: profile photos (example)",
+        "unit": "count",
+        "subject": {
+          "value": null,
+          "evidence": "UNAVAILABLE",
+          "unavailableReason": "Not included in demonstration data.",
+          "source": "fixture",
+          "observedAt": "2026-11-26T00:00:00Z"
+        },
+        "leader": {
+          "value": null,
+          "evidence": "UNAVAILABLE",
+          "unavailableReason": "Not included in demonstration data.",
+          "source": "fixture",
+          "observedAt": "2026-11-26T00:00:00Z"
+        }
+      },
+      {
+        "id": "service-area-coverage",
+        "label": "Locked signal: service area coverage (example)",
+        "unit": "percent",
+        "subject": {
+          "value": null,
+          "evidence": "UNAVAILABLE",
+          "unavailableReason": "Not included in demonstration data.",
+          "source": "fixture",
+          "observedAt": "2026-11-26T00:00:00Z"
+        },
+        "leader": {
+          "value": null,
+          "evidence": "UNAVAILABLE",
+          "unavailableReason": "Not included in demonstration data.",
+          "source": "fixture",
+          "observedAt": "2026-11-26T00:00:00Z"
+        }
+      }
+    ]
+  }
+}
