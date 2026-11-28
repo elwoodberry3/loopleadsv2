@@ -1,0 +1,37 @@
+/*
+ * LoopLeads design tokens. The only place colors and font families are defined.
+ * Source: CLAUDE.md "Design". Status labels follow CLAUDE.md (APPROVED / PROPOSED).
+ *
+ * Contrast rule: never put white text on orange-500 (#E07A40, 2.99:1, fails WCAG AA).
+ * Use navy-900 text on orange (6.01:1).
+ * The logo SVG keeps its own colors (#E07A3F, #38434F) and is never recolored.
+ */
+
+@theme {
+  /* Remove Tailwind's default palette so only approved tokens can be used. */
+  --color-*: initial;
+
+  /* APPROVED palette */
+  --color-navy-900: #121627;
+  --color-navy-700: #1c2333;
+  --color-slate-500: #38434f;
+  --color-orange-500: #e07a40;
+  --color-ivory-500: #dad4be;
+  --color-neutral-200: #e9ecea;
+  --color-neutral-100: #f6f4ef;
+  --color-neutral-0: #ffffff;
+
+  /* PROPOSED extensions (not approved; do not treat as settled) */
+  --color-orange-600: #c9672f; /* PROPOSED: hover/pressed orange */
+  --color-orange-100: #fbeadf; /* PROPOSED: tinted orange surface */
+  --color-good: #2e9e6b; /* PROPOSED: positive status */
+  --color-bad: #d2453b; /* PROPOSED: negative status */
+}
+
+/* next/font sets these variables on <html> in src/app/layout.tsx. */
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    var(--font-inter-tight), var(--font-inter), ui-sans-serif, system-ui,
+    sans-serif;
+}
