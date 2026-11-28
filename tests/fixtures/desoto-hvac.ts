@@ -7,7 +7,7 @@
  * without src/ importing tests/ (lint-enforced).
  */
 import { reportSnapshotSchemaV1 } from "../../src/contracts/report-snapshot";
-import raw from "./desoto-hvac.json";
+import raw from "./desoto-hvac.json" with { type: "json" };
 
 export const desotoHvacRaw: unknown = raw;
 export const desotoHvacSnapshot = reportSnapshotSchemaV1.parse(raw);
