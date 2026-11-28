@@ -10,7 +10,8 @@ export default function HomePage() {
         height={40}
         unoptimized
         priority
-        className="h-10 w-auto"
+        className="h-10"
+        style={{ width: "auto" }}
       />
       <h1 className="font-display text-4xl font-semibold tracking-tight text-navy-900">
         LoopLeads
