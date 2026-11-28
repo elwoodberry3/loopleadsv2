@@ -10,9 +10,9 @@ Labels: APPROVED, PROPOSED, OPEN. Nothing here decides an OPEN item.
 
 | ID | Decision | Blocks | Status |
 | --- | --- | --- | --- |
-| D1 | One name for the free product | Phase 1 slice 1.3 (copy), Phase 2a | OPEN |
-| D2 | Database host | Phase 1 slice 1.2 | APPROVED: Supabase Postgres |
-| D3 | ORM and migration tool (Drizzle proposed) | Phase 1 slice 1.2 | OPEN |
+| D1 | One name for the free product | Phase 2a (landing copy) | OPEN |
+| D2 | Database host | Phase 1 slice 1.3 | APPROVED: Supabase Postgres |
+| D3 | ORM and migration tool (Drizzle proposed) | Phase 1 slice 1.3 | OPEN |
 | D4 | n8n in or out of the scan pipeline | Phase 2b | OPEN |
 | D20 | Auth: Supabase Auth vs a separate library | Phase 4 | OPEN |
 | — | File storage: Supabase Storage vs another private store | Phase 3 | OPEN |
