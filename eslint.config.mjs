@@ -58,7 +58,27 @@ const boundaryZones = [
     message:
       "routes reach domain, server and integrations only through use-cases.",
   },
+  {
+    target: [
+      "./src/app",
+      "./src/use-cases",
+      "./src/components",
+      "./src/domain",
+      "./src/contracts",
+      "./src/integrations",
+      "./src/styles",
+    ],
+    from: "./src/server/db",
+    message:
+      "only src/server may use the database layer; call a server function instead.",
+  },
 ];
+
+/** Database drivers stay inside src/server (RLS scoping lives in src/server/db). */
+const dbDriverImports = {
+  group: ["drizzle-orm", "drizzle-orm/*", "postgres"],
+  message: "database drivers are only used inside src/server.",
+};
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -67,6 +87,13 @@ const eslintConfig = defineConfig([
   {
     rules: {
       "import/no-restricted-paths": ["error", { zones: boundaryZones }],
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/server/**"],
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [dbDriverImports] }],
     },
   },
   {
@@ -94,6 +121,7 @@ const eslintConfig = defineConfig([
               ],
               message: "domain has no I/O and no framework imports.",
             },
+            dbDriverImports,
           ],
         },
       ],
