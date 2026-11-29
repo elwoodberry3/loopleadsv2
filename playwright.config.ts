@@ -1,13 +1,13 @@
 import { defineConfig, devices } from "@playwright/test";
+import { e2eServerEnv } from "./tests/e2e/support/env";
 
-// E2E_PORT lets a local run reuse an already-running `pnpm dev` (Next 16 allows only one
-// dev server per project folder). CI always starts its own server on 3100.
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 
-// The report preview exists only in development (it returns 404 in production),
-// so e2e runs against `next dev`.
+// e2e runs `next dev` (the report preview exists only in development) with its own build
+// folder and database; see tests/e2e/support/env.ts. Needs TEST_DATABASE_ADMIN_URL.
 export default defineConfig({
   testDir: "./tests/e2e",
+  globalSetup: "./tests/e2e/global-setup.ts",
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? "github" : "list",
@@ -19,7 +19,9 @@ export default defineConfig({
   webServer: {
     command: `pnpm exec next dev --port ${PORT}`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
+    env: e2eServerEnv(),
+    // Always our own server: a reused one would lack the e2e environment.
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 });
