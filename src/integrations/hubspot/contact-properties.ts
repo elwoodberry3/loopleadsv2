@@ -1,0 +1,52 @@
+import { z } from "zod";
+import { HUBSPOT_PROPERTIES } from "./schemas";
+
+/** Outbox payload for `hubspot.contact.upsert`. Ids and non-personal fields only. */
+export const contactUpsertPayloadSchema = z.object({
+  leadId: z.uuid(),
+  categorySlug: z.string().nullable(),
+  marketingConsent: z.boolean(),
+  consentAt: z.iso.datetime(),
+  firstTouch: z
+    .object({
+      utmSource: z.string().nullable(),
+      utmMedium: z.string().nullable(),
+      utmCampaign: z.string().nullable(),
+      gclidPresent: z.boolean(),
+    })
+    .nullable(),
+});
+
+export type ContactUpsertPayload = z.infer<typeof contactUpsertPayloadSchema>;
+
+/**
+ * Maps the payload to HubSpot properties. `lifecyclestage` is intentionally not set:
+ * HubSpot only allows forward moves, and a write could fail for existing customers.
+ * Set it with a HubSpot workflow instead (see docs/integrations/hubspot.md).
+ * Report links are never sent to HubSpot.
+ */
+export function toContactProperties(
+  p: ContactUpsertPayload,
+): Record<string, string> {
+  const props: Record<string, string> = {
+    [HUBSPOT_PROPERTIES.leadId]: p.leadId,
+  };
+  if (p.categorySlug) props[HUBSPOT_PROPERTIES.category] = p.categorySlug;
+  // First touch is sent once, for a new lead (null afterwards).
+  const ft = p.firstTouch;
+  if (ft) {
+    props[HUBSPOT_PROPERTIES.gclidPresent] = String(ft.gclidPresent);
+    if (ft.utmSource) props[HUBSPOT_PROPERTIES.firstUtmSource] = ft.utmSource;
+    if (ft.utmMedium) props[HUBSPOT_PROPERTIES.firstUtmMedium] = ft.utmMedium;
+    if (ft.utmCampaign)
+      props[HUBSPOT_PROPERTIES.firstUtmCampaign] = ft.utmCampaign;
+  }
+  // Only an explicit opt-in is sent. An unticked box on a later visit is not a
+  // withdrawal, so it never overwrites an earlier opt-in. (Our consent table keeps
+  // every answer; unsubscribes are handled by HubSpot's own subscription tools.)
+  if (p.marketingConsent) {
+    props[HUBSPOT_PROPERTIES.marketingConsent] = "true";
+    props[HUBSPOT_PROPERTIES.marketingConsentAt] = p.consentAt;
+  }
+  return props;
+}
