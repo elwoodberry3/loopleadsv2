@@ -1,0 +1,124 @@
+import "server-only";
+import type { AttributionTouch } from "@/contracts/attribution";
+import type { CategorySlug } from "@/contracts/categories";
+import { tables, withOrg } from "@/server/db";
+
+export type LeadSubmission = {
+  organizationId: string;
+  leadId: string;
+  leadCreated: boolean;
+  submissionId: string;
+  categorySlug: CategorySlug | undefined;
+  marketingConsent: boolean;
+  consentTextVersion: string;
+  firstTouch: AttributionTouch | null;
+  lastTouch: AttributionTouch | null;
+  sessionTokenHash: string;
+  sessionExpiresAt: Date;
+  now: Date;
+};
+
+function attributionRow(
+  s: LeadSubmission,
+  touch: AttributionTouch,
+  kind: "first" | "last",
+): typeof tables.attribution.$inferInsert {
+  const p = touch.params;
+  return {
+    organizationId: s.organizationId,
+    leadId: s.leadId,
+    touch: kind,
+    utmSource: p.utm_source ?? null,
+    utmMedium: p.utm_medium ?? null,
+    utmCampaign: p.utm_campaign ?? null,
+    utmTerm: p.utm_term ?? null,
+    utmContent: p.utm_content ?? null,
+    gclid: p.gclid ?? null,
+    gbraid: p.gbraid ?? null,
+    wbraid: p.wbraid ?? null,
+    fbclid: p.fbclid ?? null,
+    landingPath: touch.landingPath,
+    referrerHost: touch.referrerHost,
+    capturedAt: new Date(touch.capturedAt),
+  };
+}
+
+/**
+ * Records one landing-form submission in a single scoped transaction: attribution touches,
+ * consent (append-only), the HubSpot outbox event and a new intake session.
+ * Returns the outbox event id so the caller can try delivery right after the response.
+ */
+export async function recordLeadSubmission(
+  s: LeadSubmission,
+): Promise<{ outboxEventId: string }> {
+  return withOrg(s.organizationId, async (tx) => {
+    const touches: (typeof tables.attribution.$inferInsert)[] = [];
+    // First touch only for a brand-new lead; last touch on every submit with campaign data.
+    if (s.leadCreated && s.firstTouch)
+      touches.push(attributionRow(s, s.firstTouch, "first"));
+    if (s.lastTouch) touches.push(attributionRow(s, s.lastTouch, "last"));
+    if (touches.length) await tx.insert(tables.attribution).values(touches);
+
+    await tx.insert(tables.consent).values([
+      {
+        organizationId: s.organizationId,
+        leadId: s.leadId,
+        purpose: "transactional_report",
+        granted: true,
+        textVersion: s.consentTextVersion,
+        source: "landing_form",
+        capturedAt: s.now,
+      },
+      {
+        organizationId: s.organizationId,
+        leadId: s.leadId,
+        purpose: "marketing_email",
+        granted: s.marketingConsent,
+        textVersion: s.consentTextVersion,
+        source: "landing_form",
+        capturedAt: s.now,
+      },
+    ]);
+
+    // First-touch properties only for a new lead, so a later visit never overwrites them.
+    const first = s.leadCreated ? (s.firstTouch?.params ?? null) : null;
+    const [event] = await tx
+      .insert(tables.integrationEvent)
+      .values({
+        organizationId: s.organizationId,
+        provider: "hubspot",
+        kind: "hubspot.contact.upsert",
+        dedupeKey: `hubspot.contact.upsert:${s.submissionId}`,
+        // Ids and non-personal fields only; the email is read at send time.
+        payload: {
+          leadId: s.leadId,
+          categorySlug: s.categorySlug ?? null,
+          marketingConsent: s.marketingConsent,
+          consentAt: s.now.toISOString(),
+          firstTouch: first && {
+            utmSource: first.utm_source ?? null,
+            utmMedium: first.utm_medium ?? null,
+            utmCampaign: first.utm_campaign ?? null,
+            gclidPresent: Boolean(first.gclid),
+          },
+        },
+      })
+      .returning({ id: tables.integrationEvent.id });
+
+    await tx.insert(tables.intakeSession).values({
+      organizationId: s.organizationId,
+      leadId: s.leadId,
+      tokenHash: s.sessionTokenHash,
+      expiresAt: s.sessionExpiresAt,
+      data: { categorySlug: s.categorySlug ?? null },
+    });
+
+    return { outboxEventId: event!.id };
+  });
+}
+
+export {
+  findIntakeSession,
+  upsertLead,
+  type IntakeSessionRef,
+} from "@/server/db";

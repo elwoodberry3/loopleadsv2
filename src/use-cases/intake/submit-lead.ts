@@ -1,0 +1,191 @@
+import { randomUUID } from "node:crypto";
+import {
+  attributionTouchSchema,
+  type AttributionTouch,
+} from "@/contracts/attribution";
+import { SESSION_MAX_AGE_SECONDS } from "@/contracts/cookies";
+import {
+  LEAD_FORM_FIELDS,
+  leadFormSchema,
+  type LeadFormState,
+} from "@/contracts/lead-form";
+import { CONSENT_COPY } from "@/content/product";
+import { normalizeEmail } from "@/domain/lead/normalize-email";
+import { recordLeadSubmission, upsertLead } from "@/server/intake/store";
+import { log } from "@/server/log";
+import { withinRateLimit } from "@/server/security/rate-limit";
+import {
+  hmacKey,
+  randomToken,
+  sha256Hex,
+  verifySignedValue,
+} from "@/server/security/crypto";
+
+/** A person needs a moment to type an email; bots post instantly. */
+export const MIN_FILL_MS = 2_000;
+const MAX_FORM_AGE_MS = 24 * 60 * 60 * 1000;
+const LIMITS = {
+  ip: { windowSeconds: 10 * 60, max: 20 },
+  email: { windowSeconds: 60 * 60, max: 5 },
+} as const;
+
+export type SubmitLeadContext = {
+  ip: string | null;
+  cookies: {
+    formIssuedAt?: string | undefined;
+    attributionFirst?: string | undefined;
+    attributionLast?: string | undefined;
+  };
+  now?: Date;
+};
+
+export type SubmitLeadResult =
+  | { kind: "invalid" | "rate_limited" | "error"; state: LeadFormState }
+  | { kind: "dropped" }
+  | {
+      kind: "accepted";
+      sessionToken: string;
+      sessionMaxAge: number;
+      outboxEventId: string;
+    };
+
+function readTouch(signed: string | undefined): AttributionTouch | null {
+  const parsed = attributionTouchSchema.safeParse(verifySignedValue(signed));
+  return parsed.success ? parsed.data : null;
+}
+
+function readIssuedAt(signed: string | undefined): number | null {
+  const value = verifySignedValue(signed) as { t?: unknown } | null;
+  return typeof value?.t === "number" ? value.t : null;
+}
+
+/**
+ * Landing-form submission. The person never waits on HubSpot: the contact upsert is
+ * written to the outbox in the same transaction and delivered afterwards.
+ */
+export async function submitLead(
+  form: Record<string, string | undefined>,
+  ctx: SubmitLeadContext,
+): Promise<SubmitLeadResult> {
+  const now = ctx.now ?? new Date();
+
+  // Bot checks: a filled honeypot or an impossibly fast submit is dropped without a hint.
+  if (form[LEAD_FORM_FIELDS.honeypot]) {
+    log.info("lead.dropped", { reason: "honeypot" });
+    return { kind: "dropped" };
+  }
+  const issuedAt = readIssuedAt(ctx.cookies.formIssuedAt);
+  if (issuedAt === null || now.getTime() - issuedAt < MIN_FILL_MS) {
+    log.info("lead.dropped", {
+      reason: issuedAt === null ? "no_form_cookie" : "too_fast",
+    });
+    return { kind: "dropped" };
+  }
+
+  const values = {
+    email: form[LEAD_FORM_FIELDS.email] ?? "",
+    category: form[LEAD_FORM_FIELDS.category] ?? "",
+    marketingConsent: form[LEAD_FORM_FIELDS.marketingConsent] === "on",
+  };
+  if (now.getTime() - issuedAt > MAX_FORM_AGE_MS) {
+    return {
+      kind: "invalid",
+      state: {
+        status: "invalid",
+        formError: "This page was open for a long time. Please submit again.",
+        values,
+      },
+    };
+  }
+
+  const parsed = leadFormSchema.safeParse({
+    email: form[LEAD_FORM_FIELDS.email],
+    category: form[LEAD_FORM_FIELDS.category],
+    marketingConsent: form[LEAD_FORM_FIELDS.marketingConsent],
+  });
+  if (!parsed.success) {
+    const fieldErrors: LeadFormState["fieldErrors"] = {};
+    for (const issue of parsed.error.issues) {
+      const field = issue.path[0];
+      if ((field === "email" || field === "category") && !fieldErrors[field]) {
+        fieldErrors[field] = issue.message;
+      }
+    }
+    return {
+      kind: "invalid",
+      state: { status: "invalid", fieldErrors, values },
+    };
+  }
+
+  try {
+    const emailNormalized = normalizeEmail(parsed.data.email);
+    const within = await Promise.all([
+      ctx.ip
+        ? withinRateLimit(
+            hmacKey("ip", ctx.ip),
+            LIMITS.ip.windowSeconds,
+            LIMITS.ip.max,
+          )
+        : true,
+      withinRateLimit(
+        hmacKey("email", emailNormalized),
+        LIMITS.email.windowSeconds,
+        LIMITS.email.max,
+      ),
+    ]);
+    if (within.includes(false)) {
+      log.warn("lead.rate_limited", {});
+      return {
+        kind: "rate_limited",
+        state: {
+          status: "rate_limited",
+          formError:
+            "Too many attempts. Please wait a few minutes and try again.",
+          values,
+        },
+      };
+    }
+
+    const lead = await upsertLead(parsed.data.email.trim(), emailNormalized);
+    const sessionToken = randomToken();
+    const { outboxEventId } = await recordLeadSubmission({
+      organizationId: lead.organizationId,
+      leadId: lead.leadId,
+      leadCreated: lead.created,
+      submissionId: randomUUID(),
+      categorySlug: parsed.data.category,
+      marketingConsent: parsed.data.marketingConsent,
+      consentTextVersion: CONSENT_COPY.version,
+      firstTouch: readTouch(ctx.cookies.attributionFirst),
+      lastTouch: readTouch(ctx.cookies.attributionLast),
+      sessionTokenHash: sha256Hex(sessionToken),
+      sessionExpiresAt: new Date(
+        now.getTime() + SESSION_MAX_AGE_SECONDS * 1000,
+      ),
+      now,
+    });
+
+    log.info("lead.accepted", {
+      leadId: lead.leadId,
+      newLead: lead.created,
+      outboxEventId,
+    });
+    return {
+      kind: "accepted",
+      sessionToken,
+      sessionMaxAge: SESSION_MAX_AGE_SECONDS,
+      outboxEventId,
+    };
+  } catch (error) {
+    log.error("lead.submit_failed", { error });
+    return {
+      kind: "error",
+      state: {
+        status: "error",
+        formError:
+          "Something went wrong on our side. Please try again in a moment.",
+        values,
+      },
+    };
+  }
+}
