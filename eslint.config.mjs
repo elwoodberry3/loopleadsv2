@@ -24,6 +24,12 @@ const boundaryZones = [
     message: "contracts may only depend on other contracts.",
   },
   {
+    target: "./src/content",
+    from: "./src",
+    except: ["./content", "./contracts"],
+    message: "content is copy only: it may only import content and contracts.",
+  },
+  {
     target: "./src/domain",
     from: "./src",
     except: ["./domain", "./contracts"],
@@ -67,6 +73,7 @@ const boundaryZones = [
       "./src/contracts",
       "./src/integrations",
       "./src/styles",
+      "./src/content",
     ],
     from: "./src/server/db",
     message:
@@ -130,6 +137,7 @@ const eslintConfig = defineConfig([
   // Override default ignores of eslint-config-next.
   globalIgnores([
     ".next/**",
+    ".next-e2e/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
