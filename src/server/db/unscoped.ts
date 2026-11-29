@@ -35,3 +35,96 @@ export async function upsertLead(
     created: row.created,
   };
 }
+
+/** Counts one hit against a fixed window. Returns true while within the limit. */
+export async function hitRateLimit(
+  keyHash: string,
+  windowSeconds: number,
+  max: number,
+): Promise<boolean> {
+  const rows = await getDb().execute(
+    sql`select app.hit_rate_limit(${keyHash}, ${windowSeconds}, ${max}) as allowed`,
+  );
+  return z.object({ allowed: z.boolean() }).parse(rows[0]).allowed;
+}
+
+const intakeSessionRow = z.object({
+  session_id: z.uuid(),
+  organization_id: z.uuid(),
+  lead_id: z.uuid(),
+  status: z.enum(["active", "submitted", "expired"]),
+  step: z.string(),
+  expires_at: z.union([z.date(), z.string()]).transform((v) => new Date(v)),
+});
+
+export type IntakeSessionRef = {
+  sessionId: string;
+  organizationId: string;
+  leadId: string;
+  status: "active" | "submitted" | "expired";
+  step: string;
+  expiresAt: Date;
+};
+
+/** Resolves a session from the SHA-256 hex of its cookie token. */
+export async function findIntakeSession(
+  tokenHash: string,
+): Promise<IntakeSessionRef | null> {
+  const rows = await getDb().execute(
+    sql`select * from app.find_intake_session(${tokenHash})`,
+  );
+  if (!rows[0]) return null;
+  const r = intakeSessionRow.parse(rows[0]);
+  return {
+    sessionId: r.session_id,
+    organizationId: r.organization_id,
+    leadId: r.lead_id,
+    status: r.status,
+    step: r.step,
+    expiresAt: r.expires_at,
+  };
+}
+
+const claimedEventRow = z.object({
+  id: z.uuid(),
+  organization_id: z.uuid(),
+  provider: z.string(),
+  kind: z.string(),
+  payload: z.unknown(),
+  attempts: z.number().int(),
+});
+
+export type ClaimedEvent = {
+  id: string;
+  organizationId: string;
+  provider: string;
+  kind: string;
+  payload: unknown;
+  attempts: number;
+};
+
+/** Leases due outbox events across organizations (SKIP LOCKED). */
+export async function claimIntegrationEvents(
+  limit: number,
+  leaseSeconds: number,
+  ids?: string[],
+): Promise<ClaimedEvent[]> {
+  const idList =
+    ids && ids.length
+      ? sql`${`{${ids.map((i) => z.uuid().parse(i)).join(",")}}`}::uuid[]`
+      : sql`null`;
+  const rows = await getDb().execute(
+    sql`select * from app.claim_integration_events(${limit}, ${leaseSeconds}, ${idList})`,
+  );
+  return rows.map((row) => {
+    const r = claimedEventRow.parse(row);
+    return {
+      id: r.id,
+      organizationId: r.organization_id,
+      provider: r.provider,
+      kind: r.kind,
+      payload: r.payload,
+      attempts: r.attempts,
+    };
+  });
+}

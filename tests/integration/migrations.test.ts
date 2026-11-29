@@ -20,6 +20,17 @@ async function appliedCount() {
     select count(*)::int as n from drizzle.__drizzle_migrations`;
   return row!.n;
 }
+async function functionExists(name: string) {
+  const [row] = await sql<{ n: number }[]>`
+    select count(*)::int as n from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'app' and p.proname = ${name}`;
+  return row!.n > 0;
+}
+async function interimCategoryCount() {
+  const [row] = await sql<{ n: number }[]>`
+    select count(*)::int as n from app.category where source = 'interim'`;
+  return row!.n;
+}
 async function rlsEnabled(table: string) {
   const [row] = await sql<{ on: boolean }[]>`
     select relrowsecurity as on from pg_class where oid = ${`app.${table}`}::regclass`;
@@ -38,26 +49,42 @@ describe("migrations", () => {
   it("apply cleanly to a fresh database", async () => {
     await runMigrations(url());
     expect(await appTableCount()).toBe(17);
-    expect(await appliedCount()).toBe(2);
+    expect(await appliedCount()).toBe(3);
     expect(await rlsEnabled("lead")).toBe(true);
+    expect(await functionExists("hit_rate_limit")).toBe(true);
+    expect(await interimCategoryCount()).toBeGreaterThan(0);
   });
 
   it("are idempotent when re-run", async () => {
     await runMigrations(url());
-    expect(await appliedCount()).toBe(2);
+    expect(await appliedCount()).toBe(3);
   });
 
-  it("roll back one step (security layer) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 1)).toEqual(["0001_security"]);
+  it("roll back one step (intake functions and seed) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 1)).toEqual(["0002_intake"]);
+    expect(await functionExists("hit_rate_limit")).toBe(false);
+    expect(await interimCategoryCount()).toBe(0);
+    expect(await appliedCount()).toBe(2);
+    await runMigrations(url());
+    expect(await functionExists("hit_rate_limit")).toBe(true);
+    expect(await appliedCount()).toBe(3);
+  });
+
+  it("roll back two steps (security layer) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 2)).toEqual([
+      "0002_intake",
+      "0001_security",
+    ]);
     expect(await rlsEnabled("lead")).toBe(false);
     expect(await appliedCount()).toBe(1);
     await runMigrations(url());
     expect(await rlsEnabled("lead")).toBe(true);
-    expect(await appliedCount()).toBe(2);
+    expect(await appliedCount()).toBe(3);
   });
 
   it("roll back completely and re-apply", async () => {
     expect(await rollbackMigrations(url(), "all")).toEqual([
+      "0002_intake",
       "0001_security",
       "0000_init",
     ]);
@@ -65,6 +92,6 @@ describe("migrations", () => {
     expect(await appliedCount()).toBe(0);
     await runMigrations(url());
     expect(await appTableCount()).toBe(17);
-    expect(await appliedCount()).toBe(2);
+    expect(await appliedCount()).toBe(3);
   });
 });
