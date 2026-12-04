@@ -1,14 +1,16 @@
 # LL-CR-2026-001 traceability
 
-Status: slice order **APPROVED** by the owner on 2026-12-03 (Phase 0 gate passed). Maps
-requirements → slice → test. F1 (i18n) is implemented and in review.
+Status: slice order revised by the owner on **2026-12-04**: revenue path first. Order is now
+0, A, F1 (all merged) → Phase 2b scan spike → B → C → D → E → F2 → F3 → F4 → later phases.
+The table below keeps its original rows; read F2–F4 as coming after E. Maps requirements →
+slice → test.
 
 ## Slice order
 
 | Order | Slice | Scope | CRs | Gate / blocking decisions |
 | --- | --- | --- | --- | --- |
-| 0, A | Database, landing | Done; draft PRs #7, #8. Compatible with the CR; no rework. | — | Owner review |
-| F1 | i18n foundation | next-intl; extract landing/consent/form/category copy into `en` and `es` catalogs; `/es`; language switcher; `lead.locale`; HubSpot `ll_locale`; CI key-parity check; ES axe + layout e2e | 004, 001 (APP-005, APP-009) | ADR-0005; Spanish reviewer named before any Spanish leaves preview |
+| 0, A | Database, landing | Merged (#7, #8). Compatible with the CR; no rework. | — | — |
+| F1 | i18n foundation | next-intl; extract landing/consent/form/category copy into `en` and `es` catalogs; `/es`; language switcher; `lead.locale`; HubSpot `ll_locale`; CI key-parity check; ES axe + layout e2e | 004, 001 (APP-005, APP-009) | Merged (#10). Spanish reviewer named before any Spanish leaves preview |
 | F2 | Acquisition v2 | Channel classifier (24 + unknown); `landing_host`, `campaign_id`, `placement_id`, method, confidence, extra click ids; `campaign` + `placement` registry tables; append-only touch history; optional self-reported source on the form; campaign landing variants as config | 002, 001 (APP-002, APP-010) | ADR-0006 |
 | F3 | QR, subdomains, geo | `/q/{code}` + `qr.`/`alpha.` host routing in `src/proxy.ts`; Vercel geo headers → approximate visitor geo; parent-domain attribution/locale cookies; HubSpot geo + campaign properties | 001, 003 | ADR-0004, ADR-0006, DEC-001/002/005; DNS for subdomains |
 | F4 | Event spine | `app_event` table + v1 envelope; server emitters; client events renamed to catalog names; transition log | §13, §14, SEC-006 | ADR-0007 |
@@ -19,7 +21,7 @@ requirements → slice → test. F1 (i18n) is implemented and in review.
 | Later | Dashboard, value layers, visualization, monthly ops, lifecycle | | 006–010 | DEC-008…018 |
 
 **CR Phase 1 exit gate** ("bilingual acquisition journey preserves campaign and
-geographic context through lead creation") is met after F1–F3, verified by E2E-001…005
+geographic context through lead creation") moves later with F2–F3; it is met after F1–F3, verified by E2E-001…005
 (up to lead creation; the free-report half waits for Slice C).
 
 ## Requirement → slice → verification

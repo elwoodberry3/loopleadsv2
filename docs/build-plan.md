@@ -42,9 +42,9 @@ The full list (D1–D24) is in section 13 of the assessment.
 Also approved 2026-11-28: funnel on preview deploys only until the Phase 2b gate
 (`FUNNEL_ENABLED`); one prospect organization per lead with an httpOnly cookie session;
 honeypot + timing + Postgres rate limits (no Turnstile); interim category list (D6); landing
-at `/`; HubSpot outbox via `after()` + Vercel Cron (Hobby plan: daily sweep).
+at `/`; HubSpot outbox via `after()` + Vercel Cron (daily sweep).
 
-Funnel slices: 0 database (in review), A landing (in review), B calculator, C job +
+Funnel slices: 0 database (merged), A landing (merged), B calculator, C job +
 calculating screen + free results, D email + download, E checkout + activation + premium.
 
 ## Change request LL-CR-2026-001 (order and ADRs APPROVED 2026-12-03)
@@ -56,9 +56,9 @@ Phase 0 reconciliation: [capability matrix](cr/capability-matrix.md),
 [event catalog](cr/event-catalog.md), [state model](cr/state-model.md), ADR-0004 to
 ADR-0008. `pnpm cr:check` verifies the matrix covers every requirement id.
 
-Approved order: Slices 0 and A as they are → **F1** i18n (in review) → **F2**
-acquisition v2 → **F3** QR, campaign hosts, approximate geo → **F4** event spine → funnel
-Slices B–E built bilingual → dashboard, value layers, monthly service, lifecycle (gated by
+Order (revised by the owner 2026-12-04, revenue path first): Slices 0, A and **F1** i18n
+(merged) → **Phase 2b scan spike** → funnel Slices B–E built bilingual → **F2** acquisition
+v2 → **F3** QR, campaign hosts, approximate geo → **F4** event spine → dashboard, value layers, monthly service, lifecycle (gated by
 DEC-004…018). Nothing in the CR changes an APPROVED decision without a new ADR; conflicts
 are listed in the capability matrix (X1–X12).
 
