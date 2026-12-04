@@ -13,6 +13,10 @@ paid analysis and help. Read `docs/build-plan.md` for the phase you are working 
   `VERCEL_ENV=production`) until the Phase 2b gate passes. Production `/` is the minimal page.
 - Full assessment: Engineering Readiness Assessment (Claude Doc, 2026-11-28), linked from `docs/build-plan.md`.
 - Database rules and the RLS model: `docs/decisions/ADR-0002-database.md`.
+- Change request LL-CR-2026-001 (platform expansion: campaign hosts, acquisition taxonomy,
+  QR geo, English + Spanish, dashboard, monthly service) is PROPOSED. Phase 0 reconciliation
+  is in `docs/cr/`; ADR-0004 to ADR-0008 are PROPOSED. Do not implement CR scope until the
+  owner approves the Phase 0 output.
 
 ## Decisions
 
@@ -41,6 +45,9 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | Bot protection | Honeypot + minimum fill time + Postgres rate limits; no Turnstile (keeps no-JS posts) | APPROVED (2026-11-28) |
 | Outbox runner | `after()` on submit + Vercel Cron sweep (daily on the Hobby plan) | APPROVED (2026-11-28) |
 | Category list (D6) | Interim curated list in `src/contracts/categories.ts`; final source still OPEN | APPROVED as interim (2026-11-28) |
+| LL-CR-2026-001 scope and sequencing | `docs/cr/traceability.md` (Foundation F1–F4 before Slice B) | PROPOSED |
+| Domains, i18n, acquisition/geo, events, visualization | ADR-0004 to ADR-0008 | PROPOSED |
+| CR decisions DEC-001 to DEC-018 | Listed in `docs/cr/LL-CR-2026-001.md` §25 | OPEN |
 | Data retention | Periods in `docs/decisions/ADR-0003-retention.md` | PROPOSED |
 | Consent and privacy wording | Draft text in `src/content/product.ts` | PROPOSED (owner/legal to approve) |
 | Auth and file storage | Supabase Auth/Storage vs separate library and store | OPEN |
@@ -90,6 +97,7 @@ db/migrations/      generated SQL + hand-written security SQL; down/ holds rollb
 scripts/            CLI scripts (Node type stripping; relative .ts imports)
 tests/              unit/, integration/, e2e/, fixtures/
 docs/decisions/     architecture decision records
+docs/cr/            change requests and their reconciliation (requirements as data)
 ```
 
 - Imports flow `app → use-cases → domain | server | integrations`. `domain` has no side effects.
