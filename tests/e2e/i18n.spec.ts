@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { expectNoSeriousA11yViolations } from "./support/a11y";
+import { categoryCombobox } from "./support/picker";
 
 // LL-CR-2026-001 F1 (ADR-0005): the Spanish journey up to lead creation.
 const HUMAN_DELAY_MS = 2_200;
@@ -71,9 +72,7 @@ test.describe("Spanish landing", () => {
       page.getByText(/Escriba un correo electrónico válido/),
     ).toBeVisible();
 
-    await page
-      .getByRole("combobox", { name: /Tipo de negocio/ })
-      .fill("plomeria");
+    await categoryCombobox(page, /Tipo de negocio/).fill("plomeria");
     await page.getByRole("option", { name: "Plomería" }).click();
     await fillAndSubmitEs(page, uniqueEmail());
     await expect(page).toHaveURL(/\/es\/check$/);

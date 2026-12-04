@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { expectNoSeriousA11yViolations } from "./support/a11y";
+import { categoryCombobox } from "./support/picker";
 
 // The server drops submits faster than a person could type (see submit-lead.ts).
 const HUMAN_DELAY_MS = 2_200;
@@ -72,7 +73,7 @@ test.describe("landing form", () => {
     });
 
     await page.goto("/?utm_source=e2e&utm_campaign=launch");
-    await page.getByRole("combobox", { name: /Type of business/ }).fill("hvac");
+    await categoryCombobox(page, /Type of business/).fill("hvac");
     await page.getByRole("option", { name: /HVAC/ }).click();
     await fillAndSubmit(page, email);
     await expect(page).toHaveURL(/\/check$/);
@@ -145,9 +146,10 @@ test.describe("category picker", () => {
     page,
   }) => {
     await page.goto("/");
+    const combo = categoryCombobox(page, /Type of business/);
+    await expect(combo).toBeVisible();
     await page.getByLabel("Email").focus();
     await page.keyboard.press("Tab");
-    const combo = page.getByRole("combobox", { name: /Type of business/ });
     await expect(combo).toBeFocused();
     await expect(combo).toHaveAttribute("aria-expanded", "false");
 
