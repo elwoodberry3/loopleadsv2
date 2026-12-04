@@ -1,3 +1,9 @@
 # docs/decisions
 
-Architecture decision records (ADR-NNNN-title.md). ADR-0001 and ADR-0002 come in Phase 1 slice 1.4.
+Architecture decision records (`ADR-NNNN-title.md`). Status labels follow CLAUDE.md:
+APPROVED, PROPOSED, OPEN.
+
+| ADR | Title | Status |
+| --- | --- | --- |
+| [0001](ADR-0001-stack.md) | Application stack | Mixed (see table inside) |
+| [0002](ADR-0002-database.md) | Database, migrations and tenant isolation | APPROVED (2026-11-28) |

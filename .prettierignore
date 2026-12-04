@@ -11,3 +11,6 @@ blob-report
 
 # Markdown is owner-authored prose; do not reformat it
 *.md
+
+# drizzle-kit owns its generated migration metadata
+db/migrations/meta

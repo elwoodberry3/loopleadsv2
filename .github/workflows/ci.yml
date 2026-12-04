@@ -14,6 +14,22 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      # Disposable Postgres (same major as Supabase) for integration tests.
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Throwaway CI database server; not a secret.
+      TEST_DATABASE_ADMIN_URL: postgres://postgres:postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v7
 
@@ -36,6 +52,15 @@ jobs:
 
       - name: Unit tests
         run: pnpm test
+
+      - name: Schema drift check (schema.ts vs committed migrations)
+        run: |
+          pnpm db:generate
+          git status --porcelain db/migrations
+          test -z "$(git status --porcelain db/migrations)"
+
+      - name: Integration tests (migrations up/down/up, RLS, tenancy)
+        run: pnpm test:integration
 
       - name: Build
         run: pnpm build

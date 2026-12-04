@@ -46,6 +46,30 @@ describe("import boundaries", () => {
     expect(errors).toHaveLength(1);
   });
 
+  it("blocks use-cases from importing the database layer directly", async () => {
+    const errors = await boundaryErrors(
+      "src/use-cases/example.ts",
+      'import "@/server/db/scoped";\n',
+    );
+    expect(errors).toHaveLength(1);
+  });
+
+  it("blocks database drivers outside src/server", async () => {
+    const errors = await boundaryErrors(
+      "src/use-cases/example.ts",
+      'import { sql } from "drizzle-orm";\nimport postgres from "postgres";\nexport { sql, postgres };\n',
+    );
+    expect(errors).toHaveLength(2);
+  });
+
+  it("allows src/server to use the database layer", async () => {
+    const errors = await boundaryErrors(
+      "src/server/example.ts",
+      'import "@/server/db/scoped";\nimport "drizzle-orm";\n',
+    );
+    expect(errors).toHaveLength(0);
+  });
+
   it("allows app to import use-cases and contracts", async () => {
     const errors = await boundaryErrors(
       "src/app/example.ts",

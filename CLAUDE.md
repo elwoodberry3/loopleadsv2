@@ -6,9 +6,10 @@ paid analysis and help. Read `docs/build-plan.md` for the phase you are working 
 
 ## Current state
 
-- Phase 0 (discovery) is done. Phase 1 (foundation) has not started.
-- There is **no application code yet**. The commands below apply once Phase 1 scaffolds the app.
+- Phase 0 (discovery) is done. Phase 1 slices 1.1 (scaffold) and 1.2 (report contract) are
+  merged. Slice 0 of the funnel plan (database foundation = build plan 1.3 + 1.4) is in review.
 - Full assessment: Engineering Readiness Assessment (Claude Doc, 2026-11-28), linked from `docs/build-plan.md`.
+- Database rules and the RLS model: `docs/decisions/ADR-0002-database.md`.
 
 ## Decisions
 
@@ -22,7 +23,8 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | Email / CRM / payments | Resend / HubSpot / Stripe | APPROVED |
 | Database host | Supabase Postgres | APPROVED (2026-11-28) |
 | Next.js mode | App Router, strict TypeScript | PROPOSED |
-| ORM and migrations | Drizzle | PROPOSED (OPEN) |
+| ORM and migrations | Drizzle + drizzle-kit, hand-written down migrations | APPROVED (2026-11-28) |
+| Tenant model | One prospect organization per lead; RLS via `withOrg` | APPROVED (2026-11-28) |
 | Auth and file storage | Supabase Auth/Storage vs separate library and store | OPEN |
 | Background jobs | Durable workflow service (Inngest or Trigger.dev) | PROPOSED |
 | n8n | Not in the core scan pipeline | OPEN |
@@ -31,19 +33,24 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | Scoring formula | None approved | OPEN |
 | AI surfaces measured | None confirmed | OPEN |
 
-## Commands (after Phase 1 scaffolding)
+## Commands
 
 ```bash
 pnpm install
-pnpm dev          # local dev server
-pnpm lint
-pnpm typecheck    # tsc --noEmit, strict
-pnpm test         # unit + integration (Vitest)
-pnpm build        # production build
+pnpm dev               # local dev server
+pnpm lint              # eslint + prettier --check
+pnpm typecheck         # next typegen + tsc --noEmit, strict
+pnpm test              # unit tests (Vitest)
+pnpm test:integration  # Postgres tests; needs TEST_DATABASE_ADMIN_URL (pnpm db:test:up)
+pnpm test:e2e          # Playwright + axe against next dev
+pnpm build             # production build
+pnpm db:generate       # schema.ts -> db/migrations/*.sql (then write the .down.sql by hand)
+pnpm db:migrate        # apply migrations (DATABASE_MIGRATION_URL)
+pnpm db:rollback [n|all]
 ```
 
-All four of lint, typecheck, test and build must pass before a PR is ready. Never disable
-a rule, skip a test or loosen `tsconfig` to make a check pass.
+Lint, typecheck, test, test:integration, build and test:e2e must pass before a PR is ready.
+Never disable a rule, skip a test or loosen `tsconfig` to make a check pass.
 
 ## Architecture rules
 
@@ -52,17 +59,22 @@ Modular monolith. Layout:
 ```
 src/app/            routes and pages only
 src/components/ui/  shared UI (button, field, card, gauge, table, dialog, status)
+src/components/*/   feature UI (e.g. report/)
 src/domain/         pure logic: scoring, entitlements, report projections (no I/O)
 src/use-cases/      orchestration: intake, start scan, fulfil purchase
-src/server/         db/, auth/, jobs/
+src/server/         db/ (withOrg, schema, migrations), auth/, jobs/, dev/ (dev-only)
 src/integrations/   one folder per provider (stripe, resend, hubspot, places, ai-surfaces/*)
 src/contracts/      Zod schemas shared by server and client
 src/styles/         design tokens
+db/migrations/      generated SQL + hand-written security SQL; down/ holds rollbacks
+scripts/            CLI scripts (Node type stripping; relative .ts imports)
 tests/              unit/, integration/, e2e/, fixtures/
 docs/decisions/     architecture decision records
 ```
 
 - Imports flow `app → use-cases → domain | server | integrations`. `domain` has no side effects.
+- Only `src/server/**` may import `src/server/db` or a database driver. Organization-owned
+  queries go through `withOrg(orgId, fn)`; never add a new unscoped path without a test.
 - Server components by default; client components only for real interaction.
 - Validate every external input and provider response with Zod.
 - Long work (scans, PDFs) runs in durable jobs, never inside a web request.
