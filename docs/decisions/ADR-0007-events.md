@@ -1,6 +1,6 @@
 # ADR-0007: Server-side event spine
 
-Date: 2026-12-03. Status: **PROPOSED** (LL-CR-2026-001 Phase 0). Requirements: CR §13.3,
+Date: 2026-12-03. Status: **APPROVED** (owner, 2026-12-03; LL-CR-2026-001 Phase 0). Requirements: CR §13.3,
 §14, SEC-006, §16.1 correlation ids.
 
 ## Context

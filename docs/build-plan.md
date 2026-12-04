@@ -47,7 +47,7 @@ at `/`; HubSpot outbox via `after()` + Vercel Cron (Hobby plan: daily sweep).
 Funnel slices: 0 database (in review), A landing (in review), B calculator, C job +
 calculating screen + free results, D email + download, E checkout + activation + premium.
 
-## Change request LL-CR-2026-001 (PROPOSED, 2026-12-03)
+## Change request LL-CR-2026-001 (order and ADRs APPROVED 2026-12-03)
 
 The owner supplied a platform-expansion change request (`docs/cr/LL-CR-2026-001.md`).
 Phase 0 reconciliation: [capability matrix](cr/capability-matrix.md),
@@ -56,7 +56,7 @@ Phase 0 reconciliation: [capability matrix](cr/capability-matrix.md),
 [event catalog](cr/event-catalog.md), [state model](cr/state-model.md), ADR-0004 to
 ADR-0008. `pnpm cr:check` verifies the matrix covers every requirement id.
 
-Proposed order (not approved): Slices 0 and A as they are → **F1** i18n → **F2**
+Approved order: Slices 0 and A as they are → **F1** i18n (in review) → **F2**
 acquisition v2 → **F3** QR, campaign hosts, approximate geo → **F4** event spine → funnel
 Slices B–E built bilingual → dashboard, value layers, monthly service, lifecycle (gated by
 DEC-004…018). Nothing in the CR changes an APPROVED decision without a new ADR; conflicts

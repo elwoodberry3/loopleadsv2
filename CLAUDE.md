@@ -14,9 +14,9 @@ paid analysis and help. Read `docs/build-plan.md` for the phase you are working 
 - Full assessment: Engineering Readiness Assessment (Claude Doc, 2026-11-28), linked from `docs/build-plan.md`.
 - Database rules and the RLS model: `docs/decisions/ADR-0002-database.md`.
 - Change request LL-CR-2026-001 (platform expansion: campaign hosts, acquisition taxonomy,
-  QR geo, English + Spanish, dashboard, monthly service) is PROPOSED. Phase 0 reconciliation
-  is in `docs/cr/`; ADR-0004 to ADR-0008 are PROPOSED. Do not implement CR scope until the
-  owner approves the Phase 0 output.
+  QR geo, English + Spanish, dashboard, monthly service): Phase 0 reconciliation in
+  `docs/cr/`; ADR-0004 to ADR-0008 and the slice order APPROVED 2026-12-03. Foundation
+  slice F1 (English + Spanish) is in review; F2–F4 follow, then funnel Slices B–E.
 
 ## Decisions
 
@@ -45,11 +45,13 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | Bot protection | Honeypot + minimum fill time + Postgres rate limits; no Turnstile (keeps no-JS posts) | APPROVED (2026-11-28) |
 | Outbox runner | `after()` on submit + Vercel Cron sweep (daily on the Hobby plan) | APPROVED (2026-11-28) |
 | Category list (D6) | Interim curated list in `src/contracts/categories.ts`; final source still OPEN | APPROVED as interim (2026-11-28) |
-| LL-CR-2026-001 scope and sequencing | `docs/cr/traceability.md` (Foundation F1–F4 before Slice B) | PROPOSED |
-| Domains, i18n, acquisition/geo, events, visualization | ADR-0004 to ADR-0008 | PROPOSED |
-| CR decisions DEC-001 to DEC-018 | Listed in `docs/cr/LL-CR-2026-001.md` §25 | OPEN |
+| LL-CR-2026-001 sequencing | `docs/cr/traceability.md` (Foundation F1–F4 before Slice B) | APPROVED (2026-12-03) |
+| Domains, i18n, acquisition/geo, events, visualization | ADR-0004 to ADR-0008 | APPROVED (2026-12-03) |
+| Languages | English at `/`, Spanish at `/es` (next-intl). Spanish copy is DRAFT: preview-only until a named reviewer approves | APPROVED (2026-12-03); Spanish copy PROPOSED |
+| CR decisions DEC-001, DEC-002, DEC-005 | Resolved by ADR-0004 and ADR-0006 (campaign registry owner still to be named) | APPROVED (2026-12-03) |
+| CR decisions DEC-003, DEC-004, DEC-006 to DEC-018 | Listed in `docs/cr/LL-CR-2026-001.md` §25 | OPEN |
 | Data retention | Periods in `docs/decisions/ADR-0003-retention.md` | PROPOSED |
-| Consent and privacy wording | Draft text in `src/content/product.ts` | PROPOSED (owner/legal to approve) |
+| Consent and privacy wording | Draft text in `src/content/messages/{en,es}.json` | PROPOSED (owner/legal to approve) |
 | Auth and file storage | Supabase Auth/Storage vs separate library and store | OPEN |
 | Background jobs | Durable workflow service (Inngest or Trigger.dev) | PROPOSED |
 | n8n | Not in the core scan pipeline | OPEN |
@@ -82,14 +84,15 @@ Never disable a rule, skip a test or loosen `tsconfig` to make a check pass.
 Modular monolith. Layout:
 
 ```
-src/app/            routes and pages only
+src/app/            routes and pages only; localized pages live under app/[locale]/
 src/components/ui/  shared UI (button, field, card, gauge, table, dialog, status)
 src/components/*/   feature UI (e.g. report/, landing/)
-src/content/        product names and user-facing copy (no logic)
+src/content/        user-facing copy: messages/{en,es}.json (same keys), locales.ts (release gate)
 src/domain/         pure logic: scoring, entitlements, report projections (no I/O)
 src/use-cases/      orchestration: intake, start scan, fulfil purchase
 src/server/         db/ (withOrg, schema, migrations), security/, intake/, outbox/, log.ts, dev/ (dev-only)
-src/proxy.ts        request proxy (Next 16's name for middleware); landing cookies only
+src/proxy.ts        request proxy (Next 16's name for middleware): language routing + landing cookies
+src/i18n/           next-intl routing, request config, locale-aware Link/getPathname
 src/integrations/   one folder per provider (stripe, resend, hubspot, places, ai-surfaces/*)
 src/contracts/      Zod schemas shared by server and client
 src/styles/         design tokens
@@ -109,6 +112,10 @@ docs/cr/            change requests and their reconciliation (requirements as da
 - Calls to third parties from a request go through the `integration_event` outbox.
 - Pages that read cookies or headers set `export const instant = false` and read them outside
   `<Suspense>`, so they render fully on the server and work with JavaScript off.
+- Every user-facing string lives in `src/content/messages/en.json` and `es.json` with the
+  same keys (unit test enforces it). Pages use `getTranslations`; client components get
+  translated strings as props. Links between pages use `@/i18n/navigation`, never a
+  hard-coded `/path`. Format dates and numbers with the active locale.
 - Personal data (email, name) never goes in a URL, an analytics event or a log line. Use
   `src/server/log.ts`, which redacts.
 

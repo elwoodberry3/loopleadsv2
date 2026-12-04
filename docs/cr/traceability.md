@@ -1,9 +1,9 @@
 # LL-CR-2026-001 traceability
 
-Status: **PROPOSED** (Phase 0, 2026-12-03). Maps requirements → proposed slice → test.
-Sequencing is for approval at the Phase 0 gate; nothing here is scheduled until then.
+Status: slice order **APPROVED** by the owner on 2026-12-03 (Phase 0 gate passed). Maps
+requirements → slice → test. F1 (i18n) is implemented and in review.
 
-## Proposed slice order
+## Slice order
 
 | Order | Slice | Scope | CRs | Gate / blocking decisions |
 | --- | --- | --- | --- | --- |
@@ -63,7 +63,7 @@ geographic context through lead creation") is met after F1–F3, verified by E2E
 | E2E-013 | Monthly phase | |
 | E2E-014 | Monthly phase | |
 | E2E-015 | Monthly phase | Blocked on DEC-015 |
-| E2E-016 | F1 | Switch language mid-journey; one lead, progress kept |
+| E2E-016 | F1 (done) | `tests/e2e/i18n.spec.ts` (journey) + `tests/integration/intake.test.ts` (one lead, locale updated) |
 | E2E-017 | A (exists) | Covered today by `tests/integration/outbox.test.ts` (HubSpot failure still redirects); add an e2e wrapper in F4 |
 | E2E-018 | C | Job failure + retry, no duplicate snapshot |
 | E2E-019 | Phase 3 | Benchmark hidden with reason when sample too small |
