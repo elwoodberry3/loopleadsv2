@@ -1,7 +1,7 @@
 # ADR-0006: Acquisition taxonomy, campaign registry and approximate geography
 
-Date: 2026-12-03. Status: **PROPOSED** (LL-CR-2026-001 Phase 0). Resolves DEC-005 if
-approved. Requirements: LL-CR-002 §4, QR-001…QR-010, SEC-010.
+Date: 2026-12-03. Status: **APPROVED** (owner, 2026-12-03; LL-CR-2026-001 Phase 0). Resolves DEC-005
+(design; the registry owner is still to be named). Requirements: LL-CR-002 §4, QR-001…QR-010, SEC-010.
 
 ## Context
 

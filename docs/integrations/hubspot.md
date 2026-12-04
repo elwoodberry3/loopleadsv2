@@ -31,6 +31,7 @@ update by email, so a repeat visitor never creates a duplicate contact).
    | --- | --- | --- |
    | `ll_lead_id` | Single-line text | Our lead id |
    | `ll_category` | Single-line text | Category slug, e.g. `hvac` |
+   | `ll_locale` | Dropdown select (`en`, `es`) | Language of the latest form post (ADR-0005) |
    | `ll_first_utm_source` | Single-line text | First touch only |
    | `ll_first_utm_medium` | Single-line text | First touch only |
    | `ll_first_utm_campaign` | Single-line text | First touch only |

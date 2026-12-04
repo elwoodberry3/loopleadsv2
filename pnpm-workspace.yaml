@@ -1,4 +1,7 @@
 allowBuilds:
+  # next-intl's message extractor (unused here); prebuilt binaries, no install script needed.
+  "@parcel/watcher": false
+  "@swc/core": false
   sharp: false
   unrs-resolver: false
   # drizzle-kit bundles config files with esbuild; its install script fetches the platform binary.

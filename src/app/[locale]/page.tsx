@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import Image from "next/image";
+import { notFound } from "next/navigation";
 import Script from "next/script";
 import { LeadForm } from "@/components/landing/lead-form";
 import { Vsl } from "@/components/landing/vsl";
@@ -6,17 +9,54 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { SiteHeader } from "@/components/ui/site-header";
 import { INTERIM_CATEGORIES } from "@/contracts/categories";
-import { CONSENT_COPY, LANDING_COPY } from "@/content/product";
+import type { Locale } from "@/contracts/locale";
+import { localeAlternates } from "@/i18n/metadata";
+import { getPathname } from "@/i18n/navigation";
 import { getGtmId, getLandingVideo, isFunnelEnabled } from "@/use-cases/funnel";
-import { submitLeadAction } from "./actions/submit-lead";
+import { availableLocales, isLocaleAvailable } from "@/use-cases/locale";
+import { submitLeadAction } from "../actions/submit-lead";
 
-export default function HomePage() {
-  return isFunnelEnabled() ? <Landing /> : <MinimalHome />;
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]">): Promise<Metadata> {
+  const locale = (await params).locale as Locale;
+  const t = await getTranslations("meta");
+  return {
+    title: t("landingTitle"),
+    alternates: localeAlternates("/", locale, availableLocales()),
+  };
 }
 
-function Landing() {
-  const video = getLandingVideo();
+export default async function HomePage({ params }: PageProps<"/[locale]">) {
+  const locale = (await params).locale as Locale;
+  if (!isLocaleAvailable(locale)) notFound();
+  return isFunnelEnabled() ? (
+    <Landing locale={locale} />
+  ) : (
+    <MinimalHome locale={locale} />
+  );
+}
+
+const WHAT_YOU_GET = ["where", "who", "gaps"] as const;
+const HOW_IT_WORKS = ["step1", "step2", "step3"] as const;
+
+async function Landing({ locale }: { locale: Locale }) {
+  const [t, tForm, tConsent, tVideo, tCategory, tProduct] = await Promise.all([
+    getTranslations("landing"),
+    getTranslations("leadForm"),
+    getTranslations("consent"),
+    getTranslations("video"),
+    getTranslations("categories"),
+    getTranslations("product"),
+  ]);
+  const product = tProduct("freeName");
+  const video = getLandingVideo(locale);
   const gtmId = getGtmId();
+  const videoTitle = t("videoTitle");
+  const categories = INTERIM_CATEGORIES.map((c) => ({
+    slug: c.slug,
+    label: tCategory(c.slug),
+  }));
   return (
     <>
       {gtmId ? <GoogleTagManager id={gtmId} /> : null}
@@ -24,21 +64,21 @@ function Landing() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[640px] bg-[radial-gradient(ellipse_at_top,color-mix(in_srgb,var(--color-orange-500)_16%,transparent),transparent_65%)]"
       />
-      <SiteHeader />
+      <SiteHeader path="/" locales={availableLocales()} />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-20 sm:px-6">
         <section
           aria-labelledby="hero-title"
           className="motion-rise pt-6 text-center sm:pt-10"
         >
-          <Badge>{LANDING_COPY.eyebrow}</Badge>
+          <Badge>{product}</Badge>
           <h1
             id="hero-title"
             className="mx-auto mt-5 max-w-4xl font-display text-3xl font-extrabold tracking-tight text-balance text-navy-900 sm:text-5xl"
           >
-            {LANDING_COPY.headline}
+            {t("headline")}
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-pretty text-slate-500">
-            {LANDING_COPY.subhead}
+            {t("subhead")}
           </p>
         </section>
 
@@ -50,12 +90,28 @@ function Landing() {
           >
             <LeadForm
               action={submitLeadAction}
-              categories={INTERIM_CATEGORIES}
+              categories={categories}
+              locale={locale}
+              privacyHref={getPathname({ href: "/privacy", locale })}
               copy={{
-                title: LANDING_COPY.formTitle,
-                submitLabel: LANDING_COPY.submitLabel,
-                transactional: CONSENT_COPY.transactional,
-                marketing: CONSENT_COPY.marketing,
+                title: t("formTitle", { product }),
+                submitLabel: t("submitLabel"),
+                sending: tForm("sending"),
+                transactional: tConsent("transactional"),
+                marketing: tConsent("marketing"),
+                emailLabel: tForm("emailLabel"),
+                emailPlaceholder: tForm("emailPlaceholder"),
+                categoryLabel: tForm("categoryLabel"),
+                categoryHint: tForm("categoryHint"),
+                optional: tForm("optional"),
+                honeypotLabel: tForm("honeypotLabel"),
+                privacyLink: tForm("privacyLink"),
+                picker: {
+                  choose: tForm("categoryChoose"),
+                  searchPlaceholder: tForm("categorySearchPlaceholder"),
+                  listLabel: tForm("categoryListLabel"),
+                  noMatch: tForm("categoryNoMatch"),
+                },
               }}
             />
           </Card>
@@ -63,7 +119,17 @@ function Landing() {
             className="lg:col-span-7 lg:col-start-1 lg:row-start-1"
             data-testid="vsl-region"
           >
-            <Vsl title={LANDING_COPY.videoTitle} {...video} />
+            <Vsl
+              title={videoTitle}
+              {...video}
+              copy={{
+                comingSoon: tVideo("comingSoon"),
+                comingSoonLabel: tVideo("comingSoonLabel", {
+                  title: videoTitle,
+                }),
+                play: tVideo("play"),
+              }}
+            />
           </div>
         </div>
 
@@ -72,16 +138,18 @@ function Landing() {
             id="what-title"
             className="font-display text-2xl font-bold tracking-tight text-navy-900 sm:text-3xl"
           >
-            What the report shows
+            {t("whatTitle")}
           </h2>
           <ul className="mt-6 grid gap-4 sm:grid-cols-3">
-            {LANDING_COPY.whatYouGet.map((item) => (
-              <li key={item.title}>
+            {WHAT_YOU_GET.map((key) => (
+              <li key={key}>
                 <Card className="h-full p-6 transition-shadow duration-200 hover:shadow-lift">
                   <h3 className="font-display text-lg font-bold text-navy-900">
-                    {item.title}
+                    {t(`whatYouGet.${key}.title`)}
                   </h3>
-                  <p className="mt-2 text-slate-500">{item.body}</p>
+                  <p className="mt-2 text-slate-500">
+                    {t(`whatYouGet.${key}.body`)}
+                  </p>
                 </Card>
               </li>
             ))}
@@ -93,12 +161,12 @@ function Landing() {
             id="how-title"
             className="font-display text-2xl font-bold tracking-tight text-navy-900 sm:text-3xl"
           >
-            How it works
+            {t("howTitle")}
           </h2>
           <ol className="mt-6 grid gap-4 sm:grid-cols-3">
-            {LANDING_COPY.howItWorks.map((step, i) => (
+            {HOW_IT_WORKS.map((key, i) => (
               <li
-                key={step}
+                key={key}
                 className="flex gap-4 rounded-2xl bg-navy-900 p-6 text-neutral-0"
               >
                 <span
@@ -107,14 +175,14 @@ function Landing() {
                 >
                   {i + 1}
                 </span>
-                <span>{step}</span>
+                <span>{t(`howItWorks.${key}`)}</span>
               </li>
             ))}
           </ol>
         </section>
 
         <p className="mt-16 max-w-3xl text-sm text-slate-500">
-          {LANDING_COPY.finePrint}
+          {t("finePrint")}
         </p>
       </main>
     </>
@@ -131,7 +199,8 @@ function GoogleTagManager({ id }: { id: string }) {
   );
 }
 
-function MinimalHome() {
+async function MinimalHome({ locale }: { locale: Locale }) {
+  const t = await getTranslations({ locale, namespace: "minimalHome" });
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-6 px-4 py-16">
       <Image
@@ -147,10 +216,7 @@ function MinimalHome() {
       <h1 className="font-display text-4xl font-semibold tracking-tight text-navy-900">
         LoopLeads
       </h1>
-      <p className="text-lg text-slate-500">
-        LoopLeads shows local service businesses how they appear in Google
-        search and AI assistants.
-      </p>
+      <p className="text-lg text-slate-500">{t("body")}</p>
     </main>
   );
 }

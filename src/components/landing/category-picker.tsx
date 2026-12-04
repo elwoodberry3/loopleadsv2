@@ -12,7 +12,22 @@ import { inputClass } from "@/components/ui/field";
 
 export type CategoryOption = { slug: string; label: string };
 
+export type CategoryPickerCopy = {
+  choose: string;
+  searchPlaceholder: string;
+  listLabel: string;
+  noMatch: string;
+};
+
 const subscribe = () => () => {};
+
+/** Case- and accent-insensitive match key, so "plomeria" finds "Plomería". */
+function fold(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
 /** False during server render and hydration, true once JavaScript runs. */
 function useHydrated() {
   return useSyncExternalStore(
@@ -29,6 +44,7 @@ type Props = {
   defaultValue?: string;
   describedBy?: string;
   invalid?: boolean;
+  copy: CategoryPickerCopy;
 };
 
 /**
@@ -47,7 +63,7 @@ export function CategoryPicker(props: Props) {
         aria-invalid={props.invalid || undefined}
         className={inputClass}
       >
-        <option value="">Choose your type of business</option>
+        <option value="">{props.copy.choose}</option>
         {props.options.map((o) => (
           <option key={o.slug} value={o.slug}>
             {o.label}
@@ -66,6 +82,7 @@ function Combobox({
   defaultValue,
   describedBy,
   invalid,
+  copy,
 }: Props) {
   const listId = useId();
   const initial = options.find((o) => o.slug === defaultValue) ?? null;
@@ -76,9 +93,9 @@ function Combobox({
   const inputRef = useRef<HTMLInputElement>(null);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q || q === selected?.label.toLowerCase()) return options;
-    return options.filter((o) => o.label.toLowerCase().includes(q));
+    const q = fold(query.trim());
+    if (!q || q === fold(selected?.label ?? "")) return options;
+    return options.filter((o) => fold(o.label).includes(q));
   }, [options, query, selected]);
 
   const optionId = (i: number) => `${listId}-opt-${i}`;
@@ -91,9 +108,9 @@ function Combobox({
   }
 
   function commitTyped() {
-    const q = query.trim().toLowerCase();
+    const q = fold(query.trim());
     if (!q) return choose(null);
-    const exact = options.find((o) => o.label.toLowerCase() === q);
+    const exact = options.find((o) => fold(o.label) === q);
     choose(exact ?? selected);
   }
 
@@ -165,7 +182,7 @@ function Combobox({
         aria-describedby={describedBy}
         aria-invalid={invalid || undefined}
         autoComplete="off"
-        placeholder="Start typing, e.g. plumbing"
+        placeholder={copy.searchPlaceholder}
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
@@ -180,7 +197,7 @@ function Combobox({
       <ul
         id={listId}
         role="listbox"
-        aria-label="Business categories"
+        aria-label={copy.listLabel}
         hidden={!expanded}
         className="absolute z-20 mt-2 max-h-64 w-full overflow-auto rounded-xl border border-neutral-200 bg-neutral-0 py-1 shadow-lift"
       >
@@ -206,7 +223,7 @@ function Combobox({
       </ul>
       {open && query && filtered.length === 0 ? (
         <p role="status" className="mt-2 text-sm text-slate-500">
-          No matching category. You can leave this blank.
+          {copy.noMatch}
         </p>
       ) : null}
     </div>

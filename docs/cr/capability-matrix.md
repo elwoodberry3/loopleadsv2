@@ -1,6 +1,6 @@
 # LL-CR-2026-001 capability matrix
 
-Status: **PROPOSED** (Phase 0 output, 2026-12-03). Repository baseline: branch
+Status: Phase 0 output, APPROVED 2026-12-03; rows updated as slices land (last: F1). Repository baseline: branch
 `claude/slice-a-landing` at 6ca3863 (Slice 0 + Slice A, draft PRs #7 and #8, not merged).
 
 Classifications (CR §7.4): **Compliant** · **Partial** · **Missing** · **Conflicting** ·
@@ -21,7 +21,7 @@ Rules for this file:
 | LL-CR-001 Application taxonomy | Partial | No campaign hosts, no protected namespace, no auth |
 | LL-CR-002 Acquisition taxonomy | Partial | No channel classification, touch history, self-reported source |
 | LL-CR-003 QR geo | Missing | No campaign registry or visitor geo |
-| LL-CR-004 Bilingual | Missing | English only; copy is centralised, which eases extraction |
+| LL-CR-004 Bilingual | Partial (F1 done for landing, form, `/check`, privacy) | Email (D), report (C), dashboard still to localize; Spanish copy unreviewed |
 | LL-CR-005 Stack | Compliant with 3 recorded conflicts | Neon, shadcn/Tremor, Framer Motion |
 | LL-CR-006 Authenticated journey | Missing (planned Slice E + later) | Auth, entitlements, dashboard |
 | LL-CR-007 Value layers | Partial (contract only) | No live data (D7, D8, D11 OPEN) |
@@ -36,15 +36,15 @@ Rules for this file:
 
 | ID | Status | Evidence / gap | Planned |
 | --- | --- | --- | --- |
-| APP-001 | Partial | Public routes only: `src/app/page.tsx`, `src/app/check/page.tsx`, `src/app/privacy/page.tsx`; dev route `src/app/dev/report-preview/page.tsx` is blocked in production. No protected namespace. Proposed `/app/*` in [route-registry.md](route-registry.md). | ADR-0004, Slice E |
-| APP-002 | Missing | Landing copy is a single constant set in `src/content/product.ts`. | F2 (campaign variants as config) |
+| APP-001 | Partial | Public routes only: `src/app/[locale]/page.tsx`, `src/app/[locale]/check/page.tsx`, `src/app/[locale]/privacy/page.tsx`; dev route `src/app/dev/report-preview/page.tsx` is blocked in production. No protected namespace. Proposed `/app/*` in [route-registry.md](route-registry.md). | ADR-0004, Slice E |
+| APP-002 | Missing | Landing copy is one message set per language in `src/content/messages/en.json`; no per-campaign variants. | F2 (campaign variants as config) |
 | APP-003 | Compliant (by design) | Single deployment, shared use cases in `src/use-cases/intake/submit-lead.ts`; ADR-0004 keeps campaign hosts on the same app. | ADR-0004 |
 | APP-004 | Partial | Attribution cookies set by `src/proxy.ts` via `src/use-cases/intake/landing-cookies.ts` are host-only. No subdomain handoff. | F3 |
-| APP-005 | Missing | No locale concept; `src/app/layout.tsx` sets `lang="en"`. | F1 |
+| APP-005 | Partial (F1) | `ll_locale` cookie (1 year) via `src/i18n/routing.ts`; `<html lang>` per locale in `src/app/[locale]/layout.tsx`. Host-only until campaign hosts exist. | F3 (parent-domain cookie) |
 | APP-006 | Partial | Tenant isolation is server-side (`src/server/db/scoped.ts`, RLS in `db/migrations/0001_security.sql`); no authentication exists yet. `/check` is gated by the httpOnly intake cookie. | Slice E |
 | APP-007 | Missing | No entitlements or authenticated navigation. | Slice E, dashboard phase |
 | APP-008 | Partial | `/check` redirect is a constant in `src/app/actions/submit-lead.ts` (no user-supplied destinations). Campaign destinations do not exist yet. | F3 (registry-only destinations) |
-| APP-009 | Partial | `robots: { index: false }` on `/check` and the dev preview; no canonical URLs, sitemap or robots file. | F1 (hreflang + canonical), route-registry |
+| APP-009 | Partial (F1) | Canonical + hreflang on `/` and `/privacy` (`src/i18n/metadata.ts`); `noindex` on `/check` and dev. No sitemap or robots file yet. | Later (sitemap, robots) |
 | APP-010 | Missing | No campaign registry. | F2/F3 |
 
 ## LL-CR-002 Acquisition taxonomy (no formal IDs; tracked by section)
@@ -79,16 +79,16 @@ Rules for this file:
 
 | ID | Status | Evidence / gap | Planned |
 | --- | --- | --- | --- |
-| I18N-001 | Missing | No i18n library. | F1 (next-intl, ADR-0005) |
-| I18N-002 | Partial | Landing, consent and privacy copy centralised in `src/content/product.ts`; form errors in `src/contracts/lead-form.ts`; category labels in `src/contracts/categories.ts`; report components still hold inline English. | F1 (landing), Slice C (report) |
-| I18N-003 | Missing | | F1 |
-| I18N-004 | Missing | | F1 (cookie on parent domain) |
-| I18N-005 | Missing | `lead` table has no locale. | F1 (additive column) |
+| I18N-001 | Compliant (F1) | next-intl 4.16.2: `src/i18n/routing.ts`, `src/i18n/request.ts`, catalogs in `src/content/messages/es.json` and English. | — |
+| I18N-002 | Partial (F1) | Landing, form, consent, `/check`, privacy and 404 copy in the catalogs; form errors are codes (`src/contracts/lead-form.ts`). Report components (dev preview only) still hold inline English. | Slice C (report) |
+| I18N-003 | Compliant (F1) | Switcher in the header (`src/components/ui/language-switcher.tsx`), visible without scrolling at 360/768/1280 (`tests/e2e/i18n.spec.ts`). | — |
+| I18N-004 | Partial (F1) | Persists on the main host via `ll_locale`. | F3 (parent-domain cookie) |
+| I18N-005 | Compliant (F1) | `lead.locale` (`db/migrations/0003_locale.sql`), latest language wins; HubSpot `ll_locale`. Tested in `tests/integration/intake.test.ts`. | — |
 | I18N-006 | Missing | No email yet. | Slice D |
 | I18N-007 | Missing | Report formatting hard-coded `en-US` in `src/components/report/format.ts`. | Slice C |
-| I18N-008 | Missing | | F1 (E2E-016) |
-| I18N-009 | Partial | `Intl` used but fixed to `en-US` (`src/components/report/report-view.tsx`). | F1 |
-| I18N-010 | Missing | | F1 (CI key-parity check) |
+| I18N-008 | Compliant (F1) | Switching keeps the intake session and never creates a second lead (E2E-016 in `tests/e2e/i18n.spec.ts`). | — |
+| I18N-009 | Partial | F1 pages show no dates or numbers; report components still fixed to `en-US` (`src/components/report/report-view.tsx`). | Slice C |
+| I18N-010 | Compliant (F1) | `tests/unit/i18n.test.ts` fails CI on missing keys, empty strings or mismatched placeholders. | — |
 
 ## LL-CR-005 Stack governance
 
@@ -167,7 +167,7 @@ rule for the onboarding design.
 | --- | --- | --- | --- |
 | §12.2 Recovery matrix | Missing | Calculator resume is planned via the intake cookie (Slice B). | B, D, later |
 | §12.3 Anonymous recovery | Partial | First-party attribution cookie only; no retargeting. | Later |
-| §12.4 Lifecycle rules | Partial | Marketing vs transactional consent stored separately (`consent` table, `src/content/product.ts` CONSENT\_COPY). No sequences. | DEC-014 |
+| §12.4 Lifecycle rules | Partial | Marketing vs transactional consent stored separately (`consent` table with per-language `CONSENT_TEXT_VERSION` in `src/content/locales.ts`). No sequences. | DEC-014 |
 | §12.5 Onboarding comms | Missing | | Slice E |
 | §12.6–12.10 | Missing | | Later |
 

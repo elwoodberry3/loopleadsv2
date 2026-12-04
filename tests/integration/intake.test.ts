@@ -100,6 +100,30 @@ describe("submitLead", () => {
     expect(consent.map((c) => c.granted).sort()).toEqual([false, true]);
   });
 
+  it("stores the page language, and a language switch updates the same lead (I18N-005, E2E-016)", async () => {
+    const email = uniqueEmail("Idioma");
+    const es = await submit({ email }, { locale: "es" });
+    expect(es.kind).toBe("accepted");
+    const [lead] = await admin<{ id: string; locale: string }[]>`
+      select id, locale from app.lead where email_normalized = ${email.toLowerCase()}`;
+    expect(lead!.locale).toBe("es");
+    const consent = await admin<{ text_version: string }[]>`
+      select text_version from app.consent where lead_id = ${lead!.id}`;
+    expect(consent.every((c) => c.text_version.startsWith("draft-es-"))).toBe(
+      true,
+    );
+    const [event] = await admin<{ payload: { locale?: string } }[]>`
+      select payload from app.integration_event where organization_id = (
+        select organization_id from app.lead where id = ${lead!.id})`;
+    expect(event!.payload.locale).toBe("es");
+
+    const en = await submit({ email }, { locale: "en" });
+    expect(en.kind).toBe("accepted");
+    const leads = await admin<{ locale: string }[]>`
+      select locale from app.lead where email_normalized = ${email.toLowerCase()}`;
+    expect(leads).toEqual([{ locale: "en" }]);
+  });
+
   it("records only the last touch for a returning lead", async () => {
     const email = uniqueEmail("Returning");
     await submit({ email });
@@ -122,9 +146,9 @@ describe("submitLead", () => {
     const result = await submit({ email: "not-an-email", category: "made-up" });
     expect(result.kind).toBe("invalid");
     if (result.kind !== "invalid") return;
-    expect(result.state.fieldErrors?.email).toMatch(/valid email/);
-    expect(result.state.fieldErrors?.category).toMatch(/Choose a category/);
-    expect(result.state.values?.email).toBe("not-an-email");
+    expect(result.fieldErrors?.email).toBe("email_invalid");
+    expect(result.fieldErrors?.category).toBe("category_invalid");
+    expect(result.values.email).toBe("not-an-email");
   });
 
   it.each([

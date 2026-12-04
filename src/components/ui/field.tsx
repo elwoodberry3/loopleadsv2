@@ -13,7 +13,8 @@ export function Field({
   label: string;
   hint?: string;
   error?: string;
-  optional?: boolean;
+  /** Text shown after the label for optional fields, e.g. "(optional)". */
+  optional?: string;
   children: (ids: {
     describedBy: string | undefined;
     invalid: boolean;
@@ -27,7 +28,7 @@ export function Field({
       <label htmlFor={id} className="text-sm font-semibold text-navy-900">
         {label}
         {optional ? (
-          <span className="font-normal text-slate-500"> (optional)</span>
+          <span className="font-normal text-slate-500"> {optional}</span>
         ) : null}
       </label>
       {hint ? (

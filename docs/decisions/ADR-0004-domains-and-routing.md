@@ -1,7 +1,7 @@
 # ADR-0004: Domains, campaign hosts and routing
 
-Date: 2026-12-03. Status: **PROPOSED** (LL-CR-2026-001 Phase 0). Resolves DEC-001 and
-DEC-002 if approved. Requirements: APP-001…APP-010, SEC-012, QR-001.
+Date: 2026-12-03. Status: **APPROVED** (owner, 2026-12-03; LL-CR-2026-001 Phase 0). Resolves DEC-001 and
+DEC-002. Requirements: APP-001…APP-010, SEC-012, QR-001.
 
 ## Context
 

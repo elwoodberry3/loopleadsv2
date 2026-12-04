@@ -1,0 +1,155 @@
+{
+  "product": {
+    "freeName": "Informe Gratuito de Visibilidad Local"
+  },
+  "meta": {
+    "siteTitle": "LoopLeads",
+    "siteDescription": "LoopLeads muestra a los negocios de servicios locales cómo aparecen en Google y en los asistentes de inteligencia artificial.",
+    "landingTitle": "LoopLeads — Informe Gratuito de Visibilidad Local",
+    "checkTitle": "Su solicitud — LoopLeads",
+    "privacyTitle": "Aviso de privacidad — LoopLeads",
+    "notFoundTitle": "Página no encontrada — LoopLeads"
+  },
+  "header": {
+    "homeLabel": "Inicio de LoopLeads",
+    "languageNav": "Idioma"
+  },
+  "minimalHome": {
+    "body": "LoopLeads muestra a los negocios de servicios locales cómo aparecen en Google y en los asistentes de inteligencia artificial."
+  },
+  "landing": {
+    "headline": "Vea cómo aparece su negocio cuando los clientes de su zona preguntan a Google y a los asistentes de IA.",
+    "subhead": "Díganos a dónde enviarlo. Revisamos con qué frecuencia se menciona su negocio para su servicio en su zona, a quién se menciona en su lugar y qué puntos débiles conviene corregir primero.",
+    "videoTitle": "Cómo funciona el Informe de Visibilidad Local",
+    "formTitle": "Obtenga su {product}",
+    "submitLabel": "Solicitar mi informe gratis",
+    "whatTitle": "Qué muestra el informe",
+    "whatYouGet": {
+      "where": {
+        "title": "Dónde aparece",
+        "body": "Con qué frecuencia se menciona su negocio cuando hacemos las preguntas que hacen los clientes de su zona."
+      },
+      "who": {
+        "title": "Quién aparece en su lugar",
+        "body": "Cómo se compara con los negocios que más se mencionan en su zona."
+      },
+      "gaps": {
+        "title": "Puntos a revisar",
+        "body": "Las señales en las que está por detrás de los líderes, para que sepa por dónde empezar."
+      }
+    },
+    "howTitle": "Cómo funciona",
+    "howItWorks": {
+      "step1": "Escriba su correo electrónico y, si quiere, su tipo de negocio.",
+      "step2": "En la siguiente pantalla, díganos el nombre de su negocio y la zona donde trabaja.",
+      "step3": "Hacemos la revisión y le enviamos por correo un enlace a su informe."
+    },
+    "finePrint": "Los resultados reflejan lo que observamos al hacer la revisión. Las respuestas de la IA cambian con frecuencia y no podemos garantizar posiciones, clientes ni recomendaciones."
+  },
+  "video": {
+    "comingSoon": "Video disponible pronto",
+    "comingSoonLabel": "{title}: video disponible pronto",
+    "play": "Ver video",
+    "captionsLabel": "Español"
+  },
+  "leadForm": {
+    "emailLabel": "Correo electrónico",
+    "emailPlaceholder": "usted@sunegocio.com",
+    "categoryLabel": "Tipo de negocio",
+    "categoryHint": "Nos ayuda a hacer las preguntas que hacen sus clientes.",
+    "optional": "(opcional)",
+    "categoryChoose": "Elija su tipo de negocio",
+    "categorySearchPlaceholder": "Empiece a escribir, p. ej. plomería",
+    "categoryListLabel": "Tipos de negocio",
+    "categoryNoMatch": "Ningún tipo coincide. Puede dejar este campo en blanco.",
+    "honeypotLabel": "Deje este campo vacío",
+    "sending": "Enviando…",
+    "privacyLink": "Aviso de privacidad",
+    "errors": {
+      "email_required": "Escriba su correo electrónico.",
+      "email_too_long": "Ese correo electrónico es demasiado largo.",
+      "email_invalid": "Escriba un correo electrónico válido, como nombre@ejemplo.com.",
+      "category_invalid": "Elija un tipo de negocio de la lista.",
+      "form_expired": "Esta página estuvo abierta mucho tiempo. Envíe el formulario de nuevo.",
+      "rate_limited": "Demasiados intentos. Espere unos minutos y vuelva a intentarlo.",
+      "server_error": "Algo salió mal de nuestro lado. Vuelva a intentarlo en un momento.",
+      "unavailable": "Este formulario todavía no está disponible."
+    }
+  },
+  "consent": {
+    "transactional": "Usaremos este correo para enviarle su informe y mensajes sobre él.",
+    "marketing": "Envíenme también consejos ocasionales y novedades de LoopLeads. Opcional; puede darse de baja en cualquier momento."
+  },
+  "check": {
+    "saved": "Solicitud guardada",
+    "title": "Gracias. Ahora, cuéntenos sobre su negocio.",
+    "body": "Para preparar su {product}, necesitamos el nombre de su negocio y la zona donde trabaja. Ese paso todavía se está construyendo en esta versión de prueba.",
+    "expiredTitle": "Esta solicitud ha vencido",
+    "missingTitle": "No encontramos su solicitud",
+    "startAgainBody": "Vuelva a empezar desde la página de inicio. Toma menos de un minuto.",
+    "startAgain": "Empezar de nuevo"
+  },
+  "privacy": {
+    "title": "Aviso de privacidad",
+    "status": "Borrador — todavía no aprobado",
+    "sections": {
+      "collect": {
+        "title": "Qué recopilamos",
+        "body": "El correo electrónico que escribe, el tipo de negocio que elige (opcional), si pidió recibir correos de marketing, el idioma que usa en nuestro sitio y la campaña publicitaria que lo trajo aquí (por ejemplo utm_source, o si había un identificador de clic de Google Ads)."
+      },
+      "why": {
+        "title": "Para qué",
+        "body": "Para preparar y enviarle el informe que pidió, en su idioma, responderle sobre él y entender qué campañas funcionan. Solo enviamos correos de marketing si marca la casilla."
+      },
+      "share": {
+        "title": "Con quién lo compartimos",
+        "body": "Nuestro proveedor de CRM (HubSpot) recibe su correo y los datos anteriores para que podamos darle seguimiento sobre su informe. No vendemos su información."
+      },
+      "keep": {
+        "title": "Cuánto tiempo lo guardamos",
+        "body": "Estamos definiendo los plazos de conservación. Puede pedirnos que eliminemos su información en cualquier momento."
+      }
+    }
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "body": "La página que busca no existe.",
+    "home": "Ir a la página de inicio"
+  },
+  "categories": {
+    "hvac": "HVAC (calefacción y aire acondicionado)",
+    "plumbing": "Plomería",
+    "electrical": "Electricidad",
+    "roofing": "Techos",
+    "general-contracting": "Contratista general",
+    "home-remodeling": "Remodelación de casas",
+    "kitchen-bath-remodeling": "Remodelación de cocinas y baños",
+    "landscaping": "Paisajismo",
+    "lawn-care": "Cuidado de césped",
+    "tree-service": "Servicio de árboles",
+    "pest-control": "Control de plagas",
+    "house-cleaning": "Limpieza de casas",
+    "carpet-cleaning": "Limpieza de alfombras",
+    "painting": "Pintura",
+    "flooring": "Pisos",
+    "garage-door": "Puertas de garaje",
+    "handyman": "Reparaciones generales (handyman)",
+    "pool-spa": "Servicio de piscinas y spas",
+    "fencing": "Cercas",
+    "concrete-masonry": "Concreto y albañilería",
+    "foundation-repair": "Reparación de cimientos",
+    "water-damage-restoration": "Restauración por daños de agua",
+    "mold-remediation": "Remediación de moho",
+    "septic": "Servicios sépticos",
+    "water-heater": "Calentadores de agua",
+    "solar": "Instalación solar",
+    "windows-doors": "Ventanas y puertas",
+    "gutters": "Canaletas",
+    "siding": "Revestimiento exterior (siding)",
+    "insulation": "Aislamiento",
+    "appliance-repair": "Reparación de electrodomésticos",
+    "locksmith": "Cerrajería",
+    "moving": "Mudanzas",
+    "junk-removal": "Retiro de basura y escombros"
+  }
+}

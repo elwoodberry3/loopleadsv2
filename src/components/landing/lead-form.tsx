@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, inputClass } from "@/components/ui/field";
@@ -9,23 +8,46 @@ import {
   initialLeadFormState,
   type LeadFormState,
 } from "@/contracts/lead-form";
+import { LOCALE_FIELD, type Locale } from "@/contracts/locale";
 import { track } from "./analytics";
-import { CategoryPicker, type CategoryOption } from "./category-picker";
+import {
+  CategoryPicker,
+  type CategoryOption,
+  type CategoryPickerCopy,
+} from "./category-picker";
 
 export type LeadFormCopy = {
   title: string;
   submitLabel: string;
+  sending: string;
   transactional: string;
   marketing: string;
+  emailLabel: string;
+  emailPlaceholder: string;
+  categoryLabel: string;
+  categoryHint: string;
+  optional: string;
+  honeypotLabel: string;
+  privacyLink: string;
+  picker: CategoryPickerCopy;
 };
 
 type Props = {
   action: (state: LeadFormState, formData: FormData) => Promise<LeadFormState>;
   categories: readonly CategoryOption[];
   copy: LeadFormCopy;
+  locale: Locale;
+  /** Localized path of the privacy notice. */
+  privacyHref: string;
 };
 
-export function LeadForm({ action, categories, copy }: Props) {
+export function LeadForm({
+  action,
+  categories,
+  copy,
+  locale,
+  privacyHref,
+}: Props) {
   const [state, formAction, pending] = useActionState(
     action,
     initialLeadFormState,
@@ -34,8 +56,8 @@ export function LeadForm({ action, categories, copy }: Props) {
   const values = state.values ?? {};
 
   useEffect(() => {
-    track({ event: "lead_form_view" });
-  }, []);
+    track({ event: "lead_form_view", locale });
+  }, [locale]);
 
   return (
     <form
@@ -48,11 +70,13 @@ export function LeadForm({ action, categories, copy }: Props) {
         );
         track({
           event: "lead_form_submit",
+          locale,
           category: typeof category === "string" && category ? category : null,
         });
       }}
       className="flex flex-col gap-5"
     >
+      <input type="hidden" name={LOCALE_FIELD} value={locale} />
       <h2
         id="lead-form-title"
         className="font-display text-2xl font-bold tracking-tight text-navy-900"
@@ -69,7 +93,7 @@ export function LeadForm({ action, categories, copy }: Props) {
         </p>
       ) : null}
 
-      <Field id="lead-email" label="Email" error={errors.email}>
+      <Field id="lead-email" label={copy.emailLabel} error={errors.email}>
         {({ describedBy, invalid }) => (
           <input
             id="lead-email"
@@ -83,16 +107,16 @@ export function LeadForm({ action, categories, copy }: Props) {
             aria-invalid={invalid || undefined}
             defaultValue={values.email}
             className={inputClass}
-            placeholder="you@yourbusiness.com"
+            placeholder={copy.emailPlaceholder}
           />
         )}
       </Field>
 
       <Field
         id="lead-category"
-        label="Type of business"
-        optional
-        hint="Helps us ask the questions your customers ask."
+        label={copy.categoryLabel}
+        optional={copy.optional}
+        hint={copy.categoryHint}
         error={errors.category}
       >
         {({ describedBy, invalid }) => (
@@ -103,6 +127,7 @@ export function LeadForm({ action, categories, copy }: Props) {
             defaultValue={values.category}
             describedBy={describedBy}
             invalid={invalid}
+            copy={copy.picker}
           />
         )}
       </Field>
@@ -125,7 +150,7 @@ export function LeadForm({ action, categories, copy }: Props) {
         aria-hidden="true"
         className="absolute -left-[10000px] h-px w-px overflow-hidden"
       >
-        <label htmlFor="lead-hp">Leave this field empty</label>
+        <label htmlFor="lead-hp">{copy.honeypotLabel}</label>
         <input
           id="lead-hp"
           name={LEAD_FORM_FIELDS.honeypot}
@@ -142,17 +167,17 @@ export function LeadForm({ action, categories, copy }: Props) {
         aria-disabled={pending}
         className="w-full"
       >
-        {pending ? "Sending…" : copy.submitLabel}
+        {pending ? copy.sending : copy.submitLabel}
       </Button>
 
       <p className="text-sm text-slate-500">
         {copy.transactional}{" "}
-        <Link
-          href="/privacy"
+        <a
+          href={privacyHref}
           className="font-medium text-navy-900 underline underline-offset-2"
         >
-          Privacy notice
-        </Link>
+          {copy.privacyLink}
+        </a>
         .
       </p>
     </form>

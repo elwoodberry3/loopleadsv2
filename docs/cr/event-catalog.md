@@ -1,6 +1,6 @@
 # Event catalog v1
 
-Status: **PROPOSED** (ADR-0007). Source of truth for analytics events. Every event has an
+Status: **APPROVED** (ADR-0007, owner 2026-12-03). Source of truth for analytics events. Every event has an
 owner slice and a home: **server** (written to `app_event` by a use case, authoritative)
 or **client** (pushed to `window.dataLayer` for GTM, landing pages only).
 
@@ -30,7 +30,7 @@ PII rules: no email, name, phone, free text, raw IP, street address or token in 
 | --- | --- | --- | --- | --- |
 | acquisition_landed | server | Landing request with a valid touch (proxy → use case) | F4 | — |
 | qr_landing_received | server | `/q/{code}` resolved (not proof of a physical scan) | F3/F4 | — |
-| language_selected | client + server | Explicit switcher use | F1 | — |
+| language_selected | client + server | Explicit switcher use | F1 | Client event live (F1); server event in F4 |
 | lead_submitted | server | Lead created or updated | F4 | Client `lead_form_submit` (rename to `lead_form_submitted` client-side) |
 | calculator_started | server | First step saved | B | — |
 | calculator_progress_saved | server | Step saved | B | — |
@@ -55,8 +55,9 @@ PII rules: no email, name, phone, free text, raw IP, street address or token in 
 | subscription_cancelled | server | Verified webhook | Monthly | — |
 | referral_converted | server | Verified conversion | Later | — |
 
-Existing client events (keep, both PII-free, tested in `tests/e2e/landing.spec.ts`):
-`lead_form_view` and `lead_form_submit` (category slug only).
+Existing client events (PII-free, tested in `tests/e2e/landing.spec.ts`):
+`lead_form_view` (locale), `lead_form_submit` (locale + category slug) and, since F1,
+`language_selected` (locale).
 
 ## Delivery
 

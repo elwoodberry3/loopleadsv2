@@ -30,6 +30,7 @@ export const errorResponseSchema = z.looseObject({
 export const HUBSPOT_PROPERTIES = {
   leadId: "ll_lead_id",
   category: "ll_category",
+  locale: "ll_locale",
   firstUtmSource: "ll_first_utm_source",
   firstUtmMedium: "ll_first_utm_medium",
   firstUtmCampaign: "ll_first_utm_campaign",

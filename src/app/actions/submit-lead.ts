@@ -1,12 +1,16 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { after } from "next/server";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { COOKIES } from "@/contracts/cookies";
-import type { LeadFormState } from "@/contracts/lead-form";
+import type { LeadFormErrorCode, LeadFormState } from "@/contracts/lead-form";
+import { LOCALE_FIELD } from "@/contracts/locale";
+import { getPathname } from "@/i18n/navigation";
 import { isFunnelEnabled, secureCookies } from "@/use-cases/funnel";
 import { submitLead } from "@/use-cases/intake/submit-lead";
+import { parseLocale } from "@/use-cases/locale";
 import { drainOutbox } from "@/use-cases/outbox/drain";
 
 function clientIp(h: Headers): string | null {
@@ -14,13 +18,21 @@ function clientIp(h: Headers): string | null {
   return forwarded || h.get("x-real-ip") || null;
 }
 
-/** Landing form action. Works as a plain HTML form post when JavaScript is off. */
+/**
+ * Landing form action. Works as a plain HTML form post when JavaScript is off. The page
+ * language arrives as a hidden field (root params are not available in Server Actions).
+ */
 export async function submitLeadAction(
   _previous: LeadFormState,
   formData: FormData,
 ): Promise<LeadFormState> {
+  const locale = parseLocale(formData.get(LOCALE_FIELD));
+  const t = await getTranslations({ locale, namespace: "leadForm.errors" });
+  const message = (code: LeadFormErrorCode | undefined) =>
+    code ? t(code) : undefined;
+
   if (!isFunnelEnabled()) {
-    return { status: "error", formError: "This form is not available yet." };
+    return { status: "error", formError: message("unavailable") };
   }
   const form: Record<string, string | undefined> = {};
   for (const [key, value] of formData) {
@@ -30,6 +42,7 @@ export async function submitLeadAction(
   const jar = await cookies();
   const result = await submitLead(form, {
     ip: clientIp(await headers()),
+    locale,
     cookies: {
       formIssuedAt: jar.get(COOKIES.formIssuedAt)?.value,
       attributionFirst: jar.get(COOKIES.attributionFirst)?.value,
@@ -42,7 +55,15 @@ export async function submitLeadAction(
     result.kind === "rate_limited" ||
     result.kind === "error"
   ) {
-    return result.state;
+    return {
+      status: result.kind,
+      fieldErrors: {
+        email: message(result.fieldErrors?.email),
+        category: message(result.fieldErrors?.category),
+      },
+      formError: message(result.formError),
+      values: result.values,
+    };
   }
   if (result.kind === "accepted") {
     jar.set(COOKIES.session, result.sessionToken, {
@@ -57,5 +78,5 @@ export async function submitLeadAction(
     after(() => drainOutbox({ ids: [eventId] }).then(() => undefined));
   }
   // Dropped (bot) submissions get the same redirect, with no session.
-  redirect("/check");
+  redirect(getPathname({ href: "/check", locale }));
 }

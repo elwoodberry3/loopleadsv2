@@ -1,6 +1,6 @@
 # ADR-0008: Visualization components
 
-Date: 2026-12-03. Status: **PROPOSED** (LL-CR-2026-001 Phase 0). Requirements:
+Date: 2026-12-03. Status: **APPROVED** (owner, 2026-12-03; LL-CR-2026-001 Phase 0). Requirements:
 VIS-001…VIS-011, CR §10.4–10.7.
 
 ## Context
