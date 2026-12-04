@@ -7,7 +7,10 @@ paid analysis and help. Read `docs/build-plan.md` for the phase you are working 
 ## Current state
 
 - Phase 0 (discovery) is done. Phase 1 slices 1.1 (scaffold) and 1.2 (report contract) are
-  merged. Slice 0 of the funnel plan (database foundation = build plan 1.3 + 1.4) is in review.
+  merged. Funnel Slice 0 (database foundation = build plan 1.3 + 1.4) and Slice A (landing
+  page, lead capture, HubSpot outbox) are in review.
+- The funnel runs on Vercel preview deployments only (`FUNNEL_ENABLED=true`; ignored when
+  `VERCEL_ENV=production`) until the Phase 2b gate passes. Production `/` is the minimal page.
 - Full assessment: Engineering Readiness Assessment (Claude Doc, 2026-11-28), linked from `docs/build-plan.md`.
 - Database rules and the RLS model: `docs/decisions/ADR-0002-database.md`.
 
@@ -25,6 +28,21 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | Next.js mode | App Router, strict TypeScript | PROPOSED |
 | ORM and migrations | Drizzle + drizzle-kit, hand-written down migrations | APPROVED (2026-11-28) |
 | Tenant model | One prospect organization per lead; RLS via `withOrg` | APPROVED (2026-11-28) |
+| Funnel: landing | Short VSL + form; GTM and campaign attribution; email required, category optional; landing at `/` | APPROVED (2026-11-28) |
+| Funnel: CRM | HubSpot contact upsert on submit, through the outbox (never blocks the visitor) | APPROVED (2026-11-28) |
+| Funnel: calculator | Stepped calculator after the landing form; no payment step | APPROVED (2026-11-28) |
+| Funnel: results | Honest calculating screen (real progress only), then free results with locked paid sections | APPROVED (2026-11-28) |
+| Funnel: delivery and payment | Free report emailed as a 24-hour link; Stripe unlock from the results page | APPROVED (2026-11-28) |
+| Funnel: after payment | Account setup, then the premium report shown and emailed | APPROVED (2026-11-28) |
+| Funnel: generation | Full report generated once; payment unlocks the same snapshot (no re-scan) | APPROVED (2026-11-28) |
+| Funnel: look | Premium Tailwind look with CSS-only animation; reduced motion respected | APPROVED (2026-11-28) |
+| Funnel exposure | Preview deploys only until the Phase 2b gate (`FUNNEL_ENABLED`) | APPROVED (2026-11-28) |
+| Intake session | httpOnly cookie holding a random token; only its hash is stored; never in a URL | APPROVED (2026-11-28) |
+| Bot protection | Honeypot + minimum fill time + Postgres rate limits; no Turnstile (keeps no-JS posts) | APPROVED (2026-11-28) |
+| Outbox runner | `after()` on submit + Vercel Cron sweep (daily on the Hobby plan) | APPROVED (2026-11-28) |
+| Category list (D6) | Interim curated list in `src/contracts/categories.ts`; final source still OPEN | APPROVED as interim (2026-11-28) |
+| Data retention | Periods in `docs/decisions/ADR-0003-retention.md` | PROPOSED |
+| Consent and privacy wording | Draft text in `src/content/product.ts` | PROPOSED (owner/legal to approve) |
 | Auth and file storage | Supabase Auth/Storage vs separate library and store | OPEN |
 | Background jobs | Durable workflow service (Inngest or Trigger.dev) | PROPOSED |
 | n8n | Not in the core scan pipeline | OPEN |
@@ -42,7 +60,7 @@ pnpm lint              # eslint + prettier --check
 pnpm typecheck         # next typegen + tsc --noEmit, strict
 pnpm test              # unit tests (Vitest)
 pnpm test:integration  # Postgres tests; needs TEST_DATABASE_ADMIN_URL (pnpm db:test:up)
-pnpm test:e2e          # Playwright + axe against next dev
+pnpm test:e2e          # Playwright + axe against next dev (own .next-e2e folder and DB; needs TEST_DATABASE_ADMIN_URL)
 pnpm build             # production build
 pnpm db:generate       # schema.ts -> db/migrations/*.sql (then write the .down.sql by hand)
 pnpm db:migrate        # apply migrations (DATABASE_MIGRATION_URL)
@@ -59,10 +77,12 @@ Modular monolith. Layout:
 ```
 src/app/            routes and pages only
 src/components/ui/  shared UI (button, field, card, gauge, table, dialog, status)
-src/components/*/   feature UI (e.g. report/)
+src/components/*/   feature UI (e.g. report/, landing/)
+src/content/        product names and user-facing copy (no logic)
 src/domain/         pure logic: scoring, entitlements, report projections (no I/O)
 src/use-cases/      orchestration: intake, start scan, fulfil purchase
-src/server/         db/ (withOrg, schema, migrations), auth/, jobs/, dev/ (dev-only)
+src/server/         db/ (withOrg, schema, migrations), security/, intake/, outbox/, log.ts, dev/ (dev-only)
+src/proxy.ts        request proxy (Next 16's name for middleware); landing cookies only
 src/integrations/   one folder per provider (stripe, resend, hubspot, places, ai-surfaces/*)
 src/contracts/      Zod schemas shared by server and client
 src/styles/         design tokens
@@ -78,6 +98,11 @@ docs/decisions/     architecture decision records
 - Server components by default; client components only for real interaction.
 - Validate every external input and provider response with Zod.
 - Long work (scans, PDFs) runs in durable jobs, never inside a web request.
+- Calls to third parties from a request go through the `integration_event` outbox.
+- Pages that read cookies or headers set `export const instant = false` and read them outside
+  `<Suspense>`, so they render fully on the server and work with JavaScript off.
+- Personal data (email, name) never goes in a URL, an analytics event or a log line. Use
+  `src/server/log.ts`, which redacts.
 
 ## Never do
 

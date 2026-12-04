@@ -1,0 +1,31 @@
+/**
+ * Environment for the e2e web server. It uses its own build folder (.next-e2e), so it
+ * can run next to a developer's `pnpm dev`, and its own disposable database.
+ * Secrets here are test-only values, never real ones.
+ */
+import { adminUrl, appUrl } from "../../integration/db-urls";
+
+export const E2E_DB = "loopleads_e2e";
+export const E2E_MEDIA = {
+  src: "/e2e-media/clip.mp4",
+  captions: "/e2e-media/clip.vtt",
+};
+
+export function e2eServerEnv(): Record<string, string> {
+  return {
+    NEXT_DIST_DIR: ".next-e2e",
+    FUNNEL_ENABLED: "true",
+    DATABASE_URL: appUrl(E2E_DB),
+    SESSION_SECRET: "e2e-session-secret-0123456789abcdef012345",
+    HASH_SECRET: "e2e-hash-secret-0123456789abcdef0123456789",
+    CRON_SECRET: "e2e-cron-secret-0123456789abcdef01234567",
+    // No HubSpot token: outbox events stay pending (delivery is covered by integration tests).
+    HUBSPOT_ACCESS_TOKEN: "",
+    LANDING_VIDEO_SRC: E2E_MEDIA.src,
+    LANDING_VIDEO_CAPTIONS_SRC: E2E_MEDIA.captions,
+    LANDING_VIDEO_POSTER_SRC: "",
+    NEXT_PUBLIC_GTM_ID: "",
+  };
+}
+
+export const e2eAdminUrl = () => adminUrl(E2E_DB);

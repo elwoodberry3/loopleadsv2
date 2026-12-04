@@ -10,10 +10,12 @@ Labels: APPROVED, PROPOSED, OPEN. Nothing here decides an OPEN item.
 
 | ID | Decision | Blocks | Status |
 | --- | --- | --- | --- |
-| D1 | One name for the free product | Phase 2a (landing copy) | OPEN |
+| D1 | One name for the free product | Phase 2a (landing copy) | OPEN ("Free Local Visibility Report" placeholder in `src/content/product.ts`) |
 | D2 | Database host | Phase 1 slice 1.3 | APPROVED: Supabase Postgres |
 | D3 | ORM and migration tool | Phase 1 slice 1.3 | APPROVED (2026-11-28): Drizzle |
 | D4 | n8n in or out of the scan pipeline | Phase 2b | OPEN |
+| D5 | Durable job service | Funnel Slice C | PROPOSED: Inngest |
+| D6 | Category list source | Phase 2 gate | APPROVED as interim (2026-11-28): curated list; final source OPEN |
 | D20 | Auth: Supabase Auth vs a separate library | Phase 4 | OPEN |
 | — | File storage: Supabase Storage vs another private store | Phase 3 | OPEN |
 | D7 | Which AI surfaces the free report measures, and how | Phase 2b | OPEN |
@@ -23,6 +25,27 @@ Labels: APPROVED, PROPOSED, OPEN. Nothing here decides an OPEN item.
 | D15 | Account before or after payment | Phase 4 | OPEN (after payment proposed) |
 
 The full list (D1–D24) is in section 13 of the assessment.
+
+## Funnel owner decisions (APPROVED 2026-11-28)
+
+| # | Decision | Funnel slice |
+| --- | --- | --- |
+| O1–O2 | Landing = short VSL + form; capture GTM/campaign source; email required, category optional | A |
+| O3 | Create or update the HubSpot contact on submit (outbox; never blocks the visitor) | A |
+| O4 | Stepped calculator next, with no payment step | B |
+| O5–O6 | Honest calculating screen (real progress), then free results with locked paid sections | C |
+| O7 | Free report emailed as a 24-hour download link | D |
+| O8–O9 | Stripe unlock; account setup, then premium report shown and emailed | E |
+| O10 | Full report generated once; payment unlocks the same snapshot | C, E |
+| O11 | Premium Tailwind look with CSS animation | A–E |
+
+Also approved 2026-11-28: funnel on preview deploys only until the Phase 2b gate
+(`FUNNEL_ENABLED`); one prospect organization per lead with an httpOnly cookie session;
+honeypot + timing + Postgres rate limits (no Turnstile); interim category list (D6); landing
+at `/`; HubSpot outbox via `after()` + Vercel Cron (Hobby plan: daily sweep).
+
+Funnel slices: 0 database (in review), A landing (in review), B calculator, C job +
+calculating screen + free results, D email + download, E checkout + activation + premium.
 
 ## Phase 1 — Foundation and contracts
 
@@ -74,10 +97,12 @@ query without an organization scope is rejected.
 - `docs/decisions/ADR-0001-stack.md` (approved vs proposed choices).
 - `docs/decisions/ADR-0002-database.md` (Supabase, ORM, RLS approach).
 
-**Gate to Phase 2:** slices 1.1–1.4 merged; retention rules drafted; category list
-source chosen (D6).
+**Gate to Phase 2:** slices 1.1–1.4 merged; retention rules drafted (ADR-0003, PROPOSED,
+awaiting approval); category list source chosen (D6: interim list approved).
 
 ## Phase 2a — Landing and intake
+
+Status: landing page and lead capture = funnel Slice A (in review). Calculator = Slice B.
 
 Landing page with video and form (email required, category optional); multi-step
 calculator with server validation, resume, Back and duplicate prevention; business

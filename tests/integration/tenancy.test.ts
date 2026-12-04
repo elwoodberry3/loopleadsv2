@@ -30,8 +30,9 @@ async function pgCode(promise: Promise<unknown>): Promise<string | undefined> {
 beforeAll(async () => {
   app = postgres(appUrl(TEST_DB), { max: 1, onnotice: () => {} });
   admin = postgres(adminUrl(TEST_DB), { max: 1, onnotice: () => {} });
+  // Not 'interim': that source is reserved for the seeded list (checked in intake.test.ts).
   const [row] = await admin<{ id: string }[]>`
-    insert into app.category (slug, label, source) values (${`hvac-${randomUUID()}`}, 'HVAC', 'interim')
+    insert into app.category (slug, label, source) values (${`hvac-${randomUUID()}`}, 'HVAC', 'gbp')
     returning id`;
   categoryId = row!.id;
 });

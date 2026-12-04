@@ -1,0 +1,38 @@
+/**
+ * Server configuration from environment variables. No `server-only` import: src/proxy.ts
+ * uses these helpers too. Secrets are read lazily so builds do not need them.
+ */
+const MIN_SECRET_LENGTH = 32;
+
+/** Any environment-shaped map (process.env, or a partial one in tests). */
+export type Env = Readonly<Partial<Record<string, string>>>;
+
+function secret(name: "SESSION_SECRET" | "HASH_SECRET"): string {
+  const value = process.env[name];
+  if (!value || value.length < MIN_SECRET_LENGTH) {
+    throw new Error(
+      `${name} must be set to at least ${MIN_SECRET_LENGTH} random characters.`,
+    );
+  }
+  return value;
+}
+
+export const sessionSecret = () => secret("SESSION_SECRET");
+export const hashSecret = () => secret("HASH_SECRET");
+
+export function isProductionDeployment(env: Env = process.env): boolean {
+  return env.VERCEL_ENV === "production" || env.APP_ENV === "production";
+}
+
+/**
+ * The funnel stays off in production until the Phase 2b gate passes (owner decision,
+ * 2026-11-28): FUNNEL_ENABLED is ignored on production deployments.
+ */
+export function isFunnelEnabled(env: Env = process.env): boolean {
+  return env.FUNNEL_ENABLED === "true" && !isProductionDeployment(env);
+}
+
+export const hubspotAccessToken = () =>
+  process.env.HUBSPOT_ACCESS_TOKEN || undefined;
+export const cronSecret = () => process.env.CRON_SECRET || undefined;
+export const isSecureCookieEnv = () => process.env.NODE_ENV === "production";
