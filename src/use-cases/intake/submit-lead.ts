@@ -6,10 +6,12 @@ import {
 import { SESSION_MAX_AGE_SECONDS } from "@/contracts/cookies";
 import {
   LEAD_FORM_FIELDS,
+  isLeadFormErrorCode,
   leadFormSchema,
-  type LeadFormState,
+  type LeadFormErrorCode,
 } from "@/contracts/lead-form";
-import { CONSENT_COPY } from "@/content/product";
+import type { Locale } from "@/contracts/locale";
+import { CONSENT_TEXT_VERSION } from "@/content/locales";
 import { normalizeEmail } from "@/domain/lead/normalize-email";
 import { recordLeadSubmission, upsertLead } from "@/server/intake/store";
 import { log } from "@/server/log";
@@ -31,6 +33,8 @@ const LIMITS = {
 
 export type SubmitLeadContext = {
   ip: string | null;
+  /** Page language; stored on the lead and used for later email (I18N-005). */
+  locale: Locale;
   cookies: {
     formIssuedAt?: string | undefined;
     attributionFirst?: string | undefined;
@@ -39,8 +43,20 @@ export type SubmitLeadContext = {
   now?: Date;
 };
 
+/** What the visitor typed, echoed back so the form keeps it after an error. */
+export type SubmittedValues = {
+  email: string;
+  category: string;
+  marketingConsent: boolean;
+};
+
 export type SubmitLeadResult =
-  | { kind: "invalid" | "rate_limited" | "error"; state: LeadFormState }
+  | {
+      kind: "invalid" | "rate_limited" | "error";
+      fieldErrors?: Partial<Record<"email" | "category", LeadFormErrorCode>>;
+      formError?: LeadFormErrorCode;
+      values: SubmittedValues;
+    }
   | { kind: "dropped" }
   | {
       kind: "accepted";
@@ -82,20 +98,13 @@ export async function submitLead(
     return { kind: "dropped" };
   }
 
-  const values = {
+  const values: SubmittedValues = {
     email: form[LEAD_FORM_FIELDS.email] ?? "",
     category: form[LEAD_FORM_FIELDS.category] ?? "",
     marketingConsent: form[LEAD_FORM_FIELDS.marketingConsent] === "on",
   };
   if (now.getTime() - issuedAt > MAX_FORM_AGE_MS) {
-    return {
-      kind: "invalid",
-      state: {
-        status: "invalid",
-        formError: "This page was open for a long time. Please submit again.",
-        values,
-      },
-    };
+    return { kind: "invalid", formError: "form_expired", values };
   }
 
   const parsed = leadFormSchema.safeParse({
@@ -104,17 +113,20 @@ export async function submitLead(
     marketingConsent: form[LEAD_FORM_FIELDS.marketingConsent],
   });
   if (!parsed.success) {
-    const fieldErrors: LeadFormState["fieldErrors"] = {};
+    const fieldErrors: Partial<
+      Record<"email" | "category", LeadFormErrorCode>
+    > = {};
     for (const issue of parsed.error.issues) {
       const field = issue.path[0];
       if ((field === "email" || field === "category") && !fieldErrors[field]) {
-        fieldErrors[field] = issue.message;
+        fieldErrors[field] = isLeadFormErrorCode(issue.message)
+          ? issue.message
+          : field === "email"
+            ? "email_invalid"
+            : "category_invalid";
       }
     }
-    return {
-      kind: "invalid",
-      state: { status: "invalid", fieldErrors, values },
-    };
+    return { kind: "invalid", fieldErrors, values };
   }
 
   try {
@@ -135,15 +147,7 @@ export async function submitLead(
     ]);
     if (within.includes(false)) {
       log.warn("lead.rate_limited", {});
-      return {
-        kind: "rate_limited",
-        state: {
-          status: "rate_limited",
-          formError:
-            "Too many attempts. Please wait a few minutes and try again.",
-          values,
-        },
-      };
+      return { kind: "rate_limited", formError: "rate_limited", values };
     }
 
     const lead = await upsertLead(parsed.data.email.trim(), emailNormalized);
@@ -155,7 +159,8 @@ export async function submitLead(
       submissionId: randomUUID(),
       categorySlug: parsed.data.category,
       marketingConsent: parsed.data.marketingConsent,
-      consentTextVersion: CONSENT_COPY.version,
+      consentTextVersion: CONSENT_TEXT_VERSION[ctx.locale],
+      locale: ctx.locale,
       firstTouch: readTouch(ctx.cookies.attributionFirst),
       lastTouch: readTouch(ctx.cookies.attributionLast),
       sessionTokenHash: sha256Hex(sessionToken),
@@ -178,14 +183,6 @@ export async function submitLead(
     };
   } catch (error) {
     log.error("lead.submit_failed", { error });
-    return {
-      kind: "error",
-      state: {
-        status: "error",
-        formError:
-          "Something went wrong on our side. Please try again in a moment.",
-        values,
-      },
-    };
+    return { kind: "error", formError: "server_error", values };
   }
 }

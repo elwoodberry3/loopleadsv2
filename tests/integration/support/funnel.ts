@@ -32,6 +32,7 @@ export function submit(
 ) {
   return submitLead(form, {
     ip: ctx.ip ?? null,
+    locale: ctx.locale ?? "en",
     cookies: { formIssuedAt: issuedAgo(5_000), ...ctx.cookies },
     ...(ctx.now ? { now: ctx.now } : {}),
   });

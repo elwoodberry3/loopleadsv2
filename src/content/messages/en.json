@@ -1,0 +1,155 @@
+{
+  "product": {
+    "freeName": "Free Local Visibility Report"
+  },
+  "meta": {
+    "siteTitle": "LoopLeads",
+    "siteDescription": "LoopLeads shows local service businesses how they appear in Google search and AI assistants.",
+    "landingTitle": "LoopLeads — Free Local Visibility Report",
+    "checkTitle": "Your request — LoopLeads",
+    "privacyTitle": "Privacy notice — LoopLeads",
+    "notFoundTitle": "Page not found — LoopLeads"
+  },
+  "header": {
+    "homeLabel": "LoopLeads home",
+    "languageNav": "Language"
+  },
+  "minimalHome": {
+    "body": "LoopLeads shows local service businesses how they appear in Google search and AI assistants."
+  },
+  "landing": {
+    "headline": "See how your business shows up when local customers ask Google and AI assistants.",
+    "subhead": "Tell us where to send it. We check how often your business is named for your service in your area, who is named instead, and which gaps look worth fixing first.",
+    "videoTitle": "How the Local Visibility Report works",
+    "formTitle": "Get your {product}",
+    "submitLabel": "Request my free report",
+    "whatTitle": "What the report shows",
+    "whatYouGet": {
+      "where": {
+        "title": "Where you appear",
+        "body": "How often your business is named when we ask the questions local customers ask."
+      },
+      "who": {
+        "title": "Who appears instead",
+        "body": "How you compare with the businesses named most often in your area."
+      },
+      "gaps": {
+        "title": "Gaps to look at",
+        "body": "The signals where you trail the leaders, so you know where to start."
+      }
+    },
+    "howTitle": "How it works",
+    "howItWorks": {
+      "step1": "Enter your email and, if you like, your type of business.",
+      "step2": "Tell us your business name and service area on the next screen.",
+      "step3": "We run the check and email you a link to your report."
+    },
+    "finePrint": "Results reflect what we observe when we run the check. AI answers change often, and we cannot guarantee rankings, leads or recommendations."
+  },
+  "video": {
+    "comingSoon": "Video coming soon",
+    "comingSoonLabel": "{title}: video coming soon",
+    "play": "Play video",
+    "captionsLabel": "English"
+  },
+  "leadForm": {
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@yourbusiness.com",
+    "categoryLabel": "Type of business",
+    "categoryHint": "Helps us ask the questions your customers ask.",
+    "optional": "(optional)",
+    "categoryChoose": "Choose your type of business",
+    "categorySearchPlaceholder": "Start typing, e.g. plumbing",
+    "categoryListLabel": "Business categories",
+    "categoryNoMatch": "No matching category. You can leave this blank.",
+    "honeypotLabel": "Leave this field empty",
+    "sending": "Sending…",
+    "privacyLink": "Privacy notice",
+    "errors": {
+      "email_required": "Enter your email address.",
+      "email_too_long": "That email address is too long.",
+      "email_invalid": "Enter a valid email address, like name@example.com.",
+      "category_invalid": "Choose a category from the list.",
+      "form_expired": "This page was open for a long time. Please submit again.",
+      "rate_limited": "Too many attempts. Please wait a few minutes and try again.",
+      "server_error": "Something went wrong on our side. Please try again in a moment.",
+      "unavailable": "This form is not available yet."
+    }
+  },
+  "consent": {
+    "transactional": "We'll use this email to send your report and messages about it.",
+    "marketing": "Also send me occasional tips and product news from LoopLeads. Optional; unsubscribe anytime."
+  },
+  "check": {
+    "saved": "Request saved",
+    "title": "Thanks. Next, tell us about your business.",
+    "body": "To prepare your {product}, we need your business name and the area you serve. That step is still being built on this preview.",
+    "expiredTitle": "This request has expired",
+    "missingTitle": "We couldn't find your request",
+    "startAgainBody": "Start again from the home page. It takes under a minute.",
+    "startAgain": "Start again"
+  },
+  "privacy": {
+    "title": "Privacy notice",
+    "status": "Draft — not yet approved",
+    "sections": {
+      "collect": {
+        "title": "What we collect",
+        "body": "The email address you enter, the type of business you choose (optional), whether you asked for marketing email, the language you use on our site, and the advertising campaign that brought you here (for example utm_source, or whether a Google Ads click id was present)."
+      },
+      "why": {
+        "title": "Why",
+        "body": "To prepare and send the report you asked for, in your language, to reply to you about it, and to understand which campaigns work. Marketing email is sent only if you tick the box."
+      },
+      "share": {
+        "title": "Who we share it with",
+        "body": "Our CRM provider (HubSpot) receives your email and the details above so we can follow up about your report. We do not sell your information."
+      },
+      "keep": {
+        "title": "How long we keep it",
+        "body": "Retention periods are being finalised. You can ask us to delete your information at any time."
+      }
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you asked for doesn't exist.",
+    "home": "Go to the home page"
+  },
+  "categories": {
+    "hvac": "HVAC (heating and air conditioning)",
+    "plumbing": "Plumbing",
+    "electrical": "Electrical",
+    "roofing": "Roofing",
+    "general-contracting": "General contracting",
+    "home-remodeling": "Home remodeling",
+    "kitchen-bath-remodeling": "Kitchen and bath remodeling",
+    "landscaping": "Landscaping",
+    "lawn-care": "Lawn care",
+    "tree-service": "Tree service",
+    "pest-control": "Pest control",
+    "house-cleaning": "House cleaning",
+    "carpet-cleaning": "Carpet cleaning",
+    "painting": "Painting",
+    "flooring": "Flooring",
+    "garage-door": "Garage door services",
+    "handyman": "Handyman",
+    "pool-spa": "Pool and spa service",
+    "fencing": "Fencing",
+    "concrete-masonry": "Concrete and masonry",
+    "foundation-repair": "Foundation repair",
+    "water-damage-restoration": "Water damage restoration",
+    "mold-remediation": "Mold remediation",
+    "septic": "Septic services",
+    "water-heater": "Water heater services",
+    "solar": "Solar installation",
+    "windows-doors": "Windows and doors",
+    "gutters": "Gutter services",
+    "siding": "Siding",
+    "insulation": "Insulation",
+    "appliance-repair": "Appliance repair",
+    "locksmith": "Locksmith",
+    "moving": "Moving services",
+    "junk-removal": "Junk removal"
+  }
+}

@@ -88,6 +88,7 @@ test.describe("landing form", () => {
     );
     expect(events).toContainEqual({
       event: "lead_form_submit",
+      locale: "en",
       category: "hvac",
     });
 

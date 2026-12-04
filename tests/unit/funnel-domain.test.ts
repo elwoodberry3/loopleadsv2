@@ -134,9 +134,9 @@ describe("lead form schema", () => {
     ).toBe("hvac");
   });
 
-  it("rejects a missing or invalid email and an unknown category, with messages", () => {
+  it("rejects a missing or invalid email and an unknown category, with error codes", () => {
     const missing = leadFormSchema.safeParse({});
-    expect(missing.error?.issues[0]?.message).toBe("Enter your email address.");
+    expect(missing.error?.issues[0]?.message).toBe("email_required");
     const bad = leadFormSchema.safeParse({
       email: "nope",
       category: "spaceships",
@@ -144,8 +144,8 @@ describe("lead form schema", () => {
     const messages = Object.fromEntries(
       (bad.error?.issues ?? []).map((i) => [String(i.path[0]), i.message]),
     );
-    expect(messages.email).toMatch(/valid email/);
-    expect(messages.category).toBe("Choose a category from the list.");
+    expect(messages.email).toBe("email_invalid");
+    expect(messages.category).toBe("category_invalid");
     expect(
       leadFormSchema.safeParse({ email: `${"a".repeat(250)}@x.com` }).success,
     ).toBe(false);

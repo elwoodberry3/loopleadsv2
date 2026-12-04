@@ -1,10 +1,13 @@
 import { z } from "zod";
+import { LOCALES } from "@/contracts/locale";
 import { HUBSPOT_PROPERTIES } from "./schemas";
 
 /** Outbox payload for `hubspot.contact.upsert`. Ids and non-personal fields only. */
 export const contactUpsertPayloadSchema = z.object({
   leadId: z.uuid(),
   categorySlug: z.string().nullable(),
+  // Optional so events queued before F1 (no locale) still deliver.
+  locale: z.enum(LOCALES).optional(),
   marketingConsent: z.boolean(),
   consentAt: z.iso.datetime(),
   firstTouch: z
@@ -32,6 +35,7 @@ export function toContactProperties(
     [HUBSPOT_PROPERTIES.leadId]: p.leadId,
   };
   if (p.categorySlug) props[HUBSPOT_PROPERTIES.category] = p.categorySlug;
+  if (p.locale) props[HUBSPOT_PROPERTIES.locale] = p.locale;
   // First touch is sent once, for a new lead (null afterwards).
   const ft = p.firstTouch;
   if (ft) {

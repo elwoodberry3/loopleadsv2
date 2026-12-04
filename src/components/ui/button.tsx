@@ -13,6 +13,10 @@ const variants = {
 
 type Variant = keyof typeof variants;
 
+/** Button styling for links rendered by another Link (e.g. the locale-aware one). */
+export const buttonClass = (variant: Variant = "primary") =>
+  `${base} ${variants[variant]}`;
+
 export function Button({
   variant = "primary",
   className = "",

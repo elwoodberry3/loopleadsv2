@@ -1,32 +1,40 @@
 import type { Metadata } from "next";
-import { Inter, Inter_Tight } from "next/font/google";
+import { NextIntlClientProvider, hasLocale } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { routing } from "@/i18n/routing";
+import { fontClassName } from "@/styles/fonts";
+import { getSiteUrl } from "@/use-cases/locale";
 import "@/styles/globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-});
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
 
-const interTight = Inter_Tight({
-  variable: "--font-inter-tight",
-  subsets: ["latin"],
-  display: "swap",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return {
+    metadataBase: getSiteUrl(),
+    title: t("siteTitle"),
+    description: t("siteDescription"),
+  };
+}
 
-export const metadata: Metadata = {
-  title: "LoopLeads",
-  description:
-    "LoopLeads shows local service businesses how they appear in Google search and AI assistants.",
-};
-
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function LocaleLayout({
+  children,
+  params,
+}: LayoutProps<"/[locale]">) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${interTight.variable} h-full antialiased`}
-    >
-      <body className="flex min-h-full flex-col">{children}</body>
+    <html lang={locale} className={`${fontClassName} h-full antialiased`}>
+      <body className="flex min-h-full flex-col">
+        {/* Locale only: client components get their text as props, so no message
+            catalog is sent to the browser. */}
+        <NextIntlClientProvider locale={locale} messages={null}>
+          {children}
+        </NextIntlClientProvider>
+      </body>
     </html>
   );
 }

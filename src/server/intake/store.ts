@@ -1,6 +1,8 @@
 import "server-only";
 import type { AttributionTouch } from "@/contracts/attribution";
+import { eq } from "drizzle-orm";
 import type { CategorySlug } from "@/contracts/categories";
+import type { Locale } from "@/contracts/locale";
 import { tables, withOrg } from "@/server/db";
 
 export type LeadSubmission = {
@@ -11,6 +13,7 @@ export type LeadSubmission = {
   categorySlug: CategorySlug | undefined;
   marketingConsent: boolean;
   consentTextVersion: string;
+  locale: Locale;
   firstTouch: AttributionTouch | null;
   lastTouch: AttributionTouch | null;
   sessionTokenHash: string;
@@ -52,6 +55,12 @@ export async function recordLeadSubmission(
   s: LeadSubmission,
 ): Promise<{ outboxEventId: string }> {
   return withOrg(s.organizationId, async (tx) => {
+    // The latest language wins: later email follows what the person last used.
+    await tx
+      .update(tables.lead)
+      .set({ locale: s.locale })
+      .where(eq(tables.lead.id, s.leadId));
+
     const touches: (typeof tables.attribution.$inferInsert)[] = [];
     // First touch only for a brand-new lead; last touch on every submit with campaign data.
     if (s.leadCreated && s.firstTouch)
@@ -93,6 +102,7 @@ export async function recordLeadSubmission(
         payload: {
           leadId: s.leadId,
           categorySlug: s.categorySlug ?? null,
+          locale: s.locale,
           marketingConsent: s.marketingConsent,
           consentAt: s.now.toISOString(),
           firstTouch: first && {

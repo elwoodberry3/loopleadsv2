@@ -23,10 +23,14 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+import { LOCALES } from "@/contracts/locale";
+
 export const app = pgSchema("app");
 
 // Enums
 export const orgKind = app.enum("org_kind", ["prospect", "customer"]);
+/** Customer language (ADR-0005). Adding a language is an additive ALTER TYPE ... ADD VALUE. */
+export const locale = app.enum("locale", LOCALES);
 export const membershipRole = app.enum("membership_role", ["owner", "member"]);
 export const attributionTouch = app.enum("attribution_touch", [
   "first",
@@ -130,6 +134,8 @@ export const lead = app.table(
       .references(() => organization.id),
     email: text("email").notNull(),
     emailNormalized: text("email_normalized").notNull().unique(),
+    /** Language of the most recent form post; later email uses it. */
+    locale: locale("locale").notNull().default("en"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

@@ -26,6 +26,12 @@ async function functionExists(name: string) {
     where n.nspname = 'app' and p.proname = ${name}`;
   return row!.n > 0;
 }
+async function leadHasLocale() {
+  const [row] = await sql<{ n: number }[]>`
+    select count(*)::int as n from information_schema.columns
+    where table_schema = 'app' and table_name = 'lead' and column_name = 'locale'`;
+  return row!.n > 0;
+}
 async function interimCategoryCount() {
   const [row] = await sql<{ n: number }[]>`
     select count(*)::int as n from app.category where source = 'interim'`;
@@ -49,7 +55,7 @@ describe("migrations", () => {
   it("apply cleanly to a fresh database", async () => {
     await runMigrations(url());
     expect(await appTableCount()).toBe(17);
-    expect(await appliedCount()).toBe(3);
+    expect(await appliedCount()).toBe(4);
     expect(await rlsEnabled("lead")).toBe(true);
     expect(await functionExists("hit_rate_limit")).toBe(true);
     expect(await interimCategoryCount()).toBeGreaterThan(0);
@@ -57,21 +63,35 @@ describe("migrations", () => {
 
   it("are idempotent when re-run", async () => {
     await runMigrations(url());
-    expect(await appliedCount()).toBe(3);
+    expect(await appliedCount()).toBe(4);
   });
 
-  it("roll back one step (intake functions and seed) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 1)).toEqual(["0002_intake"]);
+  it("roll back one step (lead locale) and re-apply", async () => {
+    expect(await leadHasLocale()).toBe(true);
+    expect(await rollbackMigrations(url(), 1)).toEqual(["0003_locale"]);
+    expect(await leadHasLocale()).toBe(false);
+    expect(await appliedCount()).toBe(3);
+    await runMigrations(url());
+    expect(await leadHasLocale()).toBe(true);
+    expect(await appliedCount()).toBe(4);
+  });
+
+  it("roll back two steps (intake functions and seed) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 2)).toEqual([
+      "0003_locale",
+      "0002_intake",
+    ]);
     expect(await functionExists("hit_rate_limit")).toBe(false);
     expect(await interimCategoryCount()).toBe(0);
     expect(await appliedCount()).toBe(2);
     await runMigrations(url());
     expect(await functionExists("hit_rate_limit")).toBe(true);
-    expect(await appliedCount()).toBe(3);
+    expect(await appliedCount()).toBe(4);
   });
 
-  it("roll back two steps (security layer) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 2)).toEqual([
+  it("roll back three steps (security layer) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 3)).toEqual([
+      "0003_locale",
       "0002_intake",
       "0001_security",
     ]);
@@ -79,11 +99,12 @@ describe("migrations", () => {
     expect(await appliedCount()).toBe(1);
     await runMigrations(url());
     expect(await rlsEnabled("lead")).toBe(true);
-    expect(await appliedCount()).toBe(3);
+    expect(await appliedCount()).toBe(4);
   });
 
   it("roll back completely and re-apply", async () => {
     expect(await rollbackMigrations(url(), "all")).toEqual([
+      "0003_locale",
       "0002_intake",
       "0001_security",
       "0000_init",
@@ -92,6 +113,6 @@ describe("migrations", () => {
     expect(await appliedCount()).toBe(0);
     await runMigrations(url());
     expect(await appTableCount()).toBe(17);
-    expect(await appliedCount()).toBe(3);
+    expect(await appliedCount()).toBe(4);
   });
 });

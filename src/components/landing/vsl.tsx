@@ -7,6 +7,10 @@ export type VslProps = {
   src: string | null;
   captionsSrc: string | null;
   posterSrc: string | null;
+  /** Language of the captions track (BCP 47) and its label in the player menu. */
+  captionsLang: string;
+  captionsLabel: string;
+  copy: { comingSoon: string; comingSoonLabel: string; play: string };
 };
 
 const frame =
@@ -16,7 +20,15 @@ const frame =
  * Click-to-load video. Nothing is downloaded until the visitor presses play, it never
  * autoplays on page load, and captions are on by default.
  */
-export function Vsl({ title, src, captionsSrc, posterSrc }: VslProps) {
+export function Vsl({
+  title,
+  src,
+  captionsSrc,
+  posterSrc,
+  captionsLang,
+  captionsLabel,
+  copy,
+}: VslProps) {
   const [playing, setPlaying] = useState(false);
 
   // A video without captions is not shown (accessibility requirement).
@@ -25,11 +37,11 @@ export function Vsl({ title, src, captionsSrc, posterSrc }: VslProps) {
       <div
         className={`${frame} flex items-center justify-center`}
         role="img"
-        aria-label={`${title}: video coming soon`}
+        aria-label={copy.comingSoonLabel}
       >
         <Glow />
         <p className="relative font-display text-lg font-semibold text-neutral-0">
-          Video coming soon
+          {copy.comingSoon}
         </p>
       </div>
     );
@@ -52,8 +64,8 @@ export function Vsl({ title, src, captionsSrc, posterSrc }: VslProps) {
           <track
             kind="captions"
             src={captionsSrc}
-            srcLang="en"
-            label="English"
+            srcLang={captionsLang}
+            label={captionsLabel}
             default
           />
         </video>
@@ -89,7 +101,8 @@ export function Vsl({ title, src, captionsSrc, posterSrc }: VslProps) {
             <path d="M6 4.5v11l9-5.5-9-5.5z" />
           </svg>
           <span>
-            Play video<span className="sr-only">: {title}</span>
+            {copy.play}
+            <span className="sr-only">: {title}</span>
           </span>
         </span>
       </button>
@@ -104,8 +117,8 @@ export function Vsl({ title, src, captionsSrc, posterSrc }: VslProps) {
           <track
             kind="captions"
             src={captionsSrc}
-            srcLang="en"
-            label="English"
+            srcLang={captionsLang}
+            label={captionsLabel}
             default
           />
         </video>
