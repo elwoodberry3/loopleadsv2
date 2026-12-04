@@ -1,0 +1,96 @@
+# Deploying LoopLeads (staging)
+
+Goal: a working **staging** site on Vercel preview deployments, where the landing page,
+lead capture and HubSpot sync run against a staging Supabase database. Production
+(`loopleads.app`) keeps showing the minimal home page until the Phase 2b gate passes
+(`FUNNEL_ENABLED` is ignored when `VERCEL_ENV=production`).
+
+Secrets go into Vercel or GitHub settings only. Never paste them into chat, issues, PRs,
+commits or this file.
+
+## 1. Supabase (staging project)
+
+1. **Owner connection for migrations.** Supabase dashboard -> project -> **Connect** ->
+   **Session pooler** (port 5432, IPv4). User `postgres.<project-ref>`. This is
+   `DATABASE_MIGRATION_URL`. (The direct connection is IPv6-only and fails from GitHub
+   Actions.)
+2. **Apply migrations.** Either locally (`DATABASE_MIGRATION_URL=... pnpm db:migrate`,
+   Node 24) or from GitHub: create a GitHub environment `staging` with the secret
+   `STAGING_DATABASE_MIGRATION_URL`, then run **Actions -> DB migrate (staging) -> Run
+   workflow** and type `staging`. Migrations create the private `app` schema and the
+   `loopleads_app` role (NOLOGIN, RLS-bound). See ADR-0002.
+3. **Create the app's login user** in the SQL editor, after step 2. Use a long random
+   password with letters and digits only (no URL escaping needed):
+
+   ```sql
+   create role loopleads_web login password '<long-random-password>';
+   grant loopleads_app to loopleads_web;
+   ```
+
+4. **Runtime connection.** **Connect** -> **Transaction pooler** (port 6543), with user
+   `loopleads_web.<project-ref>` and the password above. This is `DATABASE_URL`. The app
+   uses `prepare: false`, which the transaction pooler needs.
+5. Check: connected as `loopleads_web`, `select count(*) from app.lead;` returns 0 (RLS
+   with no org scope), not a permission error.
+
+## 2. Vercel
+
+Plan: **Pro**. Hobby is for personal, non-commercial use only.
+
+1. **Add New -> Project -> Import** `elwoodberry3/loopleadsv2`. Framework: Next.js. Leave
+   build and install commands at their defaults (pnpm is detected from the lockfile and
+   `packageManager`). Node.js version: 24.x.
+2. Production branch: `main`. Every PR gets a preview deployment; previews sit behind
+   Vercel Authentication by default, which is right for staging.
+3. Environment variables (Settings -> Environments). **Preview** gets the full set;
+   **Production** gets only what the minimal page needs.
+
+| Variable | Preview (staging) | Production (now) | Notes |
+| --- | --- | --- | --- |
+| `FUNNEL_ENABLED` | `true` | leave unset | Ignored in production anyway |
+| `DATABASE_URL` | staging transaction pooler | unset | Section 1, step 4 |
+| `SESSION_SECRET` | 32+ random chars | unset | `openssl rand -base64 48` |
+| `HASH_SECRET` | 32+ random chars | unset | different value |
+| `CRON_SECRET` | 32+ random chars | set (any random) | Vercel sends it to the cron route |
+| `HUBSPOT_ACCESS_TOKEN` | test portal Service Key | unset | Section 3 |
+| `NEXT_PUBLIC_SITE_URL` | optional | `https://loopleads.app` | Canonical + hreflang |
+| `NEXT_PUBLIC_GTM_ID` | staging container, optional | unset | |
+| `LANDING_VIDEO_SRC`, `LANDING_VIDEO_CAPTIONS_SRC`, `LANDING_VIDEO_POSTER_SRC` | optional | unset | Video shows only with MP4 + captions |
+| `LANDING_VIDEO_CAPTIONS_SRC_ES` | optional | unset | Spanish captions |
+| `ENABLE_FIXTURE_SCAN` | unset | **never** | Startup check refuses it in production |
+
+`DATABASE_MIGRATION_URL` is **not** a Vercel variable: the deployed app never runs
+migrations. `TEST_DATABASE_ADMIN_URL` is for CI/local tests only.
+
+4. Domain: add `loopleads.app` to the project when you are ready for the minimal page to be
+   public. Optional later: a `staging` branch with `staging.loopleads.app` assigned to it,
+   for a stable staging URL.
+
+**Known limit:** Vercel Cron runs only on production deployments, and the funnel is off in
+production. So on staging the HubSpot send happens right after each submit (`after()`),
+but failed sends are not retried by the daily sweep. A failed send stays queued in
+`app.integration_event` and goes out once the sweep runs where the funnel is enabled.
+
+## 3. HubSpot (test portal)
+
+Follow `docs/integrations/hubspot.md`: create the `ll_*` contact properties (including
+`ll_locale`), then a Service Key with the `crm.objects.contacts.write` scope, and put it in
+Vercel as `HUBSPOT_ACCESS_TOKEN` (Preview only).
+
+## 4. Verify a preview deployment
+
+1. Open the preview URL: the landing page loads; `/es` loads (Spanish is preview-only).
+2. Submit the form with a test email: you land on `/check`, and the URL has no email.
+3. In Supabase (table editor, as the owner): one row in `app.lead`, two in `app.consent`
+   (report + marketing), and up to two in `app.attribution` (first and last touch).
+4. Submit the same email again: still one lead.
+5. In HubSpot: the contact exists with `ll_lead_id` set. If not, check
+   `app.integration_event` for `last_error_code`.
+6. Production URL: only the minimal home page; `/es` returns 404.
+
+## Rollback
+
+Vercel: **Deployments -> Promote** a previous deployment (instant). Database:
+`pnpm db:rollback [n]` with the owner connection; each migration has a hand-written down
+file in `db/migrations/down/`. Never roll back a production migration without the owner's
+approval.

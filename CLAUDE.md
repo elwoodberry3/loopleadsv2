@@ -6,17 +6,18 @@ paid analysis and help. Read `docs/build-plan.md` for the phase you are working 
 
 ## Current state
 
-- Phase 0 (discovery) is done. Phase 1 slices 1.1 (scaffold) and 1.2 (report contract) are
-  merged. Funnel Slice 0 (database foundation = build plan 1.3 + 1.4) and Slice A (landing
-  page, lead capture, HubSpot outbox) are in review.
+- Merged to `main` (2026-12-04): Phase 1 (scaffold, report contract), Slice 0 (database),
+  Slice A (landing, lead capture, HubSpot outbox), LL-CR-2026-001 Phase 0 reconciliation and
+  F1 (English + Spanish).
+- **Next (owner decision 2026-12-04): revenue path first.** The Phase 2b scan spike, then
+  funnel Slices B–E. Foundation slices F2–F4 are deferred until after Slice E.
 - The funnel runs on Vercel preview deployments only (`FUNNEL_ENABLED=true`; ignored when
   `VERCEL_ENV=production`) until the Phase 2b gate passes. Production `/` is the minimal page.
+- Deploying: `docs/deploy.md`. Database rules and the RLS model: `docs/decisions/ADR-0002-database.md`.
 - Full assessment: Engineering Readiness Assessment (Claude Doc, 2026-11-28), linked from `docs/build-plan.md`.
-- Database rules and the RLS model: `docs/decisions/ADR-0002-database.md`.
-- Change request LL-CR-2026-001 (platform expansion: campaign hosts, acquisition taxonomy,
-  QR geo, English + Spanish, dashboard, monthly service): Phase 0 reconciliation in
-  `docs/cr/`; ADR-0004 to ADR-0008 and the slice order APPROVED 2026-12-03. Foundation
-  slice F1 (English + Spanish) is in review; F2–F4 follow, then funnel Slices B–E.
+- Change request LL-CR-2026-001 (platform expansion): reconciliation in `docs/cr/`;
+  ADR-0004 to ADR-0008 APPROVED 2026-12-03. The CR document itself is still marked
+  "Proposed — Pending Leadership Approval".
 
 ## Decisions
 
@@ -43,9 +44,10 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | Funnel exposure | Preview deploys only until the Phase 2b gate (`FUNNEL_ENABLED`) | APPROVED (2026-11-28) |
 | Intake session | httpOnly cookie holding a random token; only its hash is stored; never in a URL | APPROVED (2026-11-28) |
 | Bot protection | Honeypot + minimum fill time + Postgres rate limits; no Turnstile (keeps no-JS posts) | APPROVED (2026-11-28) |
-| Outbox runner | `after()` on submit + Vercel Cron sweep (daily on the Hobby plan) | APPROVED (2026-11-28) |
+| Outbox runner | `after()` on submit + Vercel Cron sweep (daily; Cron runs on production deployments only) | APPROVED (2026-11-28) |
+| Vercel plan | Pro (Hobby is non-commercial only) | PROPOSED |
 | Category list (D6) | Interim curated list in `src/contracts/categories.ts`; final source still OPEN | APPROVED as interim (2026-11-28) |
-| LL-CR-2026-001 sequencing | `docs/cr/traceability.md` (Foundation F1–F4 before Slice B) | APPROVED (2026-12-03) |
+| LL-CR-2026-001 sequencing | Revenue path first: scan spike + Slices B–E, then F2–F4 (`docs/cr/traceability.md`) | APPROVED (2026-12-04; replaces 2026-12-03 order) |
 | Domains, i18n, acquisition/geo, events, visualization | ADR-0004 to ADR-0008 | APPROVED (2026-12-03) |
 | Languages | English at `/`, Spanish at `/es` (next-intl). Spanish copy is DRAFT: preview-only until a named reviewer approves | APPROVED (2026-12-03); Spanish copy PROPOSED |
 | CR decisions DEC-001, DEC-002, DEC-005 | Resolved by ADR-0004 and ADR-0006 (campaign registry owner still to be named) | APPROVED (2026-12-03) |

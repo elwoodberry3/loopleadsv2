@@ -1,0 +1,45 @@
+# Applies pending migrations to the STAGING Supabase database. Manual only.
+# Production is deliberately not wired here: production migrations need the owner's
+# explicit approval (CLAUDE.md) and get their own workflow when that time comes.
+#
+# Setup (once): GitHub -> Settings -> Environments -> new environment "staging" ->
+# add secret STAGING_DATABASE_MIGRATION_URL (owner connection; see docs/deploy.md).
+name: DB migrate (staging)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "staging" to apply pending migrations to the staging database'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-migrate-staging
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    if: ${{ inputs.confirm == 'staging' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: staging
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Apply migrations
+        env:
+          DATABASE_MIGRATION_URL: ${{ secrets.STAGING_DATABASE_MIGRATION_URL }}
+        run: pnpm db:migrate
