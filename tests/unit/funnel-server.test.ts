@@ -297,6 +297,28 @@ describe("HubSpot client (mocked fetch)", () => {
     }
   });
 
+  it("keeps HubSpot's error message as a truncated detail", async () => {
+    const message =
+      'Property values were not valid: [{"name":"ll_locale","error":"INVALID_OPTION"}]';
+    const rejected = await client(
+      vi.fn<typeof fetch>(async () =>
+        json(400, { category: "VALIDATION_ERROR", message }),
+      ),
+    ).upsertContactByEmail("a@b.co", {});
+    expect(rejected).toMatchObject({ ok: false, detail: message });
+
+    const batch = await client(
+      vi.fn<typeof fetch>(async () =>
+        json(207, {
+          numErrors: 1,
+          errors: [{ category: "VALIDATION_ERROR", message: "x".repeat(900) }],
+        }),
+      ),
+    ).upsertContactByEmail("a@b.co", {});
+    expect(batch.ok).toBe(false);
+    if (!batch.ok) expect(batch.detail).toHaveLength(500);
+  });
+
   it("times out a hung request as retryable", async () => {
     const hang = vi.fn<typeof fetch>(
       (_url, init) =>

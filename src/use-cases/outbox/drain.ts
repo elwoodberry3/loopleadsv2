@@ -61,7 +61,11 @@ export async function drainOutbox(
     summary.claimed = events.length;
 
     for (const event of events) {
-      const fail = async (failure: { retryable: boolean; code: string }) => {
+      const fail = async (failure: {
+        retryable: boolean;
+        code: string;
+        detail?: string;
+      }) => {
         const decision = decideRetry(event.attempts, failure, now());
         await markEventFailed(
           event.organizationId,
@@ -75,6 +79,8 @@ export async function drainOutbox(
           eventId: event.id,
           attempts: event.attempts,
           code: failure.code,
+          // Provider message, redacted by the logger (it can echo property values).
+          ...(failure.detail ? { detail: failure.detail } : {}),
           next: decision.status,
         });
       };

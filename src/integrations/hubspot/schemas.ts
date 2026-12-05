@@ -22,6 +22,7 @@ export const errorResponseSchema = z.looseObject({
   status: z.string().optional(),
   category: z.string().optional(),
   errorType: z.string().optional(),
+  message: z.string().optional(),
   policyName: z.string().optional(),
   correlationId: z.string().optional(),
 });
