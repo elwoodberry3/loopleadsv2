@@ -125,6 +125,33 @@ test.describe("calculator", () => {
     );
   });
 
+  test("dropdowns keep their choice after a validation error", async ({
+    page,
+  }) => {
+    await startCalculator(page);
+    await fillBusiness(page);
+    await next(page).click();
+    await page.getByLabel("City").fill("Frisco");
+    await page.getByLabel("State").selectOption("TX");
+    await next(page).click();
+    await expect(page.getByText("Enter a 5-digit ZIP code.")).toBeVisible();
+    await expect(page.getByLabel("State")).toHaveValue("TX");
+    await page.getByLabel("ZIP code").fill("75034");
+    await next(page).click();
+
+    await chooseCategory(page);
+    await page.getByLabel(/Other cities or ZIP codes/).fill("a, b, c, d, e, f");
+    await next(page).click();
+    await expect(
+      page.getByText("List up to 5 cities or ZIP codes."),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByRole("combobox", { name: /Type of business/ })
+        .and(page.locator("input")),
+    ).toHaveValue(/HVAC/);
+  });
+
   test("Back keeps unsaved input, and a later visit resumes at the saved step", async ({
     page,
   }) => {
