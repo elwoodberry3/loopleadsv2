@@ -134,6 +134,8 @@ control, answer variability and cost per call for each candidate surface (ChatGP
 API, Gemini via API, Google Places, a search-results provider). Output: a written
 findings report with measured costs. No AI Overviews scraping.
 
+Desk findings (2026-12-05, no measurements yet): [docs/research/scan-spike-desk-findings.md](research/scan-spike-desk-findings.md).
+
 **Gate to Phase 3:** spike accepted (D7), cost ceiling set (D11), scoring spec v0
 approved (D8), n8n decision made (D4).
 
