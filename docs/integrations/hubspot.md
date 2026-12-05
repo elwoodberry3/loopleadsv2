@@ -38,6 +38,9 @@ update by email, so a repeat visitor never creates a duplicate contact).
    | `ll_gclid_present` | Single checkbox (true/false) | Whether a Google Ads click id was present; never the id itself |
    | `ll_marketing_consent` | Single checkbox (true/false) | Sent only on an explicit opt-in |
    | `ll_marketing_consent_at` | Date and time picker | Time of that opt-in. The app sends a full ISO timestamp; a date-only "Date picker" property rejects it |
+   | `ll_business_name` | Single-line text | From the calculator (Slice B), sent after the report request is created |
+   | `ll_city` | Single-line text | Business city from the calculator |
+   | `ll_state` | Single-line text | Two-letter state code, e.g. `TX` |
 
 3. Set `CRON_SECRET` (32+ random characters) in Vercel. Vercel Cron sends it as
    `Authorization: Bearer <CRON_SECRET>`.
@@ -50,5 +53,8 @@ update by email, so a repeat visitor never creates a duplicate contact).
 - **Marketing consent is only ever sent as `true`.** An unticked box on a later visit is not
   a withdrawal and must not overwrite an earlier opt-in. Every answer is kept in
   `app.consent`. Subscription status in HubSpot is managed by HubSpot's own tools.
-- **No report links, scores or business details go to HubSpot.**
+- **Business name, city and state** go to HubSpot once the calculator is submitted (owner
+  decision 2026-12-05), as a separate `hubspot.contact.business` outbox event. The payload
+  holds ids only; the values are read from the database at send time. **No report links or
+  scores go to HubSpot.**
 - Batch upsert's response shape is not fully documented, so it is parsed leniently (Zod).
