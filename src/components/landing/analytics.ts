@@ -8,7 +8,14 @@ import type { Locale } from "@/contracts/locale";
 export type LandingEvent =
   | { event: "lead_form_view"; locale: Locale }
   | { event: "lead_form_submit"; locale: Locale; category: string | null }
-  | { event: "language_selected"; locale: Locale };
+  | { event: "language_selected"; locale: Locale }
+  | { event: "calculator_started"; locale: Locale }
+  | {
+      event: "calculator_progress_saved";
+      locale: Locale;
+      step: "business" | "location" | "service";
+    }
+  | { event: "calculator_completed"; locale: Locale };
 
 type WithDataLayer = typeof globalThis & { dataLayer?: unknown[] };
 

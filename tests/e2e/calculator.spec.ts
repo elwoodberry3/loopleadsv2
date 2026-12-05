@@ -1,0 +1,246 @@
+import { randomUUID } from "node:crypto";
+import { expect, test, type Page } from "@playwright/test";
+import postgres from "postgres";
+import { expectNoSeriousA11yViolations } from "./support/a11y";
+import { e2eAdminUrl } from "./support/env";
+
+// The server drops landing submits faster than a person could type (see submit-lead.ts).
+const HUMAN_DELAY_MS = 2_200;
+const uniqueEmail = () => `e2e-calc-${randomUUID()}@example.test`;
+
+async function startCalculator(page: Page, locale: "en" | "es" = "en") {
+  const email = uniqueEmail();
+  await page.goto(locale === "es" ? "/es" : "/");
+  await page
+    .getByLabel(locale === "es" ? "Correo electrónico" : "Email")
+    .fill(email);
+  await page.waitForTimeout(HUMAN_DELAY_MS);
+  await page
+    .getByRole("button", {
+      name:
+        locale === "es"
+          ? "Solicitar mi informe gratis"
+          : "Request my free report",
+    })
+    .click();
+  await expect(page).toHaveURL(locale === "es" ? /\/es\/check$/ : /\/check$/);
+  return email;
+}
+
+const heading = (page: Page, name: string) =>
+  page.getByRole("heading", { level: 1, name });
+const next = (page: Page) =>
+  page.getByRole("button", { name: "Next", exact: true });
+
+async function fillBusiness(page: Page) {
+  await expect(heading(page, "Tell us about your business")).toBeVisible();
+  await page.getByLabel("Business name").fill("Example Heating & Air");
+  await page.getByLabel(/Website/).fill("example-heating.test");
+}
+
+async function fillLocation(page: Page) {
+  await expect(heading(page, "Where are you based?")).toBeVisible();
+  await page.getByLabel("City").fill("Frisco");
+  await page.getByLabel("State").selectOption("TX");
+  await page.getByLabel("ZIP code").fill("75034");
+}
+
+async function chooseCategory(page: Page) {
+  await expect(heading(page, "What you do and where")).toBeVisible();
+  const picker = page
+    .getByRole("combobox", { name: /Type of business/ })
+    .and(page.locator("input"));
+  await picker.fill("hvac");
+  await page.getByRole("option", { name: /HVAC/ }).click();
+  await page.getByLabel(/Other cities or ZIP codes/).fill("Plano, McKinney");
+}
+
+async function noSidewaysScroll(page: Page) {
+  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+}
+
+test.describe("calculator", () => {
+  for (const width of [360, 1280]) {
+    test(`completes every step at ${width}px and creates one request`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const seen: string[] = [];
+      page.on("request", (r) => seen.push(r.url()));
+      const email = await startCalculator(page);
+
+      await fillBusiness(page);
+      await noSidewaysScroll(page);
+      await next(page).click();
+      await expect(page).toHaveURL(/\/check\?step=location$/);
+
+      await fillLocation(page);
+      await noSidewaysScroll(page);
+      await next(page).click();
+
+      await chooseCategory(page);
+      await noSidewaysScroll(page);
+      await next(page).click();
+
+      await expect(heading(page, "Check your details")).toBeVisible();
+      await expect(page.getByText("Example Heating & Air")).toBeVisible();
+      await expect(page.getByText("https://example-heating.test")).toHaveCount(
+        0,
+      );
+      await expect(page.getByText("Plano, McKinney")).toBeVisible();
+      await expect(page.getByText(email)).toBeVisible();
+      await noSidewaysScroll(page);
+      await page.getByRole("button", { name: "Request my report" }).click();
+
+      await expect(
+        heading(page, "Thanks. We have what we need."),
+      ).toBeVisible();
+      // Only the step ever appears in a URL; never the email or business details.
+      for (const url of seen) {
+        expect(url).not.toContain("example.test");
+        expect(url).not.toContain("Example");
+        expect(url).not.toContain("Frisco");
+      }
+    });
+  }
+
+  test("shows errors next to the fields and keeps what was typed", async ({
+    page,
+  }) => {
+    await startCalculator(page);
+    await next(page).click();
+    await expect(page.getByText("Enter your business name.")).toBeVisible();
+    await page.getByLabel("Business name").fill("Example Heating & Air");
+    await page.getByLabel(/Website/).fill("not a website");
+    await next(page).click();
+    await expect(
+      page.getByText(/Enter a website address, like yourbusiness.com/),
+    ).toBeVisible();
+    await expect(page.getByLabel("Business name")).toHaveValue(
+      "Example Heating & Air",
+    );
+  });
+
+  test("Back keeps unsaved input, and a later visit resumes at the saved step", async ({
+    page,
+  }) => {
+    await startCalculator(page);
+    await fillBusiness(page);
+    await next(page).click();
+    await expect(heading(page, "Where are you based?")).toBeVisible();
+    await page.getByLabel("City").fill("Fris");
+    await page.getByRole("button", { name: "Back" }).click();
+    await expect(heading(page, "Tell us about your business")).toBeVisible();
+    await expect(page.getByLabel("Business name")).toHaveValue(
+      "Example Heating & Air",
+    );
+    await next(page).click();
+    await expect(page.getByLabel("City")).toHaveValue("Fris");
+
+    await page.getByLabel("City").fill("Frisco");
+    await page.getByRole("button", { name: "Save for later" }).click();
+    await expect(page.getByText(/Saved. You can finish later/)).toBeVisible();
+
+    // Coming back later (same device) resumes where the person stopped.
+    await page.goto("/check");
+    await expect(heading(page, "Where are you based?")).toBeVisible();
+    await expect(page.getByLabel("City")).toHaveValue("Frisco");
+    // And asking for review early shows the first step that needs input.
+    await page.goto("/check?step=review");
+    await expect(heading(page, "Where are you based?")).toBeVisible();
+  });
+
+  test("a double click on submit still creates one report request", async ({
+    page,
+  }) => {
+    const email = await startCalculator(page);
+    await fillBusiness(page);
+    await next(page).click();
+    await fillLocation(page);
+    await next(page).click();
+    await chooseCategory(page);
+    await next(page).click();
+    await page.getByRole("button", { name: "Request my report" }).dblclick();
+    await expect(heading(page, "Thanks. We have what we need.")).toBeVisible();
+
+    const sql = postgres(e2eAdminUrl(), { max: 1, onnotice: () => {} });
+    try {
+      const [row] = await sql<{ n: number }[]>`
+        select count(*)::int as n from app.report_request r
+        join app.lead l on l.organization_id = r.organization_id
+        where l.email_normalized = ${email.toLowerCase()}`;
+      expect(row?.n).toBe(1);
+    } finally {
+      await sql.end();
+    }
+  });
+
+  test("every step has no serious or critical axe violations", async ({
+    page,
+  }) => {
+    // Wait for each page's heading and title (metadata can arrive after the body).
+    const settled = async (name: string) => {
+      await expect(heading(page, name)).toBeVisible();
+      await expect(page).toHaveTitle(/LoopLeads/);
+      await expectNoSeriousA11yViolations(page);
+    };
+    await startCalculator(page);
+    await settled("Tell us about your business");
+    await next(page).click();
+    await expect(page.getByText("Enter your business name.")).toBeVisible();
+    await expectNoSeriousA11yViolations(page); // with errors shown
+    await fillBusiness(page);
+    await next(page).click();
+    await settled("Where are you based?");
+    await fillLocation(page);
+    await next(page).click();
+    await settled("What you do and where");
+    await chooseCategory(page);
+    await next(page).click();
+    await settled("Check your details");
+    await page.getByRole("button", { name: "Request my report" }).click();
+    await settled("Thanks. We have what we need.");
+  });
+
+  test("works in Spanish", async ({ page }) => {
+    await startCalculator(page, "es");
+    await expect(heading(page, "Cuéntenos sobre su negocio")).toBeVisible();
+    await page.getByRole("button", { name: "Siguiente" }).click();
+    await expect(
+      page.getByText("Escriba el nombre de su negocio."),
+    ).toBeVisible();
+    await page.getByLabel("Nombre del negocio").fill("Ejemplo Plomería");
+    await page.getByRole("button", { name: "Siguiente" }).click();
+    await expect(heading(page, "¿Dónde está su negocio?")).toBeVisible();
+    await expect(page).toHaveURL(/\/es\/check\?step=location$/);
+    await expectNoSeriousA11yViolations(page);
+  });
+});
+
+test.describe("calculator with JavaScript off", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("every step posts as a plain form", async ({ page }) => {
+    await page.goto("/");
+    await page.getByLabel("Email").fill(uniqueEmail());
+    await page.getByLabel(/Type of business/).selectOption("plumbing");
+    await page.waitForTimeout(HUMAN_DELAY_MS);
+    await page.getByRole("button", { name: "Request my free report" }).click();
+
+    await fillBusiness(page);
+    await next(page).click();
+    await fillLocation(page);
+    await next(page).click();
+    await expect(heading(page, "What you do and where")).toBeVisible();
+    // Pre-filled from the landing page; the native select needs no JavaScript.
+    await expect(page.getByLabel(/Type of business/)).toHaveValue("plumbing");
+    await next(page).click();
+    await expect(heading(page, "Check your details")).toBeVisible();
+    await page.getByRole("button", { name: "Request my report" }).click();
+    await expect(heading(page, "Thanks. We have what we need.")).toBeVisible();
+  });
+});

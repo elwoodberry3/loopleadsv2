@@ -76,7 +76,9 @@ test.describe("Spanish landing", () => {
     await page.getByRole("option", { name: "Plomería" }).click();
     await fillAndSubmitEs(page, uniqueEmail());
     await expect(page).toHaveURL(/\/es\/check$/);
-    await expect(page.getByText("Solicitud guardada")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Cuéntenos sobre su negocio" }),
+    ).toBeVisible();
   });
 
   test("switching language mid-journey keeps the request (E2E-016)", async ({
@@ -87,14 +89,18 @@ test.describe("Spanish landing", () => {
     await page.waitForTimeout(HUMAN_DELAY_MS);
     await page.getByRole("button", { name: "Request my free report" }).click();
     await expect(page).toHaveURL(/\/check$/);
-    await expect(page.getByText("Request saved")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Tell us about your business" }),
+    ).toBeVisible();
 
     await page
       .getByRole("navigation", { name: "Language" })
       .getByRole("link", { name: "Español" })
       .click();
     await expect(page).toHaveURL(/\/es\/check$/);
-    await expect(page.getByText("Solicitud guardada")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Cuéntenos sobre su negocio" }),
+    ).toBeVisible();
 
     await page
       .getByRole("navigation", { name: "Idioma" })
@@ -102,7 +108,9 @@ test.describe("Spanish landing", () => {
       .click();
     await expect(page).toHaveURL(/\/check$/);
     await expect(page).not.toHaveURL(/\/es\//);
-    await expect(page.getByText("Request saved")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Tell us about your business" }),
+    ).toBeVisible();
 
     // The explicit choice is remembered: the home page now stays English.
     await page.goto("/");
@@ -143,6 +151,8 @@ test.describe("Spanish with JavaScript off", () => {
     await page.getByLabel(/Tipo de negocio/).selectOption("roofing");
     await fillAndSubmitEs(page, uniqueEmail());
     await expect(page).toHaveURL(/\/es\/check$/);
-    await expect(page.getByText("Solicitud guardada")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Cuéntenos sobre su negocio" }),
+    ).toBeVisible();
   });
 });

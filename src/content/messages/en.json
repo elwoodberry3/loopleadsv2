@@ -81,13 +81,108 @@
     "marketing": "Also send me occasional tips and product news from LoopLeads. Optional; unsubscribe anytime."
   },
   "check": {
-    "saved": "Request saved",
-    "title": "Thanks. Next, tell us about your business.",
-    "body": "To prepare your {product}, we need your business name and the area you serve. That step is still being built on this preview.",
+    "receivedLabel": "Request received",
+    "receivedTitle": "Thanks. We have what we need.",
+    "receivedBody": "Your {product} request is saved. Report generation is not switched on in this preview yet, so no report or email will be sent.",
     "expiredTitle": "This request has expired",
     "missingTitle": "We couldn't find your request",
     "startAgainBody": "Start again from the home page. It takes under a minute.",
     "startAgain": "Start again"
+  },
+  "calculator": {
+    "navLabel": "Steps",
+    "progress": "Step {current} of {total}: {step}",
+    "stepDone": "completed",
+    "stepUpcoming": "not started",
+    "steps": {
+      "business": "Your business",
+      "location": "Location",
+      "service": "Service and area",
+      "review": "Review"
+    },
+    "titles": {
+      "business": "Tell us about your business",
+      "location": "Where are you based?",
+      "service": "What you do and where",
+      "review": "Check your details"
+    },
+    "intros": {
+      "business": "We use your business name to look for you in search results and AI answers.",
+      "location": "This sets the local market we check. Many trades don't show a street address, and that's fine.",
+      "service": "The questions we test depend on your trade and the area you serve.",
+      "review": "Make sure everything is right before we prepare your {product}."
+    },
+    "fields": {
+      "businessName": {
+        "label": "Business name",
+        "placeholder": "As customers know it"
+      },
+      "website": {
+        "label": "Website",
+        "hint": "If you have one.",
+        "placeholder": "yourbusiness.com"
+      },
+      "streetAddress": {
+        "label": "Street address",
+        "hint": "Leave blank if you work at customers' locations and don't show an address."
+      },
+      "city": {
+        "label": "City"
+      },
+      "region": {
+        "label": "State"
+      },
+      "postalCode": {
+        "label": "ZIP code"
+      },
+      "category": {
+        "label": "Type of business",
+        "hint": "Confirm or change what you chose earlier."
+      },
+      "serviceArea": {
+        "label": "Other cities or ZIP codes you serve",
+        "hint": "Separate them with commas. Up to 5."
+      }
+    },
+    "optional": "(optional)",
+    "chooseCategory": "Choose your type of business",
+    "categorySearch": "Start typing, e.g. plumbing",
+    "categoryList": "Business categories",
+    "chooseState": "Choose a state",
+    "categoryNoMatch": "No matching category. Choose the closest one.",
+    "back": "Back",
+    "save": "Save for later",
+    "next": "Next",
+    "sending": "Saving…",
+    "saved": "Saved. You can finish later on this device within 7 days.",
+    "known": {
+      "title": "What we have so far",
+      "email": "Report goes to",
+      "category": "Type of business"
+    },
+    "review": {
+      "submit": "Request my report",
+      "sending": "Sending…",
+      "edit": "Edit",
+      "notGiven": "Not given"
+    },
+    "errors": {
+      "business_name_required": "Enter your business name.",
+      "business_name_length": "Business name must be 2 to 120 characters.",
+      "website_invalid": "Enter a website address, like yourbusiness.com, or leave it blank.",
+      "street_too_long": "That street address is too long.",
+      "city_required": "Enter your city.",
+      "city_too_long": "That city name is too long.",
+      "region_required": "Choose your state.",
+      "postal_code_invalid": "Enter a 5-digit ZIP code.",
+      "category_required": "Choose your type of business.",
+      "service_area_too_many": "List up to 5 cities or ZIP codes.",
+      "service_area_entry_too_long": "Each city or ZIP code must be 60 characters or fewer.",
+      "incomplete": "Some details are missing. Please check each step.",
+      "session_missing": "We couldn't find your request. Please start again.",
+      "server_error": "Something went wrong on our side. Please try again in a moment.",
+      "unavailable": "This form is not available yet."
+    }
   },
   "privacy": {
     "title": "Privacy notice",

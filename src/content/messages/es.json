@@ -81,13 +81,108 @@
     "marketing": "Envíenme también consejos ocasionales y novedades de LoopLeads. Opcional; puede darse de baja en cualquier momento."
   },
   "check": {
-    "saved": "Solicitud guardada",
-    "title": "Gracias. Ahora, cuéntenos sobre su negocio.",
-    "body": "Para preparar su {product}, necesitamos el nombre de su negocio y la zona donde trabaja. Ese paso todavía se está construyendo en esta versión de prueba.",
+    "receivedLabel": "Solicitud recibida",
+    "receivedTitle": "Gracias. Tenemos lo que necesitamos.",
+    "receivedBody": "Su solicitud de {product} quedó guardada. La generación de informes todavía no está activada en esta versión de prueba, así que no se enviará ningún informe ni correo.",
     "expiredTitle": "Esta solicitud ha vencido",
     "missingTitle": "No encontramos su solicitud",
     "startAgainBody": "Vuelva a empezar desde la página de inicio. Toma menos de un minuto.",
     "startAgain": "Empezar de nuevo"
+  },
+  "calculator": {
+    "navLabel": "Pasos",
+    "progress": "Paso {current} de {total}: {step}",
+    "stepDone": "completado",
+    "stepUpcoming": "sin empezar",
+    "steps": {
+      "business": "Su negocio",
+      "location": "Ubicación",
+      "service": "Servicio y zona",
+      "review": "Revisión"
+    },
+    "titles": {
+      "business": "Cuéntenos sobre su negocio",
+      "location": "¿Dónde está su negocio?",
+      "service": "Qué hace y dónde",
+      "review": "Revise sus datos"
+    },
+    "intros": {
+      "business": "Usamos el nombre de su negocio para buscarlo en resultados de búsqueda y respuestas de IA.",
+      "location": "Esto define el mercado local que revisamos. Muchos oficios no muestran una dirección, y no hay problema.",
+      "service": "Las preguntas que probamos dependen de su oficio y de la zona donde trabaja.",
+      "review": "Confirme que todo esté correcto antes de que preparemos su {product}."
+    },
+    "fields": {
+      "businessName": {
+        "label": "Nombre del negocio",
+        "placeholder": "Como lo conocen sus clientes"
+      },
+      "website": {
+        "label": "Sitio web",
+        "hint": "Si tiene uno.",
+        "placeholder": "sunegocio.com"
+      },
+      "streetAddress": {
+        "label": "Dirección",
+        "hint": "Déjela en blanco si trabaja en el domicilio de sus clientes y no muestra una dirección."
+      },
+      "city": {
+        "label": "Ciudad"
+      },
+      "region": {
+        "label": "Estado"
+      },
+      "postalCode": {
+        "label": "Código postal (ZIP)"
+      },
+      "category": {
+        "label": "Tipo de negocio",
+        "hint": "Confirme o cambie lo que eligió antes."
+      },
+      "serviceArea": {
+        "label": "Otras ciudades o códigos postales donde trabaja",
+        "hint": "Sepárelos con comas. Hasta 5."
+      }
+    },
+    "optional": "(opcional)",
+    "chooseCategory": "Elija su tipo de negocio",
+    "categorySearch": "Empiece a escribir, p. ej. plomería",
+    "categoryList": "Tipos de negocio",
+    "chooseState": "Elija un estado",
+    "categoryNoMatch": "No hay coincidencias. Elija el tipo más parecido.",
+    "back": "Atrás",
+    "save": "Guardar para después",
+    "next": "Siguiente",
+    "sending": "Guardando…",
+    "saved": "Guardado. Puede terminar después en este dispositivo dentro de 7 días.",
+    "known": {
+      "title": "Lo que tenemos hasta ahora",
+      "email": "El informe se enviará a",
+      "category": "Tipo de negocio"
+    },
+    "review": {
+      "submit": "Solicitar mi informe",
+      "sending": "Enviando…",
+      "edit": "Editar",
+      "notGiven": "No indicado"
+    },
+    "errors": {
+      "business_name_required": "Escriba el nombre de su negocio.",
+      "business_name_length": "El nombre del negocio debe tener entre 2 y 120 caracteres.",
+      "website_invalid": "Escriba una dirección web, como sunegocio.com, o déjela en blanco.",
+      "street_too_long": "Esa dirección es demasiado larga.",
+      "city_required": "Escriba su ciudad.",
+      "city_too_long": "Ese nombre de ciudad es demasiado largo.",
+      "region_required": "Elija su estado.",
+      "postal_code_invalid": "Escriba un código postal de 5 dígitos.",
+      "category_required": "Elija su tipo de negocio.",
+      "service_area_too_many": "Indique hasta 5 ciudades o códigos postales.",
+      "service_area_entry_too_long": "Cada ciudad o código postal debe tener 60 caracteres o menos.",
+      "incomplete": "Faltan algunos datos. Revise cada paso.",
+      "session_missing": "No encontramos su solicitud. Vuelva a empezar.",
+      "server_error": "Algo salió mal de nuestro lado. Vuelva a intentarlo en un momento.",
+      "unavailable": "Este formulario todavía no está disponible."
+    }
   },
   "privacy": {
     "title": "Aviso de privacidad",
