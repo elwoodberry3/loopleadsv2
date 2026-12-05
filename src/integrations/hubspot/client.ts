@@ -4,8 +4,14 @@ import {
 } from "@/domain/outbox/retry-policy";
 import { batchUpsertResponseSchema, errorResponseSchema } from "./schemas";
 
+/** `detail` is HubSpot's own error message (truncated), for logs only. */
 export type UpsertResult =
-  { ok: true; contactId: string | null } | ({ ok: false } & DeliveryFailure);
+  | { ok: true; contactId: string | null }
+  | ({ ok: false; detail?: string } & DeliveryFailure);
+
+const MAX_DETAIL = 500;
+const detailOf = (message: string | undefined) =>
+  message ? { detail: message.slice(0, MAX_DETAIL) } : {};
 
 export interface HubSpotClient {
   /** Creates or updates one contact matched by email. */
@@ -67,6 +73,7 @@ export function createHubSpotClient(options: Options): HubSpotClient {
           ok: false,
           ...failure,
           code: category ? `${failure.code}_${category}` : failure.code,
+          ...detailOf(parsed.success ? parsed.data.message : undefined),
         };
       }
 
@@ -77,8 +84,13 @@ export function createHubSpotClient(options: Options): HubSpotClient {
         (parsed.data.numErrors ?? 0) > 0 ||
         (parsed.data.errors?.length ?? 0) > 0
       ) {
-        const category = parsed.data.errors?.[0]?.category ?? "unknown";
-        return { ok: false, retryable: false, code: `batch_error_${category}` };
+        const first = parsed.data.errors?.[0];
+        return {
+          ok: false,
+          retryable: false,
+          code: `batch_error_${first?.category ?? "unknown"}`,
+          ...detailOf(first?.message),
+        };
       }
       return { ok: true, contactId: parsed.data.results?.[0]?.id ?? null };
     },
