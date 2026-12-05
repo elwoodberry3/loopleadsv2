@@ -37,7 +37,7 @@ update by email, so a repeat visitor never creates a duplicate contact).
    | `ll_first_utm_campaign` | Single-line text | First touch only |
    | `ll_gclid_present` | Single checkbox (true/false) | Whether a Google Ads click id was present; never the id itself |
    | `ll_marketing_consent` | Single checkbox (true/false) | Sent only on an explicit opt-in |
-   | `ll_marketing_consent_at` | Date picker | Time of that opt-in |
+   | `ll_marketing_consent_at` | Date and time picker | Time of that opt-in. The app sends a full ISO timestamp; a date-only "Date picker" property rejects it |
 
 3. Set `CRON_SECRET` (32+ random characters) in Vercel. Vercel Cron sends it as
    `Authorization: Bearer <CRON_SECRET>`.
