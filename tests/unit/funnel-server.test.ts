@@ -71,6 +71,28 @@ describe("log redaction", () => {
       message: "failed for [email]",
     });
   });
+
+  it("keeps the error code and the redacted cause chain", () => {
+    const driver = Object.assign(
+      new Error("password authentication failed for x@y.io"),
+      { code: "28P01" },
+    );
+    const wrapped = new Error("Failed query: select 1", { cause: driver });
+    expect(redact(wrapped)).toEqual({
+      error: "Error",
+      message: "Failed query: select 1",
+      cause: {
+        error: "Error",
+        message: "password authentication failed for [email]",
+        code: "28P01",
+      },
+    });
+    // A connection string never survives: the password is masked with the rest.
+    const masked = JSON.stringify(
+      redact(new Error("postgresql://u:pw123@db.example.com:6543/postgres")),
+    );
+    expect(masked).not.toContain("pw123");
+  });
 });
 
 describe("funnel flag and startup checks", () => {

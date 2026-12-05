@@ -10,8 +10,18 @@ export function redact(value: unknown, depth = 0): unknown {
   if (depth > 6) return "[depth]";
   if (typeof value === "string") return value.replace(EMAIL_PATTERN, "[email]");
   if (Array.isArray(value)) return value.map((v) => redact(v, depth + 1));
-  if (value instanceof Error)
-    return { error: value.name, message: redact(value.message, depth + 1) };
+  if (value instanceof Error) {
+    // Keep the database error code and the underlying cause: drizzle wraps driver and
+    // connection errors as "Failed query: ...", which hides the real reason.
+    const out: Record<string, unknown> = {
+      error: value.name,
+      message: redact(value.message, depth + 1),
+    };
+    const code = (value as { code?: unknown }).code;
+    if (typeof code === "string") out.code = code;
+    if (value.cause !== undefined) out.cause = redact(value.cause, depth + 1);
+    return out;
+  }
   if (value && typeof value === "object") {
     const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(value)) {
