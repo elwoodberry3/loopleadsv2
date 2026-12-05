@@ -117,7 +117,9 @@ awaiting approval); category list source chosen (D6: interim list approved).
 
 ## Phase 2a — Landing and intake
 
-Status: landing page and lead capture = funnel Slice A (in review). Calculator = Slice B.
+Status: landing page and lead capture = funnel Slice A (merged, staging QA passed
+2026-12-05). Calculator = Slice B (in review). Business matching (Google Places) is not in
+Slice B: details are entered by hand until Places is approved.
 
 Landing page with video and form (email required, category optional); multi-step
 calculator with server validation, resume, Back and duplicate prevention; business

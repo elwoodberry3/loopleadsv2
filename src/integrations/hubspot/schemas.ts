@@ -38,4 +38,7 @@ export const HUBSPOT_PROPERTIES = {
   gclidPresent: "ll_gclid_present",
   marketingConsent: "ll_marketing_consent",
   marketingConsentAt: "ll_marketing_consent_at",
+  businessName: "ll_business_name",
+  city: "ll_city",
+  state: "ll_state",
 } as const;

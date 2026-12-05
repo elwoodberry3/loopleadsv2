@@ -32,9 +32,9 @@ PII rules: no email, name, phone, free text, raw IP, street address or token in 
 | qr_landing_received | server | `/q/{code}` resolved (not proof of a physical scan) | F3/F4 | — |
 | language_selected | client + server | Explicit switcher use | F1 | Client event live (F1); server event in F4 |
 | lead_submitted | server | Lead created or updated | F4 | Client `lead_form_submit` (rename to `lead_form_submitted` client-side) |
-| calculator_started | server | First step saved | B | — |
-| calculator_progress_saved | server | Step saved | B | — |
-| calculator_completed | server | Report request created | B | — |
+| calculator_started | server (browser dataLayer copy in B) | First step shown | B | — |
+| calculator_progress_saved | server (browser dataLayer copy in B) | Step saved with "Save for later"; carries `step` | B | — |
+| calculator_completed | server (browser dataLayer copy in B) | Review submitted | B | — |
 | free_report_requested | server | Request queued | C | — |
 | free_report_generated | server | Snapshot written | C | — |
 | free_report_viewed | server | Authorized view | C/D | — |
