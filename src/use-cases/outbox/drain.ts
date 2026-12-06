@@ -4,13 +4,17 @@ import {
   type HubSpotClient,
 } from "@/integrations/hubspot/client";
 import {
+  contactBusinessPayloadSchema,
   contactUpsertPayloadSchema,
+  toBusinessProperties,
   toContactProperties,
 } from "@/integrations/hubspot/contact-properties";
 import { hubspotAccessToken } from "@/server/config";
 import { log } from "@/server/log";
 import {
   claimIntegrationEvents,
+  loadBusinessForContact,
+  type ClaimedEvent,
   loadLeadEmail,
   markEventDone,
   markEventFailed,
@@ -29,6 +33,37 @@ export type DrainSummary = {
 function defaultHubSpot(): HubSpotClient | null {
   const token = hubspotAccessToken();
   return token ? createHubSpotClient({ accessToken: token }) : null;
+}
+
+type ContactUpdate = { leadId: string; properties: Record<string, string> };
+
+/** HubSpot properties for one outbox event, or a non-retryable failure code. */
+async function contactUpdateFor(
+  event: ClaimedEvent,
+): Promise<ContactUpdate | string> {
+  if (event.kind === "hubspot.contact.upsert") {
+    const payload = contactUpsertPayloadSchema.safeParse(event.payload);
+    if (!payload.success) return "invalid_payload";
+    return {
+      leadId: payload.data.leadId,
+      properties: toContactProperties(payload.data),
+    };
+  }
+  if (event.kind === "hubspot.contact.business") {
+    const payload = contactBusinessPayloadSchema.safeParse(event.payload);
+    if (!payload.success) return "invalid_payload";
+    const business = await loadBusinessForContact(
+      event.organizationId,
+      payload.data.businessId,
+      payload.data.locationId,
+    );
+    if (!business) return "business_missing";
+    return {
+      leadId: payload.data.leadId,
+      properties: toBusinessProperties(payload.data.leadId, business),
+    };
+  }
+  return "unknown_kind";
 }
 
 /**
@@ -85,26 +120,19 @@ export async function drainOutbox(
         });
       };
 
-      if (event.kind !== "hubspot.contact.upsert") {
-        await fail({ retryable: false, code: "unknown_kind" });
+      const update = await contactUpdateFor(event);
+      if (typeof update === "string") {
+        await fail({ retryable: false, code: update });
         continue;
       }
-      const payload = contactUpsertPayloadSchema.safeParse(event.payload);
-      if (!payload.success) {
-        await fail({ retryable: false, code: "invalid_payload" });
-        continue;
-      }
-      const email = await loadLeadEmail(
-        event.organizationId,
-        payload.data.leadId,
-      );
+      const email = await loadLeadEmail(event.organizationId, update.leadId);
       if (!email) {
         await fail({ retryable: false, code: "lead_missing" });
         continue;
       }
       const result = await hubspot.upsertContactByEmail(
         email,
-        toContactProperties(payload.data),
+        update.properties,
       );
       if (result.ok) {
         await markEventDone(event.organizationId, event.id, now());

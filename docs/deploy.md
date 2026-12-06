@@ -73,8 +73,8 @@ but failed sends are not retried by the daily sweep. A failed send stays queued 
 
 ## 3. HubSpot (test portal)
 
-Follow `docs/integrations/hubspot.md`: create the `ll_*` contact properties (including
-`ll_locale`), then a Service Key with the `crm.objects.contacts.write` scope, and put it in
+Follow `docs/integrations/hubspot.md`: create the 12 `ll_*` contact properties (including
+`ll_locale` and, from Slice B, `ll_business_name`, `ll_city`, `ll_state`), then a Service Key with the `crm.objects.contacts.write` scope, and put it in
 Vercel as `HUBSPOT_ACCESS_TOKEN` (Preview only).
 
 ## 4. Verify a preview deployment

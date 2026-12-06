@@ -11,6 +11,8 @@ paid analysis and help. Read `docs/build-plan.md` for the phase you are working 
   F1 (English + Spanish).
 - **Next (owner decision 2026-12-04): revenue path first.** The Phase 2b scan spike, then
   funnel Slices B–E. Foundation slices F2–F4 are deferred until after Slice E.
+- Staging (Vercel preview + Supabase staging + HubSpot test portal) is live and passed manual
+  QA for Slice A on 2026-12-05. Slice B (calculator) is in review.
 - The funnel runs on Vercel preview deployments only (`FUNNEL_ENABLED=true`; ignored when
   `VERCEL_ENV=production`) until the Phase 2b gate passes. Production `/` is the minimal page.
 - Deploying: `docs/deploy.md`. Database rules and the RLS model: `docs/decisions/ADR-0002-database.md`.
@@ -46,6 +48,8 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | Bot protection | Honeypot + minimum fill time + Postgres rate limits; no Turnstile (keeps no-JS posts) | APPROVED (2026-11-28) |
 | Outbox runner | `after()` on submit + Vercel Cron sweep (daily; Cron runs on production deployments only) | APPROVED (2026-11-28) |
 | Vercel plan | Pro (Hobby is non-commercial only) | PROPOSED |
+| Calculator (Slice B) | 4 steps: business name + website; street (optional), city, state, ZIP; confirm category + up to 5 service cities/ZIPs; review. Manual entry, no Google matching | APPROVED (2026-12-05) |
+| HubSpot business fields | `ll_business_name`, `ll_city`, `ll_state` sent after the calculator | APPROVED (2026-12-05) |
 | Category list (D6) | Interim curated list in `src/contracts/categories.ts`; final source still OPEN | APPROVED as interim (2026-11-28) |
 | LL-CR-2026-001 sequencing | Revenue path first: scan spike + Slices B–E, then F2–F4 (`docs/cr/traceability.md`) | APPROVED (2026-12-04; replaces 2026-12-03 order) |
 | Domains, i18n, acquisition/geo, events, visualization | ADR-0004 to ADR-0008 | APPROVED (2026-12-03) |

@@ -54,3 +54,29 @@ export function toContactProperties(
   }
   return props;
 }
+
+/**
+ * Outbox payload for `hubspot.contact.business`, queued when the calculator is submitted.
+ * Ids only: the business name, city and state are read from the database at send time.
+ */
+export const contactBusinessPayloadSchema = z.object({
+  leadId: z.uuid(),
+  businessId: z.uuid(),
+  locationId: z.uuid(),
+});
+
+export type ContactBusinessPayload = z.infer<
+  typeof contactBusinessPayloadSchema
+>;
+
+export function toBusinessProperties(
+  leadId: string,
+  business: { name: string; city: string; region: string },
+): Record<string, string> {
+  return {
+    [HUBSPOT_PROPERTIES.leadId]: leadId,
+    [HUBSPOT_PROPERTIES.businessName]: business.name,
+    [HUBSPOT_PROPERTIES.city]: business.city,
+    [HUBSPOT_PROPERTIES.state]: business.region,
+  };
+}

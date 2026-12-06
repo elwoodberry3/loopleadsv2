@@ -77,7 +77,9 @@ test.describe("landing form", () => {
     await page.getByRole("option", { name: /HVAC/ }).click();
     await fillAndSubmit(page, email);
     await expect(page).toHaveURL(/\/check$/);
-    await expect(page.getByText("Request saved")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Tell us about your business" }),
+    ).toBeVisible();
 
     const events = JSON.parse(
       (await page.evaluate(() => sessionStorage.getItem("__dl"))) ?? "[]",
@@ -131,7 +133,9 @@ test.describe("landing form with JavaScript off", () => {
     await page.getByLabel(/Type of business/).selectOption("plumbing");
     await fillAndSubmit(page, uniqueEmail());
     await expect(page).toHaveURL(/\/check$/);
-    await expect(page.getByText("Request saved")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Tell us about your business" }),
+    ).toBeVisible();
   });
 
   test("shows server-side validation errors", async ({ page }) => {
@@ -226,7 +230,9 @@ test.describe("accessibility", () => {
 
     await page.goto("/");
     await fillAndSubmit(page, uniqueEmail());
-    await expect(page.getByText("Request saved")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Tell us about your business" }),
+    ).toBeVisible();
     await expectNoSeriousA11yViolations(page);
 
     await page.goto("/privacy");

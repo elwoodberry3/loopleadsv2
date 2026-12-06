@@ -23,6 +23,37 @@ export async function loadLeadEmail(
   return rows[0]?.email ?? null;
 }
 
+/** Business name and city/state for the HubSpot contact, read at send time. */
+export async function loadBusinessForContact(
+  organizationId: string,
+  businessId: string,
+  locationId: string,
+): Promise<{ name: string; city: string; region: string } | null> {
+  const rows = await withOrg(organizationId, (tx) =>
+    tx
+      .select({
+        name: tables.business.name,
+        city: tables.location.city,
+        region: tables.location.region,
+      })
+      .from(tables.business)
+      .innerJoin(
+        tables.location,
+        and(
+          eq(tables.location.businessId, tables.business.id),
+          eq(tables.location.organizationId, tables.business.organizationId),
+        ),
+      )
+      .where(
+        and(
+          eq(tables.business.id, businessId),
+          eq(tables.location.id, locationId),
+        ),
+      ),
+  );
+  return rows[0] ?? null;
+}
+
 export async function markEventDone(
   organizationId: string,
   eventId: string,
