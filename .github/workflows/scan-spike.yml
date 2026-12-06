@@ -1,0 +1,75 @@
+# Phase 2b measured spike. Manual only; spends real (small) API money.
+# Setup (once): GitHub -> Settings -> Environments -> "spike" -> secrets OPENAI_API_KEY,
+# GEMINI_API_KEY, GOOGLE_MAPS_API_KEY (test projects with hard budgets). Optional
+# environment variables SPIKE_OPENAI_MODEL and SPIKE_GEMINI_MODEL.
+name: Scan spike
+
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: "Runs per question (1-10)"
+        default: "3"
+      surfaces:
+        description: "Comma-separated: openai, gemini-search, gemini-maps"
+        default: "openai,gemini-search,gemini-maps"
+      max_usd:
+        description: "Stop when estimated spend passes this (USD)"
+        default: "15"
+      confirm:
+        description: 'Type "spend" to run (anything else = dry run)'
+        default: "dry-run"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scan-spike
+  cancel-in-progress: false
+
+jobs:
+  spike:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: spike
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Run spike
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+          SPIKE_OPENAI_MODEL: ${{ vars.SPIKE_OPENAI_MODEL }}
+          SPIKE_GEMINI_MODEL: ${{ vars.SPIKE_GEMINI_MODEL }}
+          RUNS: ${{ inputs.runs }}
+          SURFACES: ${{ inputs.surfaces }}
+          MAX_USD: ${{ inputs.max_usd }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          DRY=""
+          if [ "$CONFIRM" != "spend" ]; then DRY="--dry-run"; fi
+          pnpm spike --runs "$RUNS" --surfaces "$SURFACES" --max-usd "$MAX_USD" $DRY
+
+      - name: Add summary to the run page
+        if: ${{ always() && inputs.confirm == 'spend' }}
+        run: cat spike-results/*/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Upload results
+        if: ${{ always() && inputs.confirm == 'spend' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: spike-results
+          path: spike-results/
+          retention-days: 7
+          if-no-files-found: ignore

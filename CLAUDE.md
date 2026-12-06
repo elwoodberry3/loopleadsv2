@@ -12,7 +12,9 @@ paid analysis and help. Read `docs/build-plan.md` for the phase you are working 
 - **Next (owner decision 2026-12-04): revenue path first.** The Phase 2b scan spike, then
   funnel Slices B–E. Foundation slices F2–F4 are deferred until after Slice E.
 - Staging (Vercel preview + Supabase staging + HubSpot test portal) is live and passed manual
-  QA for Slice A on 2026-12-05. Slice B (calculator) is in review.
+  QA for Slice A on 2026-12-05. Slice B (calculator) is merged and owner-tested (2026-12-05).
+- Phase 2b: desk findings in `docs/research/scan-spike-desk-findings.md`; measured spike harness
+  in `scripts/scan-spike/` (`pnpm spike`, or the manual "Scan spike" GitHub workflow).
 - The funnel runs on Vercel preview deployments only (`FUNNEL_ENABLED=true`; ignored when
   `VERCEL_ENV=production`) until the Phase 2b gate passes. Production `/` is the minimal page.
 - Deploying: `docs/deploy.md`. Database rules and the RLS model: `docs/decisions/ADR-0002-database.md`.
@@ -64,7 +66,8 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | Free product name | "Free Local Visibility Report" suggested | OPEN |
 | Paid tiers and prices | Prototype tiers $79 / $297 / $149 mo / $497 mo | OPEN (draft only) |
 | Scoring formula | None approved | OPEN |
-| AI surfaces measured | None confirmed | OPEN |
+| AI surfaces measured (D7) | OpenAI Responses API + web search; Gemini with Google Search grounding (Maps grounding under evaluation); Places API for review data. No AI Overviews (no official API). Label as API, never "what customers see" | APPROVED (2026-12-05) |
+| Cost ceiling per report (D11) | ~$1 per free report proposed; waits for the measured spike | OPEN |
 
 ## Commands
 

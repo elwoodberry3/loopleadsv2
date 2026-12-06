@@ -56,3 +56,6 @@ next-env.d.ts
 
 # env files: only the names-only example is committed
 !.env.example
+
+# scan spike output (contains Places data; short-lived)
+/spike-results/
