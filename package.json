@@ -23,7 +23,8 @@
     "db:rollback": "node scripts/db-rollback.ts",
     "db:test:up": "docker run --rm -d --name loopleads-pg-test -p 54329:5432 -e POSTGRES_PASSWORD=postgres postgres:17",
     "db:test:down": "docker stop loopleads-pg-test",
-    "cr:check": "node scripts/cr-check.ts"
+    "cr:check": "node scripts/cr-check.ts",
+    "spike": "node scripts/scan-spike/run.ts"
   },
   "dependencies": {
     "drizzle-orm": "0.45.4",
