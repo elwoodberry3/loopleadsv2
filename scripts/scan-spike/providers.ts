@@ -60,7 +60,7 @@ const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const num = (v: unknown): number | null => (typeof v === "number" ? v : null);
 const str = (v: unknown): string | null => (typeof v === "string" ? v : null);
 const errorText = (status: number, json: unknown) =>
-  `http_${status}: ${JSON.stringify(obj(json).error ?? json).slice(0, 300)}`;
+  `http_${status}: ${JSON.stringify(obj(json).error ?? json).slice(0, 800)}`;
 
 /** OpenAI Responses API with the web_search tool and an approximate user location. */
 export async function askOpenAI(
