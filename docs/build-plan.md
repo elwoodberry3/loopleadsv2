@@ -36,7 +36,7 @@ The full list (D1–D24) is in section 13 of the assessment.
 | O5–O6 | Honest calculating screen (real progress), then free results with locked paid sections | C |
 | O7 | Free report emailed as a 24-hour download link | D |
 | O8–O9 | Stripe unlock; account setup, then premium report shown and emailed | E |
-| O10 | Full report generated once; payment unlocks the same snapshot | C, E |
+| O10 | ~~Full report generated once; payment unlocks the same snapshot~~ Replaced 2026-12-10 by ADR-0009 (two-tier reports) | C, E |
 | O11 | Premium Tailwind look with CSS animation | A–E |
 
 Also approved 2026-11-28: funnel on preview deploys only until the Phase 2b gate
@@ -46,6 +46,17 @@ at `/`; HubSpot outbox via `after()` + Vercel Cron (daily sweep).
 
 Funnel slices: 0 database (merged), A landing (merged), B calculator, C job +
 calculating screen + free results, D email + download, E checkout + activation + premium.
+
+## Owner decisions 2026-12-10 (APPROVED): two-tier reports
+
+See [ADR-0009](decisions/ADR-0009-two-tier-reports.md). Free baseline report (≤ $1 per scan)
+after the calculator; paid deep report (≤ $15 per scan) only after verified payment, at
+$79.99; Google Places approved for matching and profile data; failed paid scan = automatic
+retry, then full refund if not delivered within 24 hours; ads scale only above 5% free-to-paid
+conversion at about $2 per lead.
+
+Revised order: scan spike round 2 (Gemini) → C free baseline report → D email → E payment +
+deep report job → ad conversion tracking → F2–F4 and later phases.
 
 ## Change request LL-CR-2026-001 (order and ADRs APPROVED 2026-12-03)
 
