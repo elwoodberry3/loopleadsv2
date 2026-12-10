@@ -13,6 +13,9 @@ paid analysis and help. Read `docs/build-plan.md` for the phase you are working 
   funnel Slices B–E. Foundation slices F2–F4 are deferred until after Slice E.
 - Staging (Vercel preview + Supabase staging + HubSpot test portal) is live and passed manual
   QA for Slice A on 2026-12-05. Slice B (calculator) is merged and owner-tested (2026-12-05).
+- **Product model changed 2026-12-10 (ADR-0009):** free baseline report + paid deep report run
+  after payment, $79.99. Strategy doc: "LoopLeads Development Strategy: Free Baseline + Paid Deep
+  Report" (Claude Doc, 2026-12-10).
 - Phase 2b: desk findings in `docs/research/scan-spike-desk-findings.md`; measured spike harness
   in `scripts/scan-spike/` (`pnpm spike`, or the manual "Scan spike" GitHub workflow).
 - The funnel runs on Vercel preview deployments only (`FUNNEL_ENABLED=true`; ignored when
@@ -40,17 +43,18 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | Funnel: landing | Short VSL + form; GTM and campaign attribution; email required, category optional; landing at `/` | APPROVED (2026-11-28) |
 | Funnel: CRM | HubSpot contact upsert on submit, through the outbox (never blocks the visitor) | APPROVED (2026-11-28) |
 | Funnel: calculator | Stepped calculator after the landing form; no payment step | APPROVED (2026-11-28) |
-| Funnel: results | Honest calculating screen (real progress only), then free results with locked paid sections | APPROVED (2026-11-28) |
+| Funnel: results | Honest calculating screen (real progress only), then free baseline results with a "what the full report adds" section (no locked real data) | APPROVED (2026-11-28; adjusted 2026-12-10) |
 | Funnel: delivery and payment | Free report emailed as a 24-hour link; Stripe unlock from the results page | APPROVED (2026-11-28) |
 | Funnel: after payment | Account setup, then the premium report shown and emailed | APPROVED (2026-11-28) |
-| Funnel: generation | Full report generated once; payment unlocks the same snapshot (no re-scan) | APPROVED (2026-11-28) |
+| Funnel: generation | **Two-tier** (ADR-0009): free baseline report after the calculator; paid deep report generated only after verified payment. Two separate immutable snapshots | APPROVED (2026-12-10; replaces 2026-11-28 "generate once") |
 | Funnel: look | Premium Tailwind look with CSS-only animation; reduced motion respected | APPROVED (2026-11-28) |
 | Funnel exposure | Preview deploys only until the Phase 2b gate (`FUNNEL_ENABLED`) | APPROVED (2026-11-28) |
 | Intake session | httpOnly cookie holding a random token; only its hash is stored; never in a URL | APPROVED (2026-11-28) |
 | Bot protection | Honeypot + minimum fill time + Postgres rate limits; no Turnstile (keeps no-JS posts) | APPROVED (2026-11-28) |
 | Outbox runner | `after()` on submit + Vercel Cron sweep (daily; Cron runs on production deployments only) | APPROVED (2026-11-28) |
 | Vercel plan | Pro (Hobby is non-commercial only) | PROPOSED |
-| Calculator (Slice B) | 4 steps: business name + website; street (optional), city, state, ZIP; confirm category + up to 5 service cities/ZIPs; review. Manual entry, no Google matching | APPROVED (2026-12-05) |
+| Calculator (Slice B) | 4 steps: business name + website; street (optional), city, state, ZIP; confirm category + up to 5 service cities/ZIPs; review. Manual entry today; Google Places matching to be added | APPROVED (2026-12-05) |
+| Google Places API | Business matching and profile data, for the business and its competitors | APPROVED (2026-12-10) |
 | HubSpot business fields | `ll_business_name`, `ll_city`, `ll_state` sent after the calculator | APPROVED (2026-12-05) |
 | Category list (D6) | Interim curated list in `src/contracts/categories.ts`; final source still OPEN | APPROVED as interim (2026-11-28) |
 | LL-CR-2026-001 sequencing | Revenue path first: scan spike + Slices B–E, then F2–F4 (`docs/cr/traceability.md`) | APPROVED (2026-12-04; replaces 2026-12-03 order) |
@@ -64,10 +68,13 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | Background jobs | Durable workflow service (Inngest or Trigger.dev) | PROPOSED |
 | n8n | Not in the core scan pipeline | OPEN |
 | Free product name | "Free Local Visibility Report" suggested | OPEN |
-| Paid tiers and prices | Prototype tiers $79 / $297 / $149 mo / $497 mo | OPEN (draft only) |
+| Paid deep report price | $79.99, one product | APPROVED (2026-12-10) |
+| Other tiers (monthly service etc.) | Prototype $297 / $149 mo / $497 mo | OPEN (draft only) |
+| Failed paid scan | Automatic retry, then a full refund if not delivered within 24 hours | APPROVED (2026-12-10) |
+| Ad target | Cost per lead about $2 at 5% free-to-paid conversion; scale ads only above 5% | APPROVED (2026-12-10) |
 | Scoring formula | None approved | OPEN |
 | AI surfaces measured (D7) | OpenAI Responses API + web search; Gemini with Google Search grounding (Maps grounding under evaluation); Places API for review data. No AI Overviews (no official API). Label as API, never "what customers see" | APPROVED (2026-12-05) |
-| Cost ceiling per report (D11) | ~$1 per free report proposed; waits for the measured spike | OPEN |
+| Cost ceiling per report (D11) | $1 per free report, $15 per paid report, enforced per scan | APPROVED (2026-12-10) |
 
 ## Commands
 
