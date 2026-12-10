@@ -13,3 +13,4 @@ APPROVED, PROPOSED, OPEN.
 | [0006](ADR-0006-acquisition-and-geo.md) | Acquisition taxonomy, campaign registry, approximate geo | APPROVED (2026-12-03, LL-CR-2026-001) |
 | [0007](ADR-0007-events.md) | Server-side event spine | APPROVED (2026-12-03, LL-CR-2026-001) |
 | [0008](ADR-0008-visualization.md) | Visualization components | APPROVED (2026-12-03, LL-CR-2026-001) |
+| [0009](ADR-0009-two-tier-reports.md) | Two-tier reports (free baseline, paid deep report) | APPROVED (2026-12-10) |
