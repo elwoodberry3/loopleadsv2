@@ -51,8 +51,9 @@ for (const s of surfaces)
   if (!(SURFACES as readonly string[]).includes(s))
     throw new Error(`unknown surface: ${s}`);
 
-const openaiModel = process.env.SPIKE_OPENAI_MODEL ?? "gpt-5-mini";
-const geminiModel = process.env.SPIKE_GEMINI_MODEL ?? "gemini-3.5-flash";
+// `||`, not `??`: an unset GitHub variable arrives as an empty string.
+const openaiModel = process.env.SPIKE_OPENAI_MODEL || "gpt-5-mini";
+const geminiModel = process.env.SPIKE_GEMINI_MODEL || "gemini-3.5-flash";
 
 type Task = {
   surface: Surface;
@@ -102,29 +103,38 @@ const geminiKey = surfaces.some((s) => s.startsWith("gemini"))
   ? need("GEMINI_API_KEY")
   : "";
 
+/**
+ * Fails early, before any paid call, if a model does not exist (404) or the key is rejected
+ * (401). A 403 can mean the key may not list models, so it only warns.
+ */
+async function checkModel(
+  name: string,
+  url: string,
+  headers: Record<string, string>,
+) {
+  const r = await fetch(url, { headers });
+  if (r.status === 200) return;
+  const hint = `Set ${name === "OpenAI" ? "SPIKE_OPENAI_MODEL" : "SPIKE_GEMINI_MODEL"}.`;
+  if (r.status === 403) {
+    console.warn(`${name}: model check not permitted (http 403); continuing.`);
+    return;
+  }
+  throw new Error(`${name} model check failed (http ${r.status}). ${hint}`);
+}
+
 async function checkModels() {
-  if (openaiKey) {
-    const r = await fetch(
+  if (openaiKey)
+    await checkModel(
+      "OpenAI",
       `https://api.openai.com/v1/models/${encodeURIComponent(openaiModel)}`,
-      {
-        headers: { authorization: `Bearer ${openaiKey}` },
-      },
+      { authorization: `Bearer ${openaiKey}` },
     );
-    if (r.status !== 200)
-      throw new Error(
-        `OpenAI model ${openaiModel} not available (http ${r.status}). Set SPIKE_OPENAI_MODEL.`,
-      );
-  }
-  if (geminiKey) {
-    const r = await fetch(
+  if (geminiKey)
+    await checkModel(
+      "Gemini",
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}`,
-      { headers: { "x-goog-api-key": geminiKey } },
+      { "x-goog-api-key": geminiKey },
     );
-    if (r.status !== 200)
-      throw new Error(
-        `Gemini model ${geminiModel} not available (http ${r.status}). Set SPIKE_GEMINI_MODEL.`,
-      );
-  }
 }
 
 const startedAt = new Date().toISOString();

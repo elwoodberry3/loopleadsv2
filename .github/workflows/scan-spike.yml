@@ -61,9 +61,11 @@ jobs:
           if [ "$CONFIRM" != "spend" ]; then DRY="--dry-run"; fi
           pnpm spike --runs "$RUNS" --surfaces "$SURFACES" --max-usd "$MAX_USD" $DRY
 
-      - name: Add summary to the run page
+      - name: Add summary to the run page and the log
         if: ${{ always() && inputs.confirm == 'spend' }}
-        run: cat spike-results/*/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+        run: |
+          cat spike-results/*/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+          cat spike-results/*/summary.md || true
 
       - name: Upload results
         if: ${{ always() && inputs.confirm == 'spend' }}

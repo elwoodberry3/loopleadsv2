@@ -116,3 +116,41 @@ measurements.**
   https://surferseo.com/blog/llm-scraped-ai-answers-vs-api-results
 - Run-to-run variability: https://searchengineland.com/repeated-chatgpt-runs-brand-visibility-468552
 - Local AI visibility context: https://www.brightlocal.com/research/local-ai-visibility-study/
+
+## 7. Measured results, round 1 (2026-12-10)
+
+Run on GitHub Actions ("Scan spike" workflow, runs 48645168474 and 48649193880), questions
+`spike-2026-12-v1`: 5 questions × HVAC and plumbing × Frisco, Plano, Coppell. Only aggregate
+numbers are kept here; business names and Google ratings stay in the short-lived run output.
+
+**OpenAI (Responses API, `gpt-5-mini`, `web_search` with `user_location`): OBSERVED**
+
+| Measure | Result |
+| --- | --- |
+| Answers | 90 requested, 59 answered; 31 failed with `credit_balance_exhausted` (prepaid balance ran out during run 3: the spend guard worked) |
+| Answers naming at least one local business from the Places top 20 | 97% |
+| Local businesses named per answer | 3.4 on average |
+| Web search tool calls per answer | 3.6 on average, despite `max_tool_calls: 3`: check how calls are counted and billed against the OpenAI usage page |
+| Tokens per answer | about 17,000 input / 2,300 output |
+| Time per answer | about 18 seconds |
+| Run-to-run similarity (same question, same market) | mean Jaccard 0.47; identical results in only 4 of 29 questions |
+| Search fees per answer | $0.036 ESTIMATED (list price × observed calls); token cost not included |
+
+**Gemini (Search and Maps grounding): no data.** All requests returned HTTP 429
+`RESOURCE_EXHAUSTED` ("exceeded your current quota"), which points to the key's Google
+project being on the free tier without grounding quota, or a request limit set too low.
+
+**Google Places Text Search:** worked; 18–20 businesses per market and category. Some
+businesses appear twice (two listings), so matching must de-duplicate by name.
+
+### What this means so far
+
+- **One run per question is not enough.** Fewer than 1 in 7 questions gave the same set of
+  businesses on every run. Reports should use several runs and show "named in X of N".
+- **Cost is driven by search calls, not tokens.** At about $0.036 in search fees per answer
+  plus tokens, 10 OpenAI questions cost roughly $0.40–0.50 per report (ESTIMATED; confirm
+  on the billing page). With a second surface at a similar cost, $1 per free report is
+  tight: lower `max_tool_calls`/search context, fewer questions, or a higher ceiling.
+- **A report scan takes minutes, not seconds** (≈18 s per answer): it must run as a
+  durable background job with an honest progress screen, as already planned.
+- Still to measure: Gemini (after the quota fix) and the real billed totals.
