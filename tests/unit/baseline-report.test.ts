@@ -541,3 +541,20 @@ describe("website failures", () => {
     expect(isDefiniteFailure("timeout")).toBe(false);
   });
 });
+
+describe("report times", () => {
+  it("has a time zone for every state code", async () => {
+    const { US_STATES } = await import("@/contracts/us-states");
+    const { STATE_TIME_ZONES, stateTimeZone } =
+      await import("@/contracts/us-time-zones");
+    for (const s of US_STATES) expect(STATE_TIME_ZONES[s.code]).toBeTruthy();
+    const at = new Date("2026-12-11T21:27:00Z");
+    const show = (code: string) =>
+      new Intl.DateTimeFormat("en-US", {
+        timeStyle: "short",
+        timeZone: stateTimeZone(code),
+      }).format(at);
+    expect(show("TX")).toBe("3:27 PM");
+    expect(show("MI")).toBe("4:27 PM");
+  });
+});
