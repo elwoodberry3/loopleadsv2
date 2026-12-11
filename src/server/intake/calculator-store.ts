@@ -87,12 +87,13 @@ export type SubmitCalculatorResult =
       kind: "created" | "existing";
       reportRequestId: string;
       outboxEventId: string | null;
+      scanRunId: string | null;
     }
   | { kind: "not_active" };
 
 /**
- * Turns a valid calculator submission into business, location, report target and one
- * report request, in one transaction. The session row is locked first, so a double
+ * Turns a valid calculator submission into business, location, report target, one
+ * report request and its queued baseline scan, in one transaction. The session row is locked first, so a double
  * click or a second tab waits and then sees "submitted": one request per session.
  */
 export async function submitCalculatorSession(
@@ -100,6 +101,7 @@ export async function submitCalculatorSession(
   submission: CalculatorSubmission,
   draft: CalculatorDraft,
   now: Date,
+  scanDataMode: "fixture" | "live" = "live",
 ): Promise<SubmitCalculatorResult> {
   return withOrg(ref.organizationId, async (tx) => {
     const [session] = await tx
@@ -124,6 +126,7 @@ export async function submitCalculatorSession(
             kind: "existing",
             reportRequestId: existing.id,
             outboxEventId: null,
+            scanRunId: null,
           }
         : { kind: "not_active" };
     }
@@ -179,6 +182,18 @@ export async function submitCalculatorSession(
       })
       .returning({ id: tables.reportRequest.id });
 
+    // The free baseline scan is queued with the request (ADR-0009); a worker claims it.
+    const [scan] = await tx
+      .insert(tables.scanRun)
+      .values({
+        organizationId: ref.organizationId,
+        reportRequestId: request!.id,
+        provider: "baseline",
+        dataMode: scanDataMode,
+        kind: "baseline",
+      })
+      .returning({ id: tables.scanRun.id });
+
     await tx
       .update(tables.intakeSession)
       .set({ status: "submitted", step: "review", data: draft, updatedAt: now })
@@ -204,6 +219,7 @@ export async function submitCalculatorSession(
       kind: "created",
       reportRequestId: request!.id,
       outboxEventId: event!.id,
+      scanRunId: scan!.id,
     };
   });
 }

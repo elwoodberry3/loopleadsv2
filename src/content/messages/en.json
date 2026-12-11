@@ -246,5 +246,131 @@
     "locksmith": "Locksmith",
     "moving": "Moving services",
     "junk-removal": "Junk removal"
+  },
+  "baseline": {
+    "progressLabel": "Checking now",
+    "progressTitle": "We're checking your business now",
+    "progressBody": "This usually takes under a minute. This page updates by itself; you can also reload it.",
+    "steps": {
+      "google": "Google business profile",
+      "website": "Your website",
+      "ai": "AI assistant question",
+      "report": "Putting your report together"
+    },
+    "stepState": {
+      "waiting": "Waiting",
+      "running": "In progress",
+      "done": "Done",
+      "partial": "Done, some checks unavailable",
+      "failed": "Couldn't complete"
+    },
+    "refresh": "Refresh now",
+    "failedTitle": "We couldn't finish your report",
+    "failedBody": "Something went wrong on our side while checking your business. We tried more than once. Nothing was charged. Please start again, or reply to our email and we'll look into it.",
+    "resultsLabel": "Your free report",
+    "resultsTitle": "{business}: local visibility check",
+    "resultsMeta": "{category} in {city}, {region}. Checked {date}.",
+    "exampleData": "Example data. This report was made with test data, not real checks.",
+    "summary": "{pass} of {checked} checks look good. {needsWork} need work. {notChecked, plural, =0 {All checks ran.} one {# couldn't be checked.} other {# couldn't be checked.}}",
+    "checksTitle": "Your checklist",
+    "checksIntro": "What we found on your Google business profile and your website.",
+    "status": {
+      "pass": "Looks good",
+      "needs_work": "Needs work",
+      "not_checked": "Not checked"
+    },
+    "groups": {
+      "google_places": "Google business profile",
+      "business_website": "Your website"
+    },
+    "checks": {
+      "google_profile_found": {
+        "title": "Google business profile found",
+        "pass": "We found your business on Google.",
+        "needs_work": "We couldn't match your business to a Google profile. Customers searching may not find you."
+      },
+      "google_rating": {
+        "title": "Google rating",
+        "pass": "Your rating is {value} stars. Businesses at {min} or above tend to stand out.",
+        "needs_work": "Your rating is {value} stars. Many customers filter for {min} or above."
+      },
+      "google_review_count": {
+        "title": "Number of Google reviews",
+        "pass": "You have {value} reviews.",
+        "needs_work": "You have {value} reviews. Businesses with {min} or more often look more established."
+      },
+      "google_hours_listed": {
+        "title": "Business hours on Google",
+        "pass": "Your hours are listed.",
+        "needs_work": "Your hours aren't listed. Add them so customers know when to call."
+      },
+      "google_website_listed": {
+        "title": "Website on Google profile",
+        "pass": "Your profile links to a website.",
+        "needs_work": "Your Google profile has no website link."
+      },
+      "website_reachable": {
+        "title": "Website loads",
+        "pass": "Your website loaded.",
+        "needs_work": "Your website didn't load when we tried."
+      },
+      "website_phone_matches_google": {
+        "title": "Same phone number on Google and your site",
+        "pass": "Your home page shows the phone number on your Google profile.",
+        "needs_work": "We didn't find your Google phone number on your home page. Matching details help search engines and AI tools trust your listing."
+      },
+      "website_mentions_city": {
+        "title": "Your city on your home page",
+        "pass": "Your home page mentions {city}.",
+        "needs_work": "Your home page doesn't mention {city}. Say where you work."
+      },
+      "website_local_business_markup": {
+        "title": "Local business details for search engines",
+        "pass": "Your home page has structured business details (schema markup).",
+        "needs_work": "Your home page has no structured business details (schema markup) that search engines and AI tools can read."
+      },
+      "website_allows_ai_crawlers": {
+        "title": "Search and AI crawlers allowed",
+        "pass": "Your robots.txt lets search and AI crawlers read your site.",
+        "needs_work": "Your robots.txt blocks some search or AI crawlers from your site."
+      },
+      "website_sitemap": {
+        "title": "Sitemap",
+        "pass": "Your site has a sitemap.",
+        "needs_work": "We didn't find a sitemap."
+      }
+    },
+    "reasons": {
+      "not_found": "We couldn't find this.",
+      "provider_error": "The data source didn't respond. This is not a result about your business.",
+      "no_website": "No website was given or listed.",
+      "website_unreachable": "We couldn't read your website.",
+      "file_unreadable": "We couldn't read this file on your site.",
+      "not_applicable": "Needs a Google profile match first.",
+      "budget_reached": "Skipped to stay within our cost limit.",
+      "quota_exceeded": "The data source was busy. This is not a result about your business.",
+      "not_configured": "This check isn't switched on yet."
+    },
+    "aiTitle": "One AI assistant question",
+    "aiIntro": "We asked one question through each AI service's API, with web search on. Answers change from one ask to the next, and this is not exactly what each customer sees. Treat it as a single snapshot.",
+    "aiQuestion": "Question asked",
+    "surfaces": {
+      "chatgpt_api_web_search": "ChatGPT (OpenAI API, web search)",
+      "gemini_api_google_search": "Gemini (Google API, Google Search)"
+    },
+    "aiNamed": "Your business was named in this answer.",
+    "aiNotNamed": "Your business was not named in this answer.",
+    "aiUnavailable": "No answer: {reason}",
+    "fullTitle": "What the full report adds",
+    "fullIntro": "The full report runs a deeper scan after purchase. It is generated for you then; nothing is hidden on this page.",
+    "fullItems": {
+      "item1": "Many questions across several AI assistants, each asked more than once, so you see how often you're named",
+      "item2": "The competitors AI assistants name instead of you, with their ratings and reviews",
+      "item3": "Where your business details disagree across listings",
+      "item4": "A prioritized action plan"
+    },
+    "fullPrice": "One-time {price}",
+    "fullComingSoon": "Checkout is coming soon in this preview.",
+    "disclaimer": "Results are a snapshot at the time shown. We don't guarantee rankings, leads or AI recommendations."
   }
 }

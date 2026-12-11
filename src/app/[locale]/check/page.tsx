@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
+import { after, connection } from "next/server";
 import {
   saveCalculatorStepAction,
   submitCalculatorAction,
 } from "@/app/actions/calculator";
 import { ReviewSubmit } from "@/components/calculator/review";
+import {
+  BaselineFailed,
+  BaselineProgress,
+  BaselineResults,
+} from "@/components/report/baseline";
 import { StepForm, type StepFormCopy } from "@/components/calculator/step-form";
 import { Stepper } from "@/components/calculator/stepper";
 import {
@@ -31,12 +36,23 @@ import type { Locale } from "@/contracts/locale";
 import { US_STATES } from "@/contracts/us-states";
 import { Link } from "@/i18n/navigation";
 import { isFunnelEnabled } from "@/use-cases/funnel";
-import { getCalculatorView } from "@/use-cases/intake/calculator";
+import {
+  getCalculatorView,
+  type CalculatorView,
+} from "@/use-cases/intake/calculator";
 import { availableLocales, isLocaleAvailable } from "@/use-cases/locale";
+import { processScanRuns } from "@/use-cases/scan/baseline";
+import { providersFor } from "@/use-cases/scan/providers";
 
 // Reads the session cookie at request time and blocks on the server, so the page
 // works with JavaScript off (no streamed Suspense content).
 export const instant = false;
+
+// A free scan runs inside after() on this route (submit, or a stalled-run restart).
+export const maxDuration = 120;
+
+/** Paid deep report price (ADR-0009). Display only; Stripe holds the charged price. */
+const DEEP_REPORT_PRICE_CENTS = 7999;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
@@ -69,6 +85,14 @@ export default async function CheckPage({
     typeof requested === "string" ? requested : undefined,
   );
 
+  if (view.state === "submitted") {
+    const kick = view.kickScanRunId;
+    if (kick)
+      after(() =>
+        processScanRuns(providersFor, { ids: [kick] }).then(() => undefined),
+      );
+    return <ReportPage locale={locale} view={view} />;
+  }
   if (view.state !== "active")
     return <StatusPage locale={locale} state={view.state} />;
 
@@ -250,6 +274,46 @@ function reviewSections(p: {
       ],
     },
   ];
+}
+
+async function ReportPage({
+  locale,
+  view,
+}: {
+  locale: Locale;
+  view: Extract<CalculatorView, { state: "submitted" }>;
+}) {
+  const r = view.report;
+  if (r.state === "none")
+    return <StatusPage locale={locale} state="submitted" />;
+  let body;
+  if (r.state === "ready") {
+    const [tCategory, format] = await Promise.all([
+      getTranslations({ locale, namespace: "categories" }),
+      getFormatter({ locale }),
+    ]);
+    const slug = r.report.business.categorySlug;
+    body = (
+      <BaselineResults
+        locale={locale}
+        report={r.report}
+        categoryLabel={tCategory.has(slug) ? tCategory(slug) : slug}
+        price={format.number(DEEP_REPORT_PRICE_CENTS / 100, {
+          style: "currency",
+          currency: "USD",
+        })}
+      />
+    );
+  } else if (r.state === "failed") body = <BaselineFailed locale={locale} />;
+  else body = <BaselineProgress locale={locale} steps={r.steps} />;
+  return (
+    <>
+      <SiteHeader path="/check" locales={availableLocales()} />
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-20 sm:px-6">
+        {body}
+      </main>
+    </>
+  );
 }
 
 async function StatusPage({

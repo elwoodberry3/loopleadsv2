@@ -36,3 +36,17 @@ export const hubspotAccessToken = () =>
   process.env.HUBSPOT_ACCESS_TOKEN || undefined;
 export const cronSecret = () => process.env.CRON_SECRET || undefined;
 export const isSecureCookieEnv = () => process.env.NODE_ENV === "production";
+
+/** Example data instead of provider calls (tests and demos). Refused in production. */
+export function isFixtureScan(env: Env = process.env): boolean {
+  return env.ENABLE_FIXTURE_SCAN === "true" && !isProductionDeployment(env);
+}
+
+/** Provider keys for the baseline scan. A missing key makes that check UNAVAILABLE. */
+export const scanProviderConfig = (env: Env = process.env) => ({
+  googleMapsApiKey: env.GOOGLE_MAPS_API_KEY || undefined,
+  openAiApiKey: env.OPENAI_API_KEY || undefined,
+  openAiModel: env.OPENAI_SCAN_MODEL || "gpt-5-mini",
+  geminiApiKey: env.GEMINI_API_KEY || undefined,
+  geminiModel: env.GEMINI_SCAN_MODEL || "gemini-2.5-flash",
+});

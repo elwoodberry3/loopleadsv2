@@ -27,6 +27,9 @@ import {
 } from "@/server/intake/calculator-store";
 import { findIntakeSession } from "@/server/intake/store";
 import { log } from "@/server/log";
+import { isFixtureScan } from "@/server/config";
+import { loadSessionReport, type SessionReport } from "@/server/scan/store";
+import { SCAN_QUEUE } from "@/use-cases/scan/baseline";
 import { sha256Hex } from "@/server/security/crypto";
 
 /** Which fields belong to which step. */
@@ -71,7 +74,13 @@ async function resolveSession(
 }
 
 export type CalculatorView =
-  | { state: "missing" | "expired" | "submitted" }
+  | { state: "missing" | "expired" }
+  | {
+      state: "submitted";
+      report: SessionReport;
+      /** Set when the scan is waiting with no live worker: the page starts one. */
+      kickScanRunId: string | null;
+    }
   | {
       state: "active";
       step: CalculatorStep;
@@ -88,8 +97,26 @@ export async function getCalculatorView(
   now = new Date(),
 ): Promise<CalculatorView> {
   const resolved = await resolveSession(token, now);
-  if (resolved.state !== "active") return { state: resolved.state };
+  if (!("session" in resolved)) return { state: resolved.state };
   const { session } = resolved;
+  if (resolved.state === "submitted") {
+    const report = await loadSessionReport(
+      session.organizationId,
+      session.sessionId,
+    );
+    if (report.state !== "queued" && report.state !== "running")
+      return { state: "submitted", report, kickScanRunId: null };
+    const idle = !report.lockedUntil || report.lockedUntil <= now;
+    if (!idle) return { state: "submitted", report, kickScanRunId: null };
+    // No worker holds it: retry if attempts remain, otherwise it has failed for good.
+    return report.attempts < SCAN_QUEUE.maxAttempts
+      ? { state: "submitted", report, kickScanRunId: report.scanRunId }
+      : {
+          state: "submitted",
+          report: { ...report, state: "failed" },
+          kickScanRunId: null,
+        };
+  }
   const step = resolveStep(
     isCalculatorStep(requested) ? requested : null,
     session.step,
@@ -199,7 +226,11 @@ export async function saveCalculatorStep(
 }
 
 export type SubmitCalculatorResult =
-  | { kind: "submitted"; outboxEventId: string | null }
+  | {
+      kind: "submitted";
+      outboxEventId: string | null;
+      scanRunId: string | null;
+    }
   | { kind: "go"; step: CalculatorStep }
   | { kind: "gone"; state: "missing" | "expired" }
   | { kind: "error"; formError: CalculatorErrorCode };
@@ -214,7 +245,7 @@ export async function submitCalculator(
     if (!("session" in resolved))
       return { kind: "gone", state: resolved.state };
     if (resolved.state === "submitted")
-      return { kind: "submitted", outboxEventId: null };
+      return { kind: "submitted", outboxEventId: null, scanRunId: null };
     const { session } = resolved;
 
     const parsed = calculatorSubmissionSchema.safeParse(
@@ -228,6 +259,7 @@ export async function submitCalculator(
       parsed.data,
       session.draft,
       now,
+      isFixtureScan() ? "fixture" : "live",
     );
     if (result.kind === "not_active") return { kind: "gone", state: "missing" };
     log.info("calculator.submitted", {
@@ -235,7 +267,11 @@ export async function submitCalculator(
       reportRequestId: result.reportRequestId,
       created: result.kind === "created",
     });
-    return { kind: "submitted", outboxEventId: result.outboxEventId };
+    return {
+      kind: "submitted",
+      outboxEventId: result.outboxEventId,
+      scanRunId: result.scanRunId,
+    };
   } catch (error) {
     log.error("calculator.submit_failed", { error });
     return { kind: "error", formError: "server_error" };
