@@ -48,5 +48,5 @@ export const scanProviderConfig = (env: Env = process.env) => ({
   openAiApiKey: env.OPENAI_API_KEY?.trim() || undefined,
   openAiModel: env.OPENAI_SCAN_MODEL || "gpt-5-mini",
   geminiApiKey: env.GEMINI_API_KEY?.trim() || undefined,
-  geminiModel: env.GEMINI_SCAN_MODEL || "gemini-2.5-flash",
+  geminiModel: env.GEMINI_SCAN_MODEL || "gemini-3.5-flash",
 });
