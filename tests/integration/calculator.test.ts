@@ -158,7 +158,14 @@ describe("calculator", () => {
     expect(queued).toHaveLength(1);
 
     const again = await submitCalculator(token);
-    expect(again).toEqual({ kind: "submitted", outboxEventId: null });
+    expect(again).toEqual({
+      kind: "submitted",
+      outboxEventId: null,
+      scanRunId: null,
+    });
+    // Exactly one baseline scan was queued with the request.
+    const scans = [a, b].filter((r) => r.kind === "submitted" && r.scanRunId);
+    expect(scans).toHaveLength(1);
 
     const rows = await admin<
       {
@@ -201,10 +208,14 @@ describe("calculator", () => {
       slug: "hvac",
     });
 
-    // After submitting, the page shows the confirmation, not the form.
-    expect(await getCalculatorView(token, "business")).toEqual({
+    // After submitting, the page shows the queued scan, not the form, and asks for a
+    // worker because none holds the run yet.
+    const view = await getCalculatorView(token, "business");
+    expect(view).toMatchObject({
       state: "submitted",
+      report: { state: "queued", steps: [], attempts: 0 },
     });
+    expect(view.state === "submitted" && view.kickScanRunId).toBeTruthy();
     expect(await saveCalculatorStep(token, BUSINESS)).toEqual({
       kind: "gone",
       state: "submitted",

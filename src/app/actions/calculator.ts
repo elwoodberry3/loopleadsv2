@@ -20,6 +20,8 @@ import {
 } from "@/use-cases/intake/calculator";
 import { parseLocale } from "@/use-cases/locale";
 import { drainOutbox } from "@/use-cases/outbox/drain";
+import { processScanRuns } from "@/use-cases/scan/baseline";
+import { providersFor } from "@/use-cases/scan/providers";
 
 /** Locale-aware /check URL; the step is the only query value (never personal data). */
 function checkPath(locale: Locale, step?: CalculatorStep) {
@@ -96,6 +98,14 @@ export async function submitCalculatorAction(
       // HubSpot gets the business name after the response; the cron sweep retries.
       if (eventId)
         after(() => drainOutbox({ ids: [eventId] }).then(() => undefined));
+      // The free baseline scan starts now; /check shows its real progress.
+      const scanRunId = result.scanRunId;
+      if (scanRunId)
+        after(() =>
+          processScanRuns(providersFor, { ids: [scanRunId] }).then(
+            () => undefined,
+          ),
+        );
       redirect(checkPath(locale));
     }
     case "go":

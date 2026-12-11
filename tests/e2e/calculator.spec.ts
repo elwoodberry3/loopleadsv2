@@ -63,6 +63,15 @@ async function noSidewaysScroll(page: Page) {
   expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
 }
 
+/** The results page, after the scan; the progress page reloads itself until then. */
+async function expectReport(page: Page) {
+  await expect(
+    page.getByRole("heading", {
+      name: "Example Heating & Air: local visibility check",
+    }),
+  ).toBeVisible({ timeout: 30_000 });
+}
+
 test.describe("calculator", () => {
   for (const width of [360, 1280]) {
     test(`completes every step at ${width}px and creates one request`, async ({
@@ -96,9 +105,13 @@ test.describe("calculator", () => {
       await noSidewaysScroll(page);
       await page.getByRole("button", { name: "Request my report" }).click();
 
+      // Honest progress first, then the free baseline report (fixture data in e2e).
+      await expectReport(page);
+      await expect(page.getByText(/^Example data/)).toBeVisible();
       await expect(
-        heading(page, "Thanks. We have what we need."),
+        page.getByRole("heading", { name: "What the full report adds" }),
       ).toBeVisible();
+      await noSidewaysScroll(page);
       // Only the step ever appears in a URL; never the email or business details.
       for (const url of seen) {
         expect(url).not.toContain("example.test");
@@ -192,7 +205,7 @@ test.describe("calculator", () => {
     await chooseCategory(page);
     await next(page).click();
     await page.getByRole("button", { name: "Request my report" }).dblclick();
-    await expect(heading(page, "Thanks. We have what we need.")).toBeVisible();
+    await expectReport(page);
 
     const sql = postgres(e2eAdminUrl(), { max: 1, onnotice: () => {} });
     try {
@@ -230,7 +243,9 @@ test.describe("calculator", () => {
     await next(page).click();
     await settled("Check your details");
     await page.getByRole("button", { name: "Request my report" }).click();
-    await settled("Thanks. We have what we need.");
+    await expectReport(page);
+    await expect(page).toHaveTitle(/LoopLeads/);
+    await expectNoSeriousA11yViolations(page);
   });
 
   test("works in Spanish", async ({ page }) => {
@@ -268,6 +283,7 @@ test.describe("calculator with JavaScript off", () => {
     await next(page).click();
     await expect(heading(page, "Check your details")).toBeVisible();
     await page.getByRole("button", { name: "Request my report" }).click();
-    await expect(heading(page, "Thanks. We have what we need.")).toBeVisible();
+    // The progress page refreshes itself (meta refresh), so no JavaScript is needed.
+    await expectReport(page);
   });
 });

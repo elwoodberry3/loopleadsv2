@@ -21,6 +21,11 @@ export function e2eServerEnv(): Record<string, string> {
     CRON_SECRET: "e2e-cron-secret-0123456789abcdef01234567",
     // No HubSpot token: outbox events stay pending (delivery is covered by integration tests).
     HUBSPOT_ACCESS_TOKEN: "",
+    // Scans use labelled example data: no provider calls from tests.
+    ENABLE_FIXTURE_SCAN: "true",
+    GOOGLE_MAPS_API_KEY: "",
+    OPENAI_API_KEY: "",
+    GEMINI_API_KEY: "",
     LANDING_VIDEO_SRC: E2E_MEDIA.src,
     LANDING_VIDEO_CAPTIONS_SRC: E2E_MEDIA.captions,
     LANDING_VIDEO_POSTER_SRC: "",

@@ -60,6 +60,8 @@ export const scanRunStatus = app.enum("scan_run_status", [
   "complete",
   "failed",
 ]);
+/** Baseline = free report after the calculator; deep = paid report after payment (ADR-0009). */
+export const scanKind = app.enum("scan_kind", ["baseline", "deep"]);
 export const deliveryChannel = app.enum("delivery_channel", ["email"]);
 export const deliveryKind = app.enum("delivery_kind", [
   "free_report",
@@ -329,7 +331,11 @@ export const scanRun = app.table(
     reportRequestId: uuid("report_request_id").notNull(),
     provider: text("provider").notNull(),
     dataMode: dataMode("data_mode").notNull(),
+    kind: scanKind("kind").notNull().default("baseline"),
     status: scanRunStatus("status").notNull().default("queued"),
+    /** Job queue (ADR-0009): claims taken, and the lease of the current claim. */
+    attempts: integer("attempts").notNull().default(0),
+    lockedUntil: timestamp("locked_until", { withTimezone: true }),
     currentStep: text("current_step"),
     steps: jsonb("steps").notNull().default([]),
     errorCode: text("error_code"),
@@ -339,6 +345,7 @@ export const scanRun = app.table(
     updatedAt: updatedAt(),
   },
   (t) => [
+    index("scan_run_due_idx").on(t.status, t.lockedUntil),
     unique("scan_run_org_id_key").on(t.organizationId, t.id),
     sameOrg(
       "scan_run_request_fk",

@@ -246,5 +246,132 @@
     "locksmith": "Cerrajería",
     "moving": "Mudanzas",
     "junk-removal": "Retiro de basura y escombros"
+  },
+  "baseline": {
+    "progressLabel": "Revisando ahora",
+    "progressTitle": "Estamos revisando su negocio",
+    "progressBody": "Normalmente tarda menos de un minuto. Esta página se actualiza sola; también puede recargarla.",
+    "steps": {
+      "google": "Perfil de empresa en Google",
+      "website": "Su sitio web",
+      "ai": "Pregunta a asistentes de IA",
+      "report": "Preparando su informe"
+    },
+    "stepState": {
+      "waiting": "En espera",
+      "running": "En curso",
+      "done": "Listo",
+      "partial": "Listo, algunas revisiones no disponibles",
+      "failed": "No se pudo completar"
+    },
+    "refresh": "Actualizar ahora",
+    "failedTitle": "No pudimos terminar su informe",
+    "failedBody": "Algo falló de nuestro lado al revisar su negocio. Lo intentamos más de una vez. No se cobró nada. Empiece de nuevo o responda a nuestro correo y lo revisaremos.",
+    "resultsLabel": "Su informe gratuito",
+    "resultsTitle": "{business}: revisión de visibilidad local",
+    "resultsMeta": "{category} en {city}, {region}. Revisado el {date}.",
+    "exampleData": "Datos de ejemplo. Este informe se hizo con datos de prueba, no con revisiones reales.",
+    "summary": "{pass} de {checked} revisiones están bien. {needsWork, plural, =0 {Nada necesita trabajo.} one {# necesita trabajo.} other {# necesitan trabajo.}} {notChecked, plural, =0 {Se completaron todas.} one {# no se pudo revisar.} other {# no se pudieron revisar.}}",
+    "checksTitle": "Su lista de revisión",
+    "checksIntro": "Lo que encontramos en su perfil de Google y en su sitio web.",
+    "status": {
+      "pass": "Bien",
+      "needs_work": "Necesita trabajo",
+      "not_checked": "No revisado"
+    },
+    "groups": {
+      "google_places": "Perfil de empresa en Google",
+      "business_website": "Su sitio web"
+    },
+    "checks": {
+      "google_profile_found": {
+        "title": "Perfil de Google encontrado",
+        "pass": "Encontramos su negocio en Google.",
+        "needs_work": "No pudimos asociar su negocio a un perfil de Google. Es posible que los clientes no lo encuentren."
+      },
+      "google_rating": {
+        "title": "Calificación en Google",
+        "pass": "Su calificación es de {value} estrellas. Los negocios con {min} o más suelen destacar.",
+        "needs_work": "Su calificación es de {value} estrellas. Muchos clientes filtran por {min} o más."
+      },
+      "google_review_count": {
+        "title": "Número de reseñas en Google",
+        "pass": "Tiene {value} reseñas.",
+        "needs_work": "Tiene {value} reseñas. Los negocios con {min} o más suelen parecer más establecidos."
+      },
+      "google_hours_listed": {
+        "title": "Horario en Google",
+        "pass": "Su horario está publicado.",
+        "needs_work": "Su horario no está publicado. Agréguelo para que los clientes sepan cuándo llamar."
+      },
+      "google_website_listed": {
+        "title": "Sitio web en el perfil de Google",
+        "pass": "Su perfil enlaza a un sitio web.",
+        "needs_work": "Su perfil de Google no tiene enlace a un sitio web."
+      },
+      "website_reachable": {
+        "title": "El sitio web carga",
+        "pass": "Su sitio web cargó.",
+        "needs_work": "Su sitio web no cargó cuando lo intentamos."
+      },
+      "website_phone_matches_google": {
+        "title": "Mismo teléfono en Google y en su sitio",
+        "pass": "Su página principal muestra el teléfono de su perfil de Google.",
+        "needs_work": "No encontramos el teléfono de Google en su página principal. Los datos que coinciden ayudan a los buscadores y a la IA a confiar en su ficha."
+      },
+      "website_mentions_city": {
+        "title": "Su ciudad en la página principal",
+        "pass": "Su página principal menciona {city}.",
+        "needs_work": "Su página principal no menciona {city}. Diga dónde trabaja."
+      },
+      "website_local_business_markup": {
+        "title": "Datos del negocio para buscadores",
+        "pass": "Su página principal tiene datos estructurados del negocio (schema).",
+        "needs_work": "Su página principal no tiene datos estructurados del negocio (schema) que los buscadores y la IA puedan leer."
+      },
+      "website_allows_ai_crawlers": {
+        "title": "Rastreadores de búsqueda e IA permitidos",
+        "pass": "Su robots.txt permite que los rastreadores de búsqueda e IA lean su sitio.",
+        "needs_work": "Su robots.txt bloquea algunos rastreadores de búsqueda o IA."
+      },
+      "website_sitemap": {
+        "title": "Mapa del sitio",
+        "pass": "Su sitio tiene un mapa del sitio (sitemap).",
+        "needs_work": "No encontramos un mapa del sitio (sitemap)."
+      }
+    },
+    "reasons": {
+      "not_found": "No pudimos encontrarlo.",
+      "provider_error": "La fuente de datos no respondió. Esto no es un resultado sobre su negocio.",
+      "no_website": "No se indicó ni aparece un sitio web.",
+      "website_unreachable": "No pudimos leer su sitio web.",
+      "website_blocked": "Su sitio web no permitió nuestra revisión automática, así que no pudimos leerlo. Suele pasar con la protección contra bots; sus visitantes pueden verlo sin problema.",
+      "file_unreadable": "No pudimos leer este archivo en su sitio.",
+      "not_applicable": "Primero se necesita encontrar el perfil de Google.",
+      "budget_reached": "Se omitió para respetar nuestro límite de costo.",
+      "quota_exceeded": "La fuente de datos estaba ocupada. Esto no es un resultado sobre su negocio.",
+      "not_configured": "Esta revisión aún no está activada."
+    },
+    "aiTitle": "Una pregunta a asistentes de IA",
+    "aiIntro": "Hicimos una pregunta a través de la API de cada servicio de IA, con búsqueda web activada. Las respuestas cambian de una vez a otra y no son exactamente lo que ve cada cliente. Tómelo como una sola muestra.",
+    "aiQuestion": "Pregunta realizada",
+    "surfaces": {
+      "chatgpt_api_web_search": "ChatGPT (API de OpenAI, búsqueda web)",
+      "gemini_api_google_search": "Gemini (API de Google, Búsqueda de Google)"
+    },
+    "aiNamed": "Su negocio fue nombrado en esta respuesta.",
+    "aiNotNamed": "Su negocio no fue nombrado en esta respuesta.",
+    "aiUnavailable": "Sin respuesta: {reason}",
+    "fullTitle": "Lo que agrega el informe completo",
+    "fullIntro": "El informe completo hace una revisión más profunda después de la compra. Se genera en ese momento; en esta página no hay nada oculto.",
+    "fullItems": {
+      "item1": "Muchas preguntas en varios asistentes de IA, cada una más de una vez, para ver con qué frecuencia lo nombran",
+      "item2": "Los competidores que la IA nombra en su lugar, con sus calificaciones y reseñas",
+      "item3": "Dónde no coinciden los datos de su negocio entre directorios",
+      "item4": "Un plan de acción con prioridades"
+    },
+    "fullPrice": "Pago único de {price}",
+    "fullComingSoon": "El pago estará disponible pronto en esta vista previa.",
+    "disclaimer": "Los resultados son una muestra del momento indicado. No prometemos posiciones, clientes ni recomendaciones de IA."
   }
 }

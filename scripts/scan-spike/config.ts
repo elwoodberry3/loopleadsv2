@@ -98,7 +98,7 @@ export const LIST_PRICES = {
 
 /** Worst case per request for the budget guard (tool calls capped, generous token allowance). */
 export const WORST_CASE_PER_REQUEST: Record<Surface, number> = {
-  openai: 3 * LIST_PRICES.openaiWebSearchPerCall + 0.02,
+  openai: 3 * LIST_PRICES.openaiWebSearchPerCall + 0.04,
   "gemini-search": 3 * LIST_PRICES.geminiGroundingPerQuery + 0.01,
   "gemini-maps": 3 * LIST_PRICES.geminiGroundingPerQuery + 0.01,
 };

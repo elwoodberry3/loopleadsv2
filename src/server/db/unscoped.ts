@@ -128,3 +128,45 @@ export async function claimIntegrationEvents(
     };
   });
 }
+
+const claimedScanRow = z.object({
+  id: z.uuid(),
+  organization_id: z.uuid(),
+  report_request_id: z.uuid(),
+  kind: z.enum(["baseline", "deep"]),
+  attempts: z.number().int(),
+});
+
+export type ClaimedScan = {
+  id: string;
+  organizationId: string;
+  reportRequestId: string;
+  kind: "baseline" | "deep";
+  attempts: number;
+};
+
+/** Leases runnable scans across organizations (SKIP LOCKED), see app.claim_scan_runs. */
+export async function claimScanRuns(
+  limit: number,
+  leaseSeconds: number,
+  maxAttempts: number,
+  ids?: string[],
+): Promise<ClaimedScan[]> {
+  const idList =
+    ids && ids.length
+      ? sql`${`{${ids.map((i) => z.uuid().parse(i)).join(",")}}`}::uuid[]`
+      : sql`null`;
+  const rows = await getDb().execute(
+    sql`select * from app.claim_scan_runs(${limit}, ${leaseSeconds}, ${maxAttempts}, ${idList})`,
+  );
+  return rows.map((row) => {
+    const r = claimedScanRow.parse(row);
+    return {
+      id: r.id,
+      organizationId: r.organization_id,
+      reportRequestId: r.report_request_id,
+      kind: r.kind,
+      attempts: r.attempts,
+    };
+  });
+}
