@@ -302,6 +302,10 @@ async function processOne(
       scanRunId: job.id,
       partial,
       attempt: job.attempts,
+      // One line per scan that says what failed, so it shows in the log list itself.
+      failures: diagnostics.map(
+        (d) => `${d.source}:${d.code}${d.status ? `:${d.status}` : ""}`,
+      ),
     });
     return "completed" as const;
   } catch (error) {
