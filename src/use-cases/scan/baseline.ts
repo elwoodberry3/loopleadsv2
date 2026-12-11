@@ -42,8 +42,10 @@ export const SCAN_QUEUE = {
 
 /**
  * Worst-case provider cost of one free scan in US dollars, from published prices
- * (2026-12): Places Text Search Enterprise $0.035; one ChatGPT web-search answer, measured
- * at about $0.045, capped here at $0.10; one Gemini grounded answer about $0.04, capped at
+ * (2026-12): Places Text Search Enterprise $0.035; one ChatGPT web-search answer on
+ * gpt-5.4-mini (about 17k input / 2.3k output tokens at $0.75 / $4.50 per 1M, plus about
+ * three $0.01 searches) about $0.06, capped here at $0.10; one Gemini grounded answer
+ * about $0.04, capped at
  * $0.06. The approved ceiling is $1 per free report (D11); a unit test holds this below it.
  */
 export const BASELINE_COST_CAP_USD = {

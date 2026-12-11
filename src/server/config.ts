@@ -46,7 +46,7 @@ export function isFixtureScan(env: Env = process.env): boolean {
 export const scanProviderConfig = (env: Env = process.env) => ({
   googleMapsApiKey: env.GOOGLE_MAPS_API_KEY?.trim() || undefined,
   openAiApiKey: env.OPENAI_API_KEY?.trim() || undefined,
-  openAiModel: env.OPENAI_SCAN_MODEL || "gpt-5-mini",
+  openAiModel: env.OPENAI_SCAN_MODEL || "gpt-5.4-mini",
   geminiApiKey: env.GEMINI_API_KEY?.trim() || undefined,
   geminiModel: env.GEMINI_SCAN_MODEL || "gemini-3.5-flash",
 });
