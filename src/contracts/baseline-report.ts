@@ -38,6 +38,7 @@ export const UNAVAILABLE_REASONS = [
   "provider_error",
   "no_website",
   "website_unreachable",
+  "website_blocked",
   "file_unreadable",
   "not_applicable",
   "budget_reached",

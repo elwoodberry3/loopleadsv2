@@ -18,7 +18,10 @@ import {
 } from "@/domain/baseline/build";
 import type { AiCallResult } from "@/integrations/ai-surfaces/clients";
 import type { PlacesSearchResult } from "@/integrations/places/client";
-import type { WebsiteInspection } from "@/integrations/website/inspect";
+import {
+  isDefiniteFailure,
+  type WebsiteInspection,
+} from "@/integrations/website/inspect";
 import { log } from "@/server/log";
 import {
   claimScanRuns,
@@ -141,6 +144,12 @@ export async function runBaselineScan(
   now: () => Date = () => new Date(),
 ) {
   const steps: StepState[] = [];
+  // Why a provider failed (codes and provider error text only), for the logs.
+  const diagnostics: ScanDiagnostic[] = [];
+  const diagnose = (
+    source: ScanDiagnostic["source"],
+    d: Omit<ScanDiagnostic, "source">,
+  ) => diagnostics.push({ source, ...d });
   const mark = async (step: BaselineStep, state: StepState["state"]) => {
     const i = steps.findIndex((s) => s.step === step);
     const entry = { step, state, at: now().toISOString() };
@@ -150,14 +159,22 @@ export async function runBaselineScan(
   };
 
   await mark("google", "running");
-  const places: PlacesFacts = providers.searchPlaces
-    ? matchPlace(
-        await providers.searchPlaces(
-          `${target.businessName}, ${target.city}, ${target.region}`,
-        ),
-        { name: target.businessName, website: target.website },
-      )
-    : { status: "error", reason: "not_configured" };
+  let places: PlacesFacts = { status: "error", reason: "not_configured" };
+  if (providers.searchPlaces) {
+    const found = await providers.searchPlaces(
+      `${target.businessName}, ${target.city}, ${target.region}`,
+    );
+    if (!found.ok)
+      diagnose("places", {
+        code: found.code,
+        status: found.status,
+        detail: found.detail,
+      });
+    places = matchPlace(found, {
+      name: target.businessName,
+      website: target.website,
+    });
+  }
   await mark("google", places.status === "error" ? "failed" : "done");
 
   const website =
@@ -181,7 +198,8 @@ export async function runBaselineScan(
               allowsAiCrawlers: r.allowsAiCrawlers,
               sitemap: r.sitemap,
             }
-          : { status: "unreachable" },
+          : (diagnose("website", { code: r.code }),
+            { status: "unreachable", definite: isDefiniteFailure(r.code) }),
       )
     : Promise.resolve({ status: "no_website" });
   const aiPromise = Promise.all(
@@ -196,6 +214,8 @@ export async function runBaselineScan(
           reason: "not_configured",
         };
       const r = await ask(question, { city: target.city, regionName });
+      if (!r.ok)
+        diagnose(surface, { code: r.code, status: r.status, detail: r.detail });
       return r.ok
         ? {
             surface,
@@ -245,8 +265,15 @@ export async function runBaselineScan(
     places.status === "error" ||
     site.status === "unreachable" ||
     aiOk < ai.length;
-  return { report, partial, steps };
+  return { report, partial, steps, diagnostics };
 }
+
+export type ScanDiagnostic = {
+  source: "places" | "website" | AiSurface;
+  code: string;
+  status?: number;
+  detail?: string;
+};
 
 async function processOne(
   job: ClaimedScan,
@@ -257,7 +284,7 @@ async function processOne(
     if (job.kind !== "baseline") throw new Error("unsupported_kind");
     const target = await loadScanTarget(job.organizationId, job.id);
     if (!target) throw new Error("target_missing");
-    const { report, partial, steps } = await runBaselineScan(
+    const { report, partial, steps, diagnostics } = await runBaselineScan(
       target,
       providersFor(target),
       (s) =>

@@ -44,9 +44,9 @@ export function isFixtureScan(env: Env = process.env): boolean {
 
 /** Provider keys for the baseline scan. A missing key makes that check UNAVAILABLE. */
 export const scanProviderConfig = (env: Env = process.env) => ({
-  googleMapsApiKey: env.GOOGLE_MAPS_API_KEY || undefined,
-  openAiApiKey: env.OPENAI_API_KEY || undefined,
+  googleMapsApiKey: env.GOOGLE_MAPS_API_KEY?.trim() || undefined,
+  openAiApiKey: env.OPENAI_API_KEY?.trim() || undefined,
   openAiModel: env.OPENAI_SCAN_MODEL || "gpt-5-mini",
-  geminiApiKey: env.GEMINI_API_KEY || undefined,
+  geminiApiKey: env.GEMINI_API_KEY?.trim() || undefined,
   geminiModel: env.GEMINI_SCAN_MODEL || "gemini-2.5-flash",
 });

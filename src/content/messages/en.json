@@ -271,7 +271,7 @@
     "resultsTitle": "{business}: local visibility check",
     "resultsMeta": "{category} in {city}, {region}. Checked {date}.",
     "exampleData": "Example data. This report was made with test data, not real checks.",
-    "summary": "{pass} of {checked} checks look good. {needsWork} need work. {notChecked, plural, =0 {All checks ran.} one {# couldn't be checked.} other {# couldn't be checked.}}",
+    "summary": "{pass} of {checked} checks look good. {needsWork, plural, one {# needs work.} other {# need work.}} {notChecked, plural, =0 {All checks ran.} one {# couldn't be checked.} other {# couldn't be checked.}}",
     "checksTitle": "Your checklist",
     "checksIntro": "What we found on your Google business profile and your website.",
     "status": {
@@ -345,6 +345,7 @@
       "provider_error": "The data source didn't respond. This is not a result about your business.",
       "no_website": "No website was given or listed.",
       "website_unreachable": "We couldn't read your website.",
+      "website_blocked": "Your website didn't let our automated check in, so we couldn't read it. This often happens with bot protection; your visitors may see it fine.",
       "file_unreadable": "We couldn't read this file on your site.",
       "not_applicable": "Needs a Google profile match first.",
       "budget_reached": "Skipped to stay within our cost limit.",

@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { errorDetail } from "@/integrations/ai-surfaces/clients";
 
 /**
  * Google Places API (New) Text Search. Approved for business matching and profile data
@@ -49,6 +50,9 @@ export type PlacesSearchResult =
   | {
       ok: false;
       code: "http_error" | "invalid_response" | "timeout" | "quota";
+      /** HTTP status and the provider's own short error text, for logs only. */
+      status?: number;
+      detail?: string;
     };
 
 export function createPlacesClient(opts: {

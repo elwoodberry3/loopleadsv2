@@ -19,6 +19,9 @@ commits or this file.
    `STAGING_DATABASE_MIGRATION_URL`, then run **Actions -> DB migrate (staging) -> Run
    workflow** and type `staging`. Migrations create the private `app` schema and the
    `loopleads_app` role (NOLOGIN, RLS-bound). See ADR-0002.
+   **When a PR adds a migration**, set **Use workflow from** to that PR's branch before
+   testing its preview; run from `main`, the workflow only knows `main`'s migrations and
+   "succeeds" without applying the new one.
 3. **Create the app's login user** in the SQL editor, after step 2. Use a long random
    password with letters and digits only (no URL escaping needed):
 

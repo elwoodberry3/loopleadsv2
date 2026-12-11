@@ -20,6 +20,28 @@ export type WebsiteInspection =
     }
   | { status: "unreachable"; code: string };
 
+/**
+ * Failures that say something about the site itself (no such domain, page gone). Anything
+ * else (blocked by bot protection, rate limits, timeouts, server errors) is about our
+ * check and must not be reported to the owner as "your website didn't load".
+ */
+export function isDefiniteFailure(code: string): boolean {
+  return code === "dns_not_found" || code === "http_404" || code === "http_410";
+}
+
+function failureCode(e: unknown): string {
+  const err = e as {
+    code?: string;
+    cause?: { code?: string };
+    name?: string;
+    message?: string;
+  };
+  const code = err.code ?? err.cause?.code;
+  if (code === "ENOTFOUND") return "dns_not_found";
+  if (err.name === "TimeoutError") return "timeout";
+  return (code ?? err.message ?? "fetch_failed").slice(0, 40);
+}
+
 const MAX_BYTES = 1_000_000;
 const TIMEOUT_MS = 10_000;
 const MAX_REDIRECTS = 3;
@@ -207,7 +229,7 @@ export async function inspectWebsite(
   try {
     home = await safeGet(website, doFetch, resolve);
   } catch (e) {
-    return { status: "unreachable", code: (e as Error).message.slice(0, 40) };
+    return { status: "unreachable", code: failureCode(e) };
   }
   if (home.status >= 400)
     return { status: "unreachable", code: `http_${home.status}` };

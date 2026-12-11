@@ -18,6 +18,7 @@ import {
   assertPublicUrl,
   hasLocalBusinessMarkup,
   inspectWebsite,
+  isDefiniteFailure,
   robotsAllows,
   visibleText,
 } from "@/integrations/website/inspect";
@@ -101,7 +102,7 @@ describe("baseline report (ADR-0009)", () => {
     const r = buildBaselineReport({
       business,
       places: { status: "error", reason: "quota_exceeded" },
-      website: { status: "unreachable" },
+      website: { status: "unreachable", definite: false },
       ai: [
         {
           surface: "gemini_api_google_search",
@@ -120,10 +121,29 @@ describe("baseline report (ADR-0009)", () => {
       true,
     );
     expect(r.ai[0]).toMatchObject({ named: null, evidence: "UNAVAILABLE" });
-    // The reachability check itself is an observation: the site did not load.
-    expect(r.checks.find((c) => c.id === "website_reachable")!.status).toBe(
-      "needs_work",
-    );
+    // Blocked or timed out is about our access, not the site: not a "needs work".
+    expect(r.checks.find((c) => c.id === "website_reachable")).toMatchObject({
+      status: "not_checked",
+      unavailableReason: "website_blocked",
+    });
+    // A domain that does not exist is a real finding about the site.
+    const gone = buildBaselineReport({
+      business,
+      places: found,
+      website: { status: "unreachable", definite: true },
+      ai: [
+        {
+          surface: "gemini_api_google_search",
+          question,
+          model: null,
+          ok: false,
+          reason: "provider_error",
+        },
+      ],
+      dataMode: "live",
+      observedAt: at,
+    }).checks.find((c) => c.id === "website_reachable");
+    expect(gone).toMatchObject({ status: "needs_work", value: false });
   });
 
   it("rejects a check that hides an unknown as a value", () => {
@@ -324,17 +344,36 @@ describe("provider clients", () => {
       citations: ["https://a.example"],
       model: "gpt-5-mini",
     });
+    const denied = createOpenAiClient({
+      apiKey: "k",
+      model: "m",
+      fetch: json(401, {
+        error: {
+          type: "invalid_request_error",
+          code: "invalid_api_key",
+          message: "Bad key",
+        },
+      }),
+    });
+    expect(
+      await denied.ask("q", { city: "Plano", regionName: "Texas" }),
+    ).toEqual({
+      ok: false,
+      code: "http_error",
+      status: 401,
+      detail: "invalid_api_key | invalid_request_error | Bad key",
+    });
     const busy = createOpenAiClient({
       apiKey: "k",
       model: "m",
       fetch: json(429, {}),
     });
-    expect(await busy.ask("q", { city: "Plano", regionName: "Texas" })).toEqual(
-      {
-        ok: false,
-        code: "quota",
-      },
-    );
+    expect(
+      await busy.ask("q", { city: "Plano", regionName: "Texas" }),
+    ).toMatchObject({
+      ok: false,
+      code: "quota",
+    });
   });
 
   it("reads Gemini grounded text; an empty answer is an error", async () => {
@@ -473,5 +512,32 @@ describe("runBaselineScan", () => {
     expect(report.dataMode).toBe("fixture");
     expect(serviceTerm("plumbing")).toBe("plumbing");
     expect(serviceTerm("hvac")).toBe("HVAC");
+  });
+});
+
+describe("website failures", () => {
+  it("separates a missing site from a blocked check", async () => {
+    const dnsFail = Object.assign(new Error("getaddrinfo ENOTFOUND"), {
+      code: "ENOTFOUND",
+    });
+    expect(
+      await inspectWebsite("https://nope.example/", {
+        resolve: async () => {
+          throw dnsFail;
+        },
+      }),
+    ).toEqual({ status: "unreachable", code: "dns_not_found" });
+    expect(
+      await inspectWebsite("https://acme.example/", {
+        resolve: async () => ["93.184.216.34"],
+        fetch: (async () =>
+          new Response("Forbidden", {
+            status: 403,
+          })) as unknown as typeof fetch,
+      }),
+    ).toEqual({ status: "unreachable", code: "http_403" });
+    expect(isDefiniteFailure("dns_not_found")).toBe(true);
+    expect(isDefiniteFailure("http_403")).toBe(false);
+    expect(isDefiniteFailure("timeout")).toBe(false);
   });
 });

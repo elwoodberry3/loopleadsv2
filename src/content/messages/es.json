@@ -271,7 +271,7 @@
     "resultsTitle": "{business}: revisión de visibilidad local",
     "resultsMeta": "{category} en {city}, {region}. Revisado el {date}.",
     "exampleData": "Datos de ejemplo. Este informe se hizo con datos de prueba, no con revisiones reales.",
-    "summary": "{pass} de {checked} revisiones están bien. {needsWork} necesitan trabajo. {notChecked, plural, =0 {Se completaron todas.} one {# no se pudo revisar.} other {# no se pudieron revisar.}}",
+    "summary": "{pass} de {checked} revisiones están bien. {needsWork, plural, one {# necesita trabajo.} other {# necesitan trabajo.}} {notChecked, plural, =0 {Se completaron todas.} one {# no se pudo revisar.} other {# no se pudieron revisar.}}",
     "checksTitle": "Su lista de revisión",
     "checksIntro": "Lo que encontramos en su perfil de Google y en su sitio web.",
     "status": {
@@ -345,6 +345,7 @@
       "provider_error": "La fuente de datos no respondió. Esto no es un resultado sobre su negocio.",
       "no_website": "No se indicó ni aparece un sitio web.",
       "website_unreachable": "No pudimos leer su sitio web.",
+      "website_blocked": "Su sitio web no permitió nuestra revisión automática, así que no pudimos leerlo. Suele pasar con la protección contra bots; sus visitantes pueden verlo sin problema.",
       "file_unreadable": "No pudimos leer este archivo en su sitio.",
       "not_applicable": "Primero se necesita encontrar el perfil de Google.",
       "budget_reached": "Se omitió para respetar nuestro límite de costo.",

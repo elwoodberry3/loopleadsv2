@@ -38,7 +38,8 @@ export type WebsiteFacts =
       sitemap: boolean | null;
     }
   | { status: "no_website" }
-  | { status: "unreachable" };
+  /** definite: the site itself failed (no such domain, page gone), not our access. */
+  | { status: "unreachable"; definite: boolean };
 
 export type AiAnswer = {
   surface: AiSurface;
@@ -161,7 +162,11 @@ export function buildBaselineReport(input: {
   const w = input.website;
   const site = w.status === "ok" ? w : null;
   const siteReason: UnavailableReason =
-    w.status === "no_website" ? "no_website" : "website_unreachable";
+    w.status === "no_website"
+      ? "no_website"
+      : w.status === "unreachable" && !w.definite
+        ? "website_blocked"
+        : "website_unreachable";
   const sitePhoneMatch =
     site && place?.phone
       ? digits(site.text).includes(lastTen(place.phone))
@@ -231,7 +236,7 @@ export function buildBaselineReport(input: {
           "website_reachable",
           "business_website",
           at,
-          w.status === "ok",
+          w.status === "ok" ? true : w.definite ? false : null,
           isTrue,
           siteReason,
         ),

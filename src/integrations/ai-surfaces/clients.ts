@@ -11,16 +11,33 @@ export type AiCallResult =
   | {
       ok: false;
       code: "quota" | "http_error" | "invalid_response" | "timeout" | "empty";
+      /** HTTP status and the provider's own short error text, for logs only. */
+      status?: number;
+      detail?: string;
     };
 
 const TIMEOUT_MS = 60_000;
+
+/** Short, non-personal reason from a provider error body or a thrown fetch error. */
+export function errorDetail(source: unknown): string | undefined {
+  if (source instanceof Error) {
+    const cause = (source.cause as { code?: string } | undefined)?.code;
+    return [source.name, cause].filter(Boolean).join(":").slice(0, 120);
+  }
+  const e = (source as { error?: Record<string, unknown> } | null)?.error;
+  if (!e || typeof e !== "object") return undefined;
+  return [e.status, e.code, e.type, e.message]
+    .filter((v) => typeof v === "string" && v)
+    .join(" | ")
+    .slice(0, 300);
+}
 
 async function post(
   doFetch: typeof fetch,
   url: string,
   headers: Record<string, string>,
   body: unknown,
-): Promise<{ status: number; json: unknown } | null> {
+): Promise<{ status: number; json: unknown } | { error: string | undefined }> {
   try {
     const res = await doFetch(url, {
       method: "POST",
@@ -29,9 +46,22 @@ async function post(
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     return { status: res.status, json: await res.json().catch(() => null) };
-  } catch {
-    return null;
+  } catch (e) {
+    return { error: errorDetail(e) };
   }
+}
+
+function failure(
+  r: { status: number; json: unknown } | { error: string | undefined },
+): Extract<AiCallResult, { ok: false }> | null {
+  if ("error" in r) return { ok: false, code: "timeout", detail: r.error };
+  if (r.status === 200) return null;
+  return {
+    ok: false,
+    code: r.status === 429 ? "quota" : "http_error",
+    status: r.status,
+    detail: errorDetail(r.json),
+  };
 }
 
 const openAiResponseSchema = z.object({
@@ -86,11 +116,15 @@ export function createOpenAiClient(opts: {
           ],
         },
       );
-      if (!r) return { ok: false, code: "timeout" };
-      if (r.status === 429) return { ok: false, code: "quota" };
-      if (r.status !== 200) return { ok: false, code: "http_error" };
+      const failed = failure(r);
+      if (failed || "error" in r) return failed!;
       const parsed = openAiResponseSchema.safeParse(r.json);
-      if (!parsed.success) return { ok: false, code: "invalid_response" };
+      if (!parsed.success)
+        return {
+          ok: false,
+          code: "invalid_response",
+          detail: parsed.error.issues[0]?.path.join(".").slice(0, 120),
+        };
       let text = "";
       const citations: string[] = [];
       for (const item of parsed.data.output)
@@ -156,11 +190,15 @@ export function createGeminiClient(opts: {
           tools: [{ google_search: {} }],
         },
       );
-      if (!r) return { ok: false, code: "timeout" };
-      if (r.status === 429) return { ok: false, code: "quota" };
-      if (r.status !== 200) return { ok: false, code: "http_error" };
+      const failed = failure(r);
+      if (failed || "error" in r) return failed!;
       const parsed = geminiResponseSchema.safeParse(r.json);
-      if (!parsed.success) return { ok: false, code: "invalid_response" };
+      if (!parsed.success)
+        return {
+          ok: false,
+          code: "invalid_response",
+          detail: parsed.error.issues[0]?.path.join(".").slice(0, 120),
+        };
       const candidate = parsed.data.candidates?.[0];
       const text = (candidate?.content?.parts ?? [])
         .map((p) => p.text ?? "")
