@@ -271,7 +271,7 @@
     "resultsTitle": "{business}: local visibility check",
     "resultsMeta": "{category} in {city}, {region}. Checked {date}.",
     "exampleData": "Example data. This report was made with test data, not real checks.",
-    "summary": "{pass} of {checked} checks look good. {needsWork, plural, one {# needs work.} other {# need work.}} {notChecked, plural, =0 {All checks ran.} one {# couldn't be checked.} other {# couldn't be checked.}}",
+    "summary": "{pass} of {checked} checks look good. {needsWork, plural, =0 {Nothing needs work.} one {# needs work.} other {# need work.}} {notChecked, plural, =0 {All checks ran.} one {# couldn't be checked.} other {# couldn't be checked.}}",
     "checksTitle": "Your checklist",
     "checksIntro": "What we found on your Google business profile and your website.",
     "status": {

@@ -271,7 +271,7 @@
     "resultsTitle": "{business}: revisión de visibilidad local",
     "resultsMeta": "{category} en {city}, {region}. Revisado el {date}.",
     "exampleData": "Datos de ejemplo. Este informe se hizo con datos de prueba, no con revisiones reales.",
-    "summary": "{pass} de {checked} revisiones están bien. {needsWork, plural, one {# necesita trabajo.} other {# necesitan trabajo.}} {notChecked, plural, =0 {Se completaron todas.} one {# no se pudo revisar.} other {# no se pudieron revisar.}}",
+    "summary": "{pass} de {checked} revisiones están bien. {needsWork, plural, =0 {Nada necesita trabajo.} one {# necesita trabajo.} other {# necesitan trabajo.}} {notChecked, plural, =0 {Se completaron todas.} one {# no se pudo revisar.} other {# no se pudieron revisar.}}",
     "checksTitle": "Su lista de revisión",
     "checksIntro": "Lo que encontramos en su perfil de Google y en su sitio web.",
     "status": {
