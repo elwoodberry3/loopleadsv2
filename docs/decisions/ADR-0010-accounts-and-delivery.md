@@ -1,8 +1,7 @@
 # ADR-0010: Customer accounts and account-based report delivery
 
-Date: 2026-12-11. Status: **APPROVED** for decisions 1–6 (owner, 2026-12-11). Decision 7
-(file storage) is **PROPOSED**. The slice order is **PROPOSED** until the owner approves the
-slice plan.
+Date: 2026-12-11. Status: **APPROVED** (owner, 2026-12-11), including decision 7 (file
+storage) and the slice order in the slice plan.
 
 Source: change request LL-CR-2026-1211-001 "User Account Creation & Report Delivery System"
 (owner-supplied, 2026-12-11; the CR itself is marked "Pending Leadership & Engineering
@@ -39,7 +38,7 @@ customer account and is viewed and downloaded there; email notifies, it does not
 6. **Account before payment:** checkout requires a signed-in customer. The paid report is
    generated in the background after the verified Stripe webhook (unchanged from ADR-0009) and
    appears in the account; a report-ready email links back to it.
-7. **File storage (PROPOSED):** PDFs in a private Supabase Storage bucket, downloaded through
+7. **File storage:** PDFs in a private Supabase Storage bucket, downloaded through
    short-lived signed links issued after an ownership check. A report is ready only once its
    PDF is stored.
 

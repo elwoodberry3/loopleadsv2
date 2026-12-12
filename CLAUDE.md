@@ -14,7 +14,7 @@ paid analysis and help. Read `docs/build-plan.md` for the phase you are working 
 - Staging (Vercel preview + Supabase staging + HubSpot test portal) is live and passed manual
   QA for Slice A on 2026-12-05. Slice B (calculator) is merged and owner-tested (2026-12-05).
 - **Account-based MVP (2026-12-11, ADR-0010):** change request LL-CR-2026-1211-001 makes reports
-  belong to signed-in accounts. Slice plan (PROPOSED): R0 sign-off → S1 accounts → S2 free report
+  belong to signed-in accounts. Slice plan (APPROVED 2026-12-11): R0 sign-off → S1 accounts → S2 free report
   in the account → S3 PDFs → S5 paid delivery → S6 signed-in app → S8 go-live, with S4 (deep
   report engine) and S7 (public website) alongside. Plan: Claude Doc "LoopLeads Slice Plan"
   (https://claude.ai/artifact/XCTksp295MHsqfaWP6cMYH).
@@ -72,11 +72,11 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | Domains, i18n, acquisition/geo, events, visualization | ADR-0004 to ADR-0008 | APPROVED (2026-12-03) |
 | Languages | English at `/`, Spanish at `/es` (next-intl). Spanish copy is DRAFT: preview-only until a named reviewer approves | APPROVED (2026-12-03); Spanish copy PROPOSED |
 | CR decisions DEC-001, DEC-002, DEC-005 | Resolved by ADR-0004 and ADR-0006 (campaign registry owner still to be named) | APPROVED (2026-12-03) |
-| CR decisions DEC-003, DEC-004, DEC-006 to DEC-018 | Listed in `docs/cr/LL-CR-2026-001.md` §25 | OPEN |
+| LL-CR-2026-001 decisions DEC-003, DEC-004, DEC-006 to DEC-018 | Listed in `docs/cr/LL-CR-2026-001.md` §25 (a different CR from LL-CR-2026-1211-001) | OPEN |
 | Data retention | Periods in `docs/decisions/ADR-0003-retention.md` | PROPOSED |
 | Consent and privacy wording | Draft text in `src/content/messages/{en,es}.json` | PROPOSED (owner/legal to approve) |
-| File storage | Private Supabase Storage bucket, short-lived signed links after an ownership check; ready only once the PDF is stored | PROPOSED (ADR-0010) |
-| Background jobs | Durable workflow service (Inngest or Trigger.dev) | PROPOSED |
+| File storage | Private Supabase Storage bucket, short-lived signed links after an ownership check; ready only once the PDF is stored | APPROVED (2026-12-11, ADR-0010) |
+| Background jobs | Postgres job table (`scan_run` leases, `app.claim_scan_runs`) | APPROVED (2026-12-10; replaces the Inngest/Trigger.dev proposal) |
 | n8n | Not in the core scan pipeline | OPEN |
 | Free product name | "Free Local Visibility Report" suggested | OPEN |
 | Paid deep report price | $79.99, one product | APPROVED (2026-12-10) |

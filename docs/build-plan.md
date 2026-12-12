@@ -65,13 +65,13 @@ reports live in the signed-in account; sign-up right after the calculator; Supab
 a one-time email code; email links never sign anyone in; one free report per business per
 month; checkout for signed-in customers only. Supersedes O7, O8–O9, D15 and D20.
 
-Slice plan (PROPOSED until owner approval), from the Claude Doc "LoopLeads Slice Plan"
+Slice plan (APPROVED 2026-12-11), from the Claude Doc "LoopLeads Slice Plan"
 (https://claude.ai/artifact/XCTksp295MHsqfaWP6cMYH):
 
 | Slice | Scope | Exit gate |
 | --- | --- | --- |
 | E1 | Stripe test checkout + signed webhook (PR #21, merged 2026-12-11) | Test purchase marks the purchase paid and queues the deep scan once (passed 2026-12-11) |
-| R0 | Plan + ADR-0010 sign-off | Owner approves the plan and ADR-0010 |
+| R0 | Plan + ADR-0010 sign-off | Owner approves the plan and ADR-0010 (approved 2026-12-11) |
 | S1 | Accounts and sign-in; Resend on loopleads.app; account email | Sign up, sign out, sign back in on another device to the same account |
 | S2 | Sign-up checkpoint after the calculator; free report page behind sign-in; report-ready email; free limit | Registered customer gets a free report in the account and an email leading back to it |
 | S3 | PDF from the snapshot in a background job; private storage; owner-only links | Only the owner can download; a failed save keeps the report out of ready |
