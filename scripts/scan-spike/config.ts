@@ -86,7 +86,7 @@ export const LIST_PRICES = {
   /** Per token, checked 2026-12-12: gpt-5.4-mini $0.75 / $4.50 per 1M (OpenAI model page). */
   openaiInputToken: 0.75 / 1e6,
   openaiOutputToken: 4.5 / 1e6,
-  /** gemini-3.5-flash $1.50 / $9.00 per 1M; thinking tokens bill as output. */
+  /** gemini-3.6-flash: $1.50 input per 1M (ai.dev); output assumed $9.00 like 3.5 Flash. Thinking bills as output. */
   geminiInputToken: 1.5 / 1e6,
   geminiOutputToken: 9 / 1e6,
   /** Places Text Search with rating fields; check the current Maps price list. */

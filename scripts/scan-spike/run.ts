@@ -53,7 +53,7 @@ for (const s of surfaces)
 
 // `||`, not `??`: an unset GitHub variable arrives as an empty string.
 const openaiModel = process.env.SPIKE_OPENAI_MODEL || "gpt-5.4-mini";
-const geminiModel = process.env.SPIKE_GEMINI_MODEL || "gemini-3.5-flash";
+const geminiModel = process.env.SPIKE_GEMINI_MODEL || "gemini-3.6-flash";
 
 type Task = {
   surface: Surface;
