@@ -268,7 +268,7 @@ export async function runBaselineScan(
     places.status === "error" ||
     site.status === "unreachable" ||
     aiOk < ai.length;
-  return { report, partial, steps, diagnostics };
+  return { report, partial, steps, diagnostics, site, place: places };
 }
 
 export type ScanDiagnostic = {

@@ -4,6 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import postgres from "postgres";
 import { expectNoSeriousA11yViolations } from "./support/a11y";
 import { e2eAdminUrl } from "./support/env";
+import { resetSignInLimits } from "./support/limits";
 
 // The server drops landing submits faster than a person could type (see submit-lead.ts).
 const HUMAN_DELAY_MS = 2_200;
@@ -78,6 +79,7 @@ async function expectReport(page: Page) {
   await expect(
     page.getByText(/We'll send a 6-digit code to e•••@example\.test/),
   ).toBeVisible();
+  await resetSignInLimits();
   await page.getByRole("button", { name: "Send my code" }).click();
   await expect(
     page.getByRole("heading", { name: "Check your email" }),
@@ -325,6 +327,7 @@ test.describe("calculator", () => {
     await page
       .getByLabel("Email")
       .fill(`e2e-other-${randomUUID()}@example.test`);
+    await resetSignInLimits();
     await page.getByRole("button", { name: "Email me a code" }).click();
     await page.getByLabel("6-digit code").fill("000000");
     await page.getByRole("button", { name: "Sign in" }).click();
@@ -339,6 +342,78 @@ test.describe("calculator", () => {
     // Nor can they download its PDF.
     const res = await page.request.get(pdfHref!, { maxRedirects: 0 });
     expect(res.status()).toBe(404);
+  });
+
+  test("a paid deep report is built and shown in the account", async ({
+    page,
+  }) => {
+    // Plans, answers about 360 example questions in short claims, then prints the PDF.
+    test.setTimeout(240_000);
+    await startCalculator(page);
+    await fillBusiness(page);
+    await next(page).click();
+    await fillLocation(page);
+    await next(page).click();
+    await chooseCategory(page);
+    await next(page).click();
+    await page.getByRole("button", { name: "Request my report" }).click();
+    await expectReport(page);
+    const reportId = page.url().split("/").at(-1)!;
+
+    // Stands in for a verified Stripe webhook, then the manual S4 start.
+    const sql = postgres(e2eAdminUrl(), { max: 1, onnotice: () => {} });
+    try {
+      await sql`
+        insert into app.purchase (organization_id, report_request_id, status,
+          stripe_price_id, amount_cents, currency, paid_at)
+        select organization_id, id, 'paid', 'price_test_deep', 7999, 'usd', now()
+        from app.report_request where id = ${reportId}`;
+      await sql`select app.start_deep_scan(${reportId}::uuid, 15)`;
+    } finally {
+      await sql.end();
+    }
+
+    await page.reload();
+    await expect(
+      page.getByRole("heading", { name: "Building your full report" }),
+    ).toBeVisible();
+    await expect(async () => {
+      await page.reload();
+      await expect(
+        page.getByRole("heading", {
+          name: "Example Heating & Air: full AI visibility report",
+        }),
+      ).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 150_000, intervals: [3_000] });
+    for (const name of [
+      "Your action plan",
+      "AI visibility by question style",
+      "Who AI names instead",
+      "Google standing",
+      "Every question we asked",
+    ])
+      await expect(page.getByRole("heading", { name })).toBeVisible();
+    await expect(page.getByText("Example data.").first()).toBeVisible();
+    await expect(
+      page.getByText("Example Competitor One").first(),
+    ).toBeVisible();
+    await expectNoSeriousA11yViolations(page);
+
+    await expect(async () => {
+      await page.reload();
+      await expect(
+        page.getByRole("link", { name: "Download full report PDF" }),
+      ).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 60_000, intervals: [2_000] });
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("link", { name: "Download full report PDF" }).click(),
+    ]);
+    expect(download.suggestedFilename()).toMatch(
+      /^LoopLeads-full-report-\d{4}-\d{2}-\d{2}\.pdf$/,
+    );
+    const bytes = await readFile((await download.path())!);
+    expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
   });
 
   test("works in Spanish", async ({ page }) => {

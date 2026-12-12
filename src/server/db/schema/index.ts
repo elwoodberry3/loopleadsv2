@@ -14,6 +14,7 @@ import {
   index,
   integer,
   jsonb,
+  numeric,
   pgSchema,
   type PgColumn,
   primaryKey,
@@ -62,6 +63,13 @@ export const scanRunStatus = app.enum("scan_run_status", [
 ]);
 /** Baseline = free report after the calculator; deep = paid report after payment (ADR-0009). */
 export const scanKind = app.enum("scan_kind", ["baseline", "deep"]);
+/** One AI answer of a deep scan (S4): planned, answered, failed, or skipped at the ceiling. */
+export const scanAnswerStatus = app.enum("scan_answer_status", [
+  "pending",
+  "ok",
+  "failed",
+  "skipped",
+]);
 /** Paid deep report purchase. Only a verified Stripe webhook moves it past pending. */
 export const purchaseStatus = app.enum("purchase_status", [
   "pending",
@@ -359,6 +367,17 @@ export const scanRun = app.table(
     lockedUntil: timestamp("locked_until", { withTimezone: true }),
     currentStep: text("current_step"),
     steps: jsonb("steps").notNull().default([]),
+    /** ESTIMATED provider spend so far (USD) and the ceiling (D11). A deep run starts only once a ceiling is set. */
+    costUsd: numeric("cost_usd", { precision: 10, scale: 4, mode: "number" })
+      .notNull()
+      .default(0),
+    budgetUsd: numeric("budget_usd", {
+      precision: 6,
+      scale: 2,
+      mode: "number",
+    }),
+    /** The deep scan's fixed plan (questions, competitors, rerun checklist), so a retry asks the same questions. */
+    plan: jsonb("plan"),
     errorCode: text("error_code"),
     startedAt: timestamp("started_at", { withTimezone: true }),
     finishedAt: timestamp("finished_at", { withTimezone: true }),
@@ -372,6 +391,52 @@ export const scanRun = app.table(
       "scan_run_request_fk",
       [t.organizationId, t.reportRequestId],
       [reportRequest.organizationId, reportRequest.id],
+    ),
+  ],
+);
+
+/**
+ * The answers of a deep scan, one row per question, assistant and run (S4). Rows are planned
+ * up front and filled in short claims. The answer text itself is not kept: only whether the
+ * business was named, which Google-listed businesses were named, cited sources and cost.
+ */
+export const scanAnswer = app.table(
+  "scan_answer",
+  {
+    id: id(),
+    organizationId: orgId(),
+    scanRunId: uuid("scan_run_id").notNull(),
+    questionId: text("question_id").notNull(),
+    style: text("style").notNull(),
+    question: text("question").notNull(),
+    surface: text("surface").notNull(),
+    run: integer("run").notNull(),
+    status: scanAnswerStatus("status").notNull().default("pending"),
+    namedSelf: boolean("named_self"),
+    /** Place ids of candidate businesses the answer named. */
+    named: jsonb("named").notNull().default([]),
+    citations: jsonb("citations").notNull().default([]),
+    model: text("model"),
+    ms: integer("ms"),
+    costUsd: numeric("cost_usd", { precision: 10, scale: 4, mode: "number" }),
+    errorCode: text("error_code"),
+    answeredAt: timestamp("answered_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    unique("scan_answer_slot_key").on(
+      t.scanRunId,
+      t.questionId,
+      t.surface,
+      t.run,
+    ),
+    unique("scan_answer_org_id_key").on(t.organizationId, t.id),
+    index("scan_answer_run_status_idx").on(t.scanRunId, t.status),
+    sameOrg(
+      "scan_answer_run_fk",
+      [t.organizationId, t.scanRunId],
+      [scanRun.organizationId, scanRun.id],
     ),
   ],
 );

@@ -32,6 +32,7 @@ export async function pdfDownloadUrl(
   storage: FileStorage,
   file: { storagePath: string },
   report: { generatedAt: string; region: string },
+  kind: "baseline" | "deep" = "baseline",
 ): Promise<string | null> {
   const signed = await storage.signedDownloadUrl(
     file.storagePath,
@@ -39,6 +40,7 @@ export async function pdfDownloadUrl(
     reportPdfFilename(
       new Date(report.generatedAt),
       stateTimeZone(report.region),
+      kind,
     ),
   );
   if (!signed.ok) {

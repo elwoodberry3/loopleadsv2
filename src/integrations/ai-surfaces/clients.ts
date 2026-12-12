@@ -6,8 +6,21 @@ import { z } from "zod";
  * Search grounding. One question in, the answer text and citations out. A failed call is an
  * error, never an empty answer. Responses are validated loosely (only what is read).
  */
+/** What one call used, for the cost estimate (D11). Null when the provider did not say. */
+export type AiUsage = {
+  inputTokens: number | null;
+  outputTokens: number | null;
+  searchCalls: number;
+};
+
 export type AiCallResult =
-  | { ok: true; text: string; citations: string[]; model: string | null }
+  | {
+      ok: true;
+      text: string;
+      citations: string[];
+      model: string | null;
+      usage?: AiUsage;
+    }
   | {
       ok: false;
       code: "quota" | "http_error" | "invalid_response" | "timeout" | "empty";
@@ -66,6 +79,12 @@ function failure(
 
 const openAiResponseSchema = z.object({
   model: z.string().optional(),
+  usage: z
+    .looseObject({
+      input_tokens: z.number().optional(),
+      output_tokens: z.number().optional(),
+    })
+    .optional(),
   output: z.array(
     z.looseObject({
       type: z.string(),
@@ -127,6 +146,9 @@ export function createOpenAiClient(opts: {
         };
       let text = "";
       const citations: string[] = [];
+      const searchCalls = parsed.data.output.filter(
+        (i) => i.type === "web_search_call",
+      ).length;
       for (const item of parsed.data.output)
         for (const part of item.type === "message" ? (item.content ?? []) : [])
           if (part.type === "output_text") {
@@ -140,6 +162,11 @@ export function createOpenAiClient(opts: {
         text,
         citations,
         model: parsed.data.model ?? opts.model,
+        usage: {
+          inputTokens: parsed.data.usage?.input_tokens ?? null,
+          outputTokens: parsed.data.usage?.output_tokens ?? null,
+          searchCalls,
+        },
       };
     },
   };
@@ -147,6 +174,13 @@ export function createOpenAiClient(opts: {
 
 const geminiResponseSchema = z.object({
   modelVersion: z.string().optional(),
+  usageMetadata: z
+    .looseObject({
+      promptTokenCount: z.number().optional(),
+      candidatesTokenCount: z.number().optional(),
+      thoughtsTokenCount: z.number().optional(),
+    })
+    .optional(),
   candidates: z
     .array(
       z.looseObject({
@@ -163,9 +197,16 @@ const geminiResponseSchema = z.object({
               .array(
                 z.looseObject({
                   web: z.looseObject({ uri: z.string().optional() }).optional(),
+                  maps: z
+                    .looseObject({
+                      uri: z.string().optional(),
+                      title: z.string().optional(),
+                    })
+                    .optional(),
                 }),
               )
               .optional(),
+            webSearchQueries: z.array(z.string()).optional(),
           })
           .optional(),
       }),
@@ -180,15 +221,32 @@ export function createGeminiClient(opts: {
 }) {
   const doFetch = opts.fetch ?? fetch;
   return {
-    async ask(question: string): Promise<AiCallResult> {
+    /**
+     * Google Search grounding by default; Maps grounding (deep report, S4) when `maps` gives
+     * the point to search around. Location for Search is in the question itself.
+     */
+    async ask(
+      question: string,
+      maps?: { lat: number; lng: number },
+    ): Promise<AiCallResult> {
       const r = await post(
         doFetch,
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(opts.model)}:generateContent`,
         { "x-goog-api-key": opts.apiKey },
-        {
-          contents: [{ role: "user", parts: [{ text: question }] }],
-          tools: [{ google_search: {} }],
-        },
+        maps
+          ? {
+              contents: [{ role: "user", parts: [{ text: question }] }],
+              tools: [{ googleMaps: {} }],
+              toolConfig: {
+                retrievalConfig: {
+                  latLng: { latitude: maps.lat, longitude: maps.lng },
+                },
+              },
+            }
+          : {
+              contents: [{ role: "user", parts: [{ text: question }] }],
+              tools: [{ google_search: {} }],
+            },
       );
       const failed = failure(r);
       if (failed || "error" in r) return failed!;
@@ -204,14 +262,30 @@ export function createGeminiClient(opts: {
         .map((p) => p.text ?? "")
         .join("");
       if (!text) return { ok: false, code: "empty" };
-      const citations = (candidate?.groundingMetadata?.groundingChunks ?? [])
-        .map((c) => c.web?.uri)
+      const grounding = candidate?.groundingMetadata;
+      const citations = (grounding?.groundingChunks ?? [])
+        .map((c) => c.web?.uri ?? c.maps?.uri)
         .filter((u): u is string => Boolean(u));
+      const usage = parsed.data.usageMetadata;
       return {
         ok: true,
         text,
         citations,
         model: parsed.data.modelVersion ?? opts.model,
+        usage: {
+          inputTokens: usage?.promptTokenCount ?? null,
+          // Thinking tokens are billed as output on Gemini 3.x.
+          outputTokens:
+            usage?.candidatesTokenCount === undefined
+              ? null
+              : usage.candidatesTokenCount + (usage.thoughtsTokenCount ?? 0),
+          // Search bills per query; Maps grounding counts one per grounded prompt.
+          searchCalls: maps
+            ? (grounding?.groundingChunks?.length ?? 0) > 0
+              ? 1
+              : 0
+            : (grounding?.webSearchQueries?.length ?? 0),
+        },
       };
     },
   };

@@ -16,6 +16,7 @@ const FIELD_MASK = [
   "places.websiteUri",
   "places.nationalPhoneNumber",
   "places.regularOpeningHours.weekdayDescriptions",
+  "places.location",
 ].join(",");
 
 const placeSchema = z.object({
@@ -26,6 +27,9 @@ const placeSchema = z.object({
   userRatingCount: z.number().int().min(0).optional(),
   websiteUri: z.string().optional(),
   nationalPhoneNumber: z.string().optional(),
+  location: z
+    .object({ latitude: z.number(), longitude: z.number() })
+    .optional(),
   regularOpeningHours: z
     .object({ weekdayDescriptions: z.array(z.string()).optional() })
     .optional(),
@@ -43,6 +47,8 @@ export type Place = {
   website: string | null;
   phone: string | null;
   hasHours: boolean;
+  /** Absent in older fixtures; the deep scan uses it to aim Gemini Maps grounding. */
+  location?: { lat: number; lng: number } | null;
 };
 
 export type PlacesSearchResult =
@@ -62,7 +68,8 @@ export function createPlacesClient(opts: {
 }) {
   const doFetch = opts.fetch ?? fetch;
   return {
-    async searchText(query: string): Promise<PlacesSearchResult> {
+    /** Up to `pageSize` places (5 for matching one business, 20 for competitors). */
+    async searchText(query: string, pageSize = 5): Promise<PlacesSearchResult> {
       let res: Response;
       try {
         res = await doFetch(
@@ -74,7 +81,10 @@ export function createPlacesClient(opts: {
               "x-goog-api-key": opts.apiKey,
               "x-goog-fieldmask": FIELD_MASK,
             },
-            body: JSON.stringify({ textQuery: query, pageSize: 5 }),
+            body: JSON.stringify({
+              textQuery: query,
+              pageSize: Math.min(Math.max(pageSize, 1), 20),
+            }),
             signal: AbortSignal.timeout(opts.timeoutMs ?? 15_000),
           },
         );
@@ -103,6 +113,9 @@ export function createPlacesClient(opts: {
           phone: p.nationalPhoneNumber ?? null,
           hasHours:
             (p.regularOpeningHours?.weekdayDescriptions?.length ?? 0) > 0,
+          location: p.location
+            ? { lat: p.location.latitude, lng: p.location.longitude }
+            : null,
         })),
       };
     },

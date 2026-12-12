@@ -21,6 +21,8 @@ export type ScanTarget = {
   postalCode: string | null;
   categorySlug: string;
   dataMode: "fixture" | "live";
+  /** Cities (and ZIPs) the business serves, from the calculator; up to 5. */
+  serviceArea: string[];
 };
 
 /** What a baseline scan needs about the business, read inside its organization. */
@@ -38,6 +40,7 @@ export async function loadScanTarget(
         postalCode: tables.location.postalCode,
         categorySlug: tables.category.slug,
         dataMode: tables.scanRun.dataMode,
+        serviceArea: tables.location.serviceArea,
       })
       .from(tables.scanRun)
       .innerJoin(
@@ -62,7 +65,14 @@ export async function loadScanTarget(
       )
       .where(eq(tables.scanRun.id, scanRunId)),
   );
-  return rows[0] ?? null;
+  const row = rows[0];
+  if (!row) return null;
+  const area = Array.isArray(row.serviceArea)
+    ? row.serviceArea
+        .filter((v): v is string => typeof v === "string")
+        .slice(0, 5)
+    : [];
+  return { ...row, serviceArea: area };
 }
 
 /** Records progress for the status screen and extends the lease while work continues. */

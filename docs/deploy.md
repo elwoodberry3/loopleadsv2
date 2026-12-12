@@ -152,3 +152,20 @@ approval.
   "Preparing your PDF…".
 - `STORAGE_TEST_MODE=true` is for local and CI test runs only; the server refuses to start
   with it on any Vercel deployment.
+
+## Deep report engine (S4)
+
+- Migration 0009 (`scan_answer`, cost columns on `scan_run`, `app.start_deep_scan`, kind-aware
+  `app.claim_scan_runs`): run **DB migrate (staging)** from the PR branch first.
+- A paid purchase alone does not start spending: a deep run is claimable only once
+  `app.start_deep_scan` sets its ceiling. In S4 that happens by hand: GitHub → Actions →
+  **Deep scan (staging)** with the report id (the part after `/account/reports/`), budget 15,
+  confirm `spend`. It refuses a report without a paid purchase.
+- Then open the report page while signed in: that hands the scan to `/api/jobs/deep-scan`,
+  which answers 24 questions per call and calls itself until done (about 10 to 15 minutes).
+  Reopening the page restarts a stalled scan.
+- Keys: the existing `OPENAI_API_KEY`, `GEMINI_API_KEY`, `GOOGLE_MAPS_API_KEY`. Gemini Maps uses
+  the same key and model (`GEMINI_SCAN_MODEL`). Keep enough prepaid Gemini credit for a run
+  (spike round 2: about $0.03 to $0.04 per Gemini answer at list price, 240 Gemini answers).
+- Logs: `deep.planned`, `deep.chunk`, `deep.budget_reached`, `deep.completed`, `deep.failed`.
+

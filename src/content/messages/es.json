@@ -468,13 +468,166 @@
       "preparing": "Preparando su PDF…",
       "preparingHint": "Esto suele tardar menos de un minuto.",
       "refresh": "Actualizar",
-      "failed": "No pudimos crear el PDF de este informe. Su informe sigue aquí y hemos registrado el problema."
+      "failed": "No pudimos crear el PDF de este informe. Su informe sigue aquí y hemos registrado el problema.",
+      "downloadDeep": "Descargar el informe completo en PDF"
     }
   },
   "pdf": {
     "metaTitle": "Informe de LoopLeads: {business}",
     "footer": "Informe de LoopLeads · {business}",
     "footerPage": "Página {page} de {total}",
-    "note": "Este PDF coincide con el informe guardado en su cuenta de LoopLeads."
+    "note": "Este PDF coincide con el informe guardado en su cuenta de LoopLeads.",
+    "metaTitleDeep": "Informe completo de LoopLeads: {business}"
+  },
+  "deep": {
+    "label": "Su informe completo",
+    "title": "{business}: informe completo de visibilidad en IA",
+    "meta": "{category} en {city}, {region}. Creado el {date} a partir de {answered} respuestas de IA.",
+    "summaryTitle": "Resumen",
+    "overall": "Los asistentes de IA lo nombraron en {named} de {answered} respuestas.",
+    "overallNone": "No se pudo obtener ninguna respuesta de IA para este informe.",
+    "surfaceLine": "lo nombró en {named} de {answered} respuestas",
+    "surfaceNone": "no se obtuvieron respuestas",
+    "surfaceGaps": "{failed, plural, =0 {} one {# respuesta falló.} other {# respuestas fallaron.}} {skipped, plural, =0 {} one {# sin medir (límite de costo).} other {# sin medir (límite de costo).}}",
+    "model": "Modelo: {model}",
+    "apiNote": "Las respuestas vienen de la API de cada servicio de IA con búsqueda activada, no de las aplicaciones que usan los clientes, y cambian de una consulta a otra. Tome este informe como un registro de un momento con fecha.",
+    "stoppedEarly": "Nos detuvimos en el límite de costo de ${ceiling} de este informe, así que algunas respuestas no se midieron. Las cifras de arriba cuentan solo las respuestas obtenidas.",
+    "surfaces": {
+      "chatgpt_api_web_search": "ChatGPT (API de OpenAI, búsqueda web)",
+      "gemini_api_google_search": "Gemini (API de Google, Búsqueda de Google)",
+      "gemini_api_google_maps": "Gemini (API de Google, Google Maps)"
+    },
+    "stylesTitle": "Visibilidad en IA por tipo de pregunta",
+    "stylesIntro": "Con qué frecuencia lo nombraron, según el tipo de pregunta que podría hacer un cliente. Cada celda muestra las respuestas que lo nombraron de las respuestas obtenidas.",
+    "styleHeader": "Tipo de pregunta",
+    "styles": {
+      "best": "El mejor o mejor valorado",
+      "emergency": "Emergencias",
+      "service": "Un servicio específico",
+      "area": "Su zona",
+      "value": "Precio y valor",
+      "reviews": "Reseñas y confianza",
+      "compare": "Comparaciones"
+    },
+    "share": "{named} de {answered}",
+    "noAnswers": "Sin respuestas",
+    "competitorsTitle": "A quién nombra la IA en su lugar",
+    "competitorsIntro": "Negocios de los resultados de Google para su servicio y ciudad, ordenados por cuántas respuestas de IA los nombraron.",
+    "competitorsEmpty": "Ninguno de los negocios de los resultados de Google apareció en las respuestas de IA.",
+    "colBusiness": "Negocio",
+    "colNamed": "Respuestas de IA que lo nombran",
+    "colRating": "Calificación en Google",
+    "colReviews": "Reseñas en Google",
+    "colRank": "Posición en Google",
+    "unknown": "No disponible",
+    "standingTitle": "Posición en Google",
+    "standingIntro": "Los primeros resultados de Google para “{query}”, con calificaciones y reseñas de Google.",
+    "standingSelf": "Usted: {rank, select, none {no aparece en estos resultados} other {posición {rank}}}. Calificación {rating}, {reviews} reseñas.",
+    "standingUnavailable": "No pudimos cargar los resultados de Google: {reason}",
+    "you": "Usted",
+    "categoryTitle": "Revisiones para su categoría",
+    "categoryIntro": "Lo que encontramos en su página de inicio.",
+    "categoryChecks": {
+      "core_services_named": {
+        "title": "Sus servicios principales en su página de inicio",
+        "pass": "Su página de inicio nombra {found}.",
+        "needs_work": "Su página de inicio no nombra {missing}."
+      },
+      "emergency_service_named": {
+        "title": "Servicio de emergencia o el mismo día",
+        "pass": "Su página de inicio menciona {found}.",
+        "needs_work": "Su página de inicio no menciona servicio de emergencia, 24/7 ni el mismo día."
+      },
+      "service_cities_named": {
+        "title": "Las ciudades que atiende",
+        "pass": "Su página de inicio nombra {found}.",
+        "needs_work": "Su página de inicio no nombra {missing}."
+      },
+      "license_shown": {
+        "title": "Número de licencia",
+        "pass": "Su página de inicio muestra un número de licencia.",
+        "needs_work": "No encontramos un número de licencia en su página de inicio."
+      }
+    },
+    "listingsTitle": "Coherencia de sus fichas",
+    "listingsIntro": "Su perfil de Google y su sitio web se comparan en la lista de abajo. Las demás fichas se agregan cuando nos las indique.",
+    "listingSites": {
+      "bing": "Bing Places",
+      "apple": "Apple Maps",
+      "facebook": "Facebook",
+      "bbb": "Better Business Bureau",
+      "angi": "Angi"
+    },
+    "notProvided": "Aún no indicado",
+    "actionsTitle": "Su plan de acción",
+    "actionsIntro": "Pasos en orden de prioridad, cada uno ligado a un hallazgo de este informe. Ninguno garantiza posiciones, clientes ni recomendaciones de IA.",
+    "actions": {
+      "build_ai_visibility": {
+        "title": "Aparezca donde buscan los asistentes de IA",
+        "body": "Las respuestas de IA casi no lo nombraron. Mantenga completo su perfil de Google y pida a directorios y socios locales que lo incluyan, para que los asistentes lo encuentren al buscar."
+      },
+      "get_more_reviews": {
+        "title": "Pida más reseñas en Google",
+        "body": "Pida a sus clientes recientes una reseña en Google. La cantidad de reseñas aparece en las respuestas de IA y en los resultados de Google."
+      },
+      "improve_rating": {
+        "title": "Mejore su calificación en Google",
+        "body": "Responda a las reseñas y corrija los problemas que más se repiten."
+      },
+      "add_website_to_google": {
+        "title": "Agregue su sitio web a su perfil de Google",
+        "body": "Enlace su sitio web desde su perfil de negocio en Google."
+      },
+      "match_phone": {
+        "title": "Use el mismo teléfono en todas partes",
+        "body": "Muestre en su página de inicio el teléfono de su perfil de Google."
+      },
+      "add_emergency_page": {
+        "title": "Diga claramente que ofrece servicio de emergencia",
+        "body": "Agregue una página o sección sobre servicio de emergencia, 24/7 o el mismo día, si lo ofrece."
+      },
+      "add_service_pages": {
+        "title": "Nombre sus servicios principales en su sitio",
+        "body": "Agregue una página o sección para {detail}."
+      },
+      "name_service_cities": {
+        "title": "Nombre las ciudades que atiende",
+        "body": "Enumere en su página de inicio las ciudades que atiende, incluida {detail}."
+      },
+      "add_business_markup": {
+        "title": "Agregue datos de negocio local para los buscadores",
+        "body": "Agregue el marcado LocalBusiness con su nombre, dirección, teléfono y horario."
+      },
+      "allow_crawlers": {
+        "title": "Deje que los rastreadores lean su sitio",
+        "body": "Revise que su robots.txt no bloquee a los buscadores ni a los rastreadores de IA."
+      },
+      "add_sitemap": {
+        "title": "Agregue un mapa del sitio",
+        "body": "Publique un mapa del sitio para que los buscadores encuentren todas sus páginas."
+      },
+      "show_license": {
+        "title": "Muestre su número de licencia",
+        "body": "Ponga su número de licencia en su página de inicio si su oficio requiere licencia."
+      }
+    },
+    "appendixTitle": "Todas las preguntas que hicimos",
+    "appendixIntro": "Cada pregunta, palabra por palabra, con lo que nombraron las respuestas de cada asistente (3 consultas por asistente). Abra una pregunta para ver sus respuestas.",
+    "alsoNamed": "También nombró: {names}",
+    "sources": "Fuentes: {sources}",
+    "status": {
+      "waitingTitle": "Pago recibido",
+      "waitingBody": "Su informe completo se creará aquí. Lo empezaremos en breve.",
+      "runningTitle": "Creando su informe completo",
+      "runningBody": "{done} de {total} respuestas de IA obtenidas hasta ahora. Tarda unos 10 a 15 minutos y no necesita dejar esta página abierta.",
+      "planning": "Empezando: revisando Google y su sitio web.",
+      "failedTitle": "Aún no pudimos terminar su informe completo",
+      "failedBody": "Algo salió mal al crearlo. Registramos el problema.",
+      "refresh": "Actualizar"
+    },
+    "freeBelow": "Su informe gratuito",
+    "pdfName": "informe completo",
+    "appendixRuns": "lo nombró en {named} de {answered} respuestas.",
+    "appendixMissing": "{count, plural, one {falta # respuesta} other {faltan # respuestas}}: {reason}."
   }
 }

@@ -41,7 +41,13 @@ export async function GET(
     return go(
       `${getPathname({ href: "/sign-in", locale })}?next=${encodeURIComponent(path)}`,
     );
-  const result = await reportPdfDownload(state.account, reportId.toLowerCase());
+  const which =
+    request.nextUrl.searchParams.get("kind") === "deep" ? "deep" : "baseline";
+  const result = await reportPdfDownload(
+    state.account,
+    reportId.toLowerCase(),
+    which,
+  );
   switch (result.kind) {
     case "redirect":
       return go(result.url);

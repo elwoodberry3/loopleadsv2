@@ -1,0 +1,54 @@
+# Starts the paid deep report for one report on STAGING (slice S4: manual start only).
+# Refused unless that report has a PAID purchase (a verified Stripe webhook). Spends real
+# API money, capped by the ceiling (default and maximum $15). After it starts, open the
+# report page while signed in: that hands the scan to the deep job route, which then
+# continues by itself. Uses the same secret as "DB migrate (staging)".
+name: Deep scan (staging)
+
+on:
+  workflow_dispatch:
+    inputs:
+      report_id:
+        description: "Report id: the part after /account/reports/ in the report page address"
+        required: true
+      budget_usd:
+        description: "Cost ceiling in USD (at most 15)"
+        default: "15"
+      confirm:
+        description: 'Type "spend" to start the deep scan'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deep-scan-staging
+  cancel-in-progress: false
+
+jobs:
+  start:
+    if: ${{ inputs.confirm == 'spend' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: staging
+    steps:
+      - name: Check inputs
+        env:
+          REPORT_ID: ${{ inputs.report_id }}
+          BUDGET: ${{ inputs.budget_usd }}
+        run: |
+          [[ "$REPORT_ID" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]] || { echo "Not a report id."; exit 1; }
+          [[ "$BUDGET" =~ ^[0-9]{1,2}(\.[0-9]{1,2})?$ ]] || { echo "Budget must be a number like 15."; exit 1; }
+
+      - name: Start the deep scan
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_MIGRATION_URL }}
+          REPORT_ID: ${{ inputs.report_id }}
+          BUDGET: ${{ inputs.budget_usd }}
+        run: |
+          # Variables are interpolated only in psql's stdin, never in -c.
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -t -A \
+            -v rid="$REPORT_ID" -v budget="$BUDGET" <<'SQL'
+          select 'Started deep scan run ' || app.start_deep_scan(:'rid'::uuid, :'budget'::numeric);
+          SQL
+          echo "Now open the report page while signed in to begin."

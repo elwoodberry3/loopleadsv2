@@ -152,13 +152,14 @@ export async function claimScanRuns(
   leaseSeconds: number,
   maxAttempts: number,
   ids?: string[],
+  kind: "baseline" | "deep" = "baseline",
 ): Promise<ClaimedScan[]> {
   const idList =
     ids && ids.length
       ? sql`${`{${ids.map((i) => z.uuid().parse(i)).join(",")}}`}::uuid[]`
       : sql`null`;
   const rows = await getDb().execute(
-    sql`select * from app.claim_scan_runs(${limit}, ${leaseSeconds}, ${maxAttempts}, ${idList})`,
+    sql`select * from app.claim_scan_runs(${limit}, ${leaseSeconds}, ${maxAttempts}, ${idList}, ${kind}::app.scan_kind)`,
   );
   return rows.map((row) => {
     const r = claimedScanRow.parse(row);
