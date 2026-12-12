@@ -59,6 +59,7 @@ export const CALCULATOR_ERROR_CODES = [
   "session_missing",
   "server_error",
   "unavailable",
+  "limit_reached",
 ] as const;
 export type CalculatorErrorCode = (typeof CALCULATOR_ERROR_CODES)[number];
 

@@ -87,7 +87,16 @@
     "expiredTitle": "This request has expired",
     "missingTitle": "We couldn't find your request",
     "startAgainBody": "Start again from the home page. It takes under a minute.",
-    "startAgain": "Start again"
+    "startAgain": "Start again",
+    "claim": {
+      "eyebrow": "Your report is being prepared",
+      "title": "Create your account to see your report",
+      "body": "Your report lives in your LoopLeads account, so you can come back to it anytime. We're preparing it now.",
+      "sendTo": "We'll send a 6-digit code to {email}.",
+      "send": "Send my code",
+      "noPassword": "No password needed. The code works once and expires in 10 minutes.",
+      "startOver": "Wrong email? Start over"
+    }
   },
   "calculator": {
     "navLabel": "Steps",
@@ -181,7 +190,8 @@
       "incomplete": "Some details are missing. Please check each step.",
       "session_missing": "We couldn't find your request. Please start again.",
       "server_error": "Something went wrong on our side. Please try again in a moment.",
-      "unavailable": "This form is not available yet."
+      "unavailable": "This form is not available yet.",
+      "limit_reached": "A free report for this business was already created in the last 30 days. If it's yours, sign in with the email you used then to see it."
     }
   },
   "privacy": {
@@ -379,7 +389,7 @@
       "confirmingTitle": "Confirming your payment…",
       "confirmingBody": "This usually takes a few seconds. This page updates by itself.",
       "paidTitle": "Payment received",
-      "paidBody": "We're preparing your full report and will email you a secure link. If we can't deliver it within 24 hours, you'll get a full refund.",
+      "paidBody": "We're preparing your full report. It will appear in your account, and we'll email you when it's ready. If we can't deliver it within 24 hours, you'll get a full refund.",
       "cancelled": "Checkout was cancelled. You weren't charged.",
       "failed": "Your payment didn't go through. You weren't charged. You can try again.",
       "error": "We couldn't open checkout just now. You weren't charged. Please try again.",
@@ -387,8 +397,8 @@
     }
   },
   "auth": {
-    "metaTitle": "Sign in",
-    "verifyMetaTitle": "Enter your code",
+    "metaTitle": "Sign in — LoopLeads",
+    "verifyMetaTitle": "Enter your code — LoopLeads",
     "eyebrow": "Your LoopLeads account",
     "title": "Sign in or create your account",
     "intro": "Enter your email and we'll send you a 6-digit code. New here? The same code creates your account.",
@@ -416,12 +426,20 @@
     }
   },
   "account": {
-    "metaTitle": "Your account",
+    "metaTitle": "Your account — LoopLeads",
     "eyebrow": "Your LoopLeads account",
     "title": "You're signed in",
     "signedInAs": "Signed in as",
-    "reportsSoon": "Your reports will appear here. You can sign in from any device with the same email.",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "reportsTitle": "Your reports",
+    "noReports": "No reports yet. Start a free report from the home page.",
+    "reportMeta": "{city}, {region} · {date} · {status}",
+    "reportStatus": {
+      "pending": "Waiting",
+      "scanning": "Being prepared",
+      "ready": "Ready",
+      "failed": "Couldn't finish"
+    }
   },
   "email": {
     "welcome": {
@@ -431,6 +449,17 @@
       "body2": "To sign in, enter your email on LoopLeads and we'll send you a one-time code. There's no password to remember.",
       "button": "Go to your account",
       "footer": "You're receiving this because an account was created with this email on LoopLeads. If that wasn't you, you can ignore this email."
+    },
+    "reportReady": {
+      "subject": "Your LoopLeads report for {business} is ready",
+      "heading": "Your report for {business} is ready",
+      "body1": "Your free Local Visibility Report is in your LoopLeads account.",
+      "body2": "Sign in with your email to see it. We'll send you a one-time code; there's no password.",
+      "button": "View your report",
+      "footer": "You're receiving this because you asked for a report on LoopLeads. This email has no attachment; your report is only in your account."
     }
+  },
+  "reportPage": {
+    "metaTitle": "Your report — LoopLeads"
   }
 }

@@ -87,7 +87,16 @@
     "expiredTitle": "Esta solicitud ha vencido",
     "missingTitle": "No encontramos su solicitud",
     "startAgainBody": "Vuelva a empezar desde la página de inicio. Toma menos de un minuto.",
-    "startAgain": "Empezar de nuevo"
+    "startAgain": "Empezar de nuevo",
+    "claim": {
+      "eyebrow": "Estamos preparando su informe",
+      "title": "Cree su cuenta para ver su informe",
+      "body": "Su informe queda en su cuenta de LoopLeads, así puede volver a verlo cuando quiera. Lo estamos preparando ahora.",
+      "sendTo": "Enviaremos un código de 6 dígitos a {email}.",
+      "send": "Enviar mi código",
+      "noPassword": "No necesita contraseña. El código sirve una vez y vence en 10 minutos.",
+      "startOver": "¿Correo equivocado? Empiece de nuevo"
+    }
   },
   "calculator": {
     "navLabel": "Pasos",
@@ -181,7 +190,8 @@
       "incomplete": "Faltan algunos datos. Revise cada paso.",
       "session_missing": "No encontramos su solicitud. Vuelva a empezar.",
       "server_error": "Algo salió mal de nuestro lado. Vuelva a intentarlo en un momento.",
-      "unavailable": "Este formulario todavía no está disponible."
+      "unavailable": "Este formulario todavía no está disponible.",
+      "limit_reached": "Ya se creó un informe gratuito para este negocio en los últimos 30 días. Si es suyo, inicie sesión con el correo que usó entonces para verlo."
     }
   },
   "privacy": {
@@ -379,7 +389,7 @@
       "confirmingTitle": "Confirmando su pago…",
       "confirmingBody": "Normalmente tarda unos segundos. Esta página se actualiza sola.",
       "paidTitle": "Pago recibido",
-      "paidBody": "Estamos preparando su informe completo y le enviaremos un enlace seguro por correo. Si no podemos entregarlo en 24 horas, le reembolsaremos el total.",
+      "paidBody": "Estamos preparando su informe completo. Aparecerá en su cuenta y le avisaremos por correo cuando esté listo. Si no podemos entregarlo en 24 horas, le reembolsaremos el total.",
       "cancelled": "El pago se canceló. No se le cobró nada.",
       "failed": "Su pago no se completó. No se le cobró nada. Puede intentarlo de nuevo.",
       "error": "No pudimos abrir la página de pago. No se le cobró nada. Inténtelo de nuevo.",
@@ -387,8 +397,8 @@
     }
   },
   "auth": {
-    "metaTitle": "Iniciar sesión",
-    "verifyMetaTitle": "Escriba su código",
+    "metaTitle": "Iniciar sesión — LoopLeads",
+    "verifyMetaTitle": "Escriba su código — LoopLeads",
     "eyebrow": "Su cuenta de LoopLeads",
     "title": "Inicie sesión o cree su cuenta",
     "intro": "Escriba su correo y le enviaremos un código de 6 dígitos. ¿Es nuevo? El mismo código crea su cuenta.",
@@ -416,12 +426,20 @@
     }
   },
   "account": {
-    "metaTitle": "Su cuenta",
+    "metaTitle": "Su cuenta — LoopLeads",
     "eyebrow": "Su cuenta de LoopLeads",
     "title": "Sesión iniciada",
     "signedInAs": "Sesión iniciada como",
-    "reportsSoon": "Sus informes aparecerán aquí. Puede iniciar sesión desde cualquier dispositivo con el mismo correo.",
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "reportsTitle": "Sus informes",
+    "noReports": "Aún no tiene informes. Empiece un informe gratuito desde la página de inicio.",
+    "reportMeta": "{city}, {region} · {date} · {status}",
+    "reportStatus": {
+      "pending": "En espera",
+      "scanning": "En preparación",
+      "ready": "Listo",
+      "failed": "No se pudo terminar"
+    }
   },
   "email": {
     "welcome": {
@@ -431,6 +449,17 @@
       "body2": "Para iniciar sesión, escriba su correo en LoopLeads y le enviaremos un código de un solo uso. No hay contraseña que recordar.",
       "button": "Ir a su cuenta",
       "footer": "Recibe este correo porque se creó una cuenta con esta dirección en LoopLeads. Si no fue usted, puede ignorarlo."
+    },
+    "reportReady": {
+      "subject": "Su informe de LoopLeads para {business} está listo",
+      "heading": "Su informe para {business} está listo",
+      "body1": "Su Informe Gratuito de Visibilidad Local está en su cuenta de LoopLeads.",
+      "body2": "Inicie sesión con su correo para verlo. Le enviaremos un código de un solo uso; no hay contraseña.",
+      "button": "Ver su informe",
+      "footer": "Recibe este correo porque pidió un informe en LoopLeads. Este correo no lleva archivos adjuntos; su informe solo está en su cuenta."
     }
+  },
+  "reportPage": {
+    "metaTitle": "Su informe — LoopLeads"
   }
 }

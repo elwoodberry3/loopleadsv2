@@ -85,6 +85,8 @@ export type CheckoutView = {
   purchase: "none" | "pending" | "paid" | "failed" | "refunded";
   returned: "success" | "cancelled" | "error" | null;
   action: (formData: FormData) => Promise<void>;
+  /** The report request the purchase is for (posted with the form). */
+  reportRequestId: string;
 };
 
 export async function BaselineResults({
@@ -333,6 +335,7 @@ async function FullReportAction({
   return (
     <form action={checkout.action} className="mt-5">
       <input type="hidden" name={LOCALE_FIELD} value={locale} />
+      <input type="hidden" name="report" value={checkout.reportRequestId} />
       {notice ? (
         <p
           className="mb-3 rounded-xl bg-neutral-100 p-3 text-navy-900"

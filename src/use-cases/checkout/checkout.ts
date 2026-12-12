@@ -19,7 +19,6 @@ import {
 } from "@/server/checkout/store";
 import { stripeConfig } from "@/server/config";
 import { log } from "@/server/log";
-import { resolveSubmittedSession } from "@/use-cases/intake/calculator";
 
 export function checkoutClient(): StripeCheckoutClient | null {
   const cfg = stripeConfig();
@@ -31,14 +30,16 @@ export function checkoutClient(): StripeCheckoutClient | null {
     : null;
 }
 
-/** Whether the results page offers checkout, and the state of any purchase. */
+/** Whether the report page offers checkout, and the state of any purchase. */
 export async function getPurchaseState(
-  token: string | undefined,
+  account: { organizationId: string },
+  reportRequestId: string,
 ): Promise<{ enabled: boolean; purchase: PurchaseState }> {
   const enabled = stripeConfig() !== null;
-  const ref = await resolveSubmittedSession(token);
-  if (!ref) return { enabled, purchase: "none" };
-  const ctx = await loadCheckoutContext(ref.organizationId, ref.sessionId);
+  const ctx = await loadCheckoutContext(
+    account.organizationId,
+    reportRequestId,
+  );
   return { enabled, purchase: ctx?.purchase ?? "none" };
 }
 
@@ -47,27 +48,29 @@ export type StartCheckoutResult =
   | { kind: "already_paid" | "not_ready" | "unavailable" | "error" };
 
 /**
- * Creates a pending purchase and a Stripe Checkout session for it. Runs inside the
- * visitor's request because the redirect needs the session URL (the one third-party call
- * not routed through the outbox; nothing is granted here).
+ * Creates a pending purchase and a Stripe Checkout session for one report of the
+ * signed-in account (ADR-0010: signed-in customers only). Runs inside the request because
+ * the redirect needs the session URL; nothing is granted here.
  */
 export async function startCheckout(
-  token: string | undefined,
+  account: { organizationId: string; email: string },
+  reportRequestId: string,
   urls: { success: string; cancel: string },
   locale: "en" | "es",
   client: StripeCheckoutClient | null = checkoutClient(),
 ): Promise<StartCheckoutResult> {
   const cfg = stripeConfig();
   if (!client || !cfg) return { kind: "unavailable" };
-  const ref = await resolveSubmittedSession(token);
-  if (!ref) return { kind: "not_ready" };
-  const ctx = await loadCheckoutContext(ref.organizationId, ref.sessionId);
+  const ctx = await loadCheckoutContext(
+    account.organizationId,
+    reportRequestId,
+  );
   if (!ctx || !ctx.baselineReady) return { kind: "not_ready" };
   if (ctx.purchase === "paid") return { kind: "already_paid" };
   try {
     const price = await client.getPrice(cfg.priceId);
     const purchaseId = await createPendingPurchase({
-      organizationId: ref.organizationId,
+      organizationId: account.organizationId,
       reportRequestId: ctx.reportRequestId,
       priceId: price.id,
       amountCents: price.amountCents,
@@ -75,15 +78,15 @@ export async function startCheckout(
     });
     const session = await client.createCheckoutSession({
       purchaseId,
-      organizationId: ref.organizationId,
+      organizationId: account.organizationId,
       reportRequestId: ctx.reportRequestId,
       priceId: price.id,
-      customerEmail: ctx.email,
+      customerEmail: account.email,
       locale,
       successUrl: urls.success,
       cancelUrl: urls.cancel,
     });
-    await attachCheckoutSession(ref.organizationId, purchaseId, session.id);
+    await attachCheckoutSession(account.organizationId, purchaseId, session.id);
     log.info("checkout.started", { purchaseId });
     return { kind: "redirect", url: session.url };
   } catch (error) {

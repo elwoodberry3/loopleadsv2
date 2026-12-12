@@ -42,7 +42,7 @@ async function fillLocation(page: Page) {
   await expect(heading(page, "Where are you based?")).toBeVisible();
   await page.getByLabel("City").fill("Frisco");
   await page.getByLabel("State").selectOption("TX");
-  await page.getByLabel("ZIP code").fill("75034");
+  await page.getByLabel("ZIP code").fill(randomZip());
 }
 
 async function chooseCategory(page: Page) {
@@ -64,13 +64,35 @@ async function noSidewaysScroll(page: Page) {
 }
 
 /** The results page, after the scan; the progress page reloads itself until then. */
+/**
+ * After the calculator: create the account with the code sent to the landing-form email
+ * (test sign-in mode accepts 000000), then the report shows in the account.
+ */
 async function expectReport(page: Page) {
+  await expect(
+    page.getByRole("heading", {
+      name: "Create your account to see your report",
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/We'll send a 6-digit code to e•••@example\.test/),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Send my code" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Check your email" }),
+  ).toBeVisible();
+  await page.getByLabel("6-digit code").fill("000000");
+  await page.getByRole("button", { name: "Sign in" }).click();
   await expect(
     page.getByRole("heading", {
       name: "Example Heating & Air: local visibility check",
     }),
   ).toBeVisible({ timeout: 30_000 });
+  await expect(page).toHaveURL(/\/account\/reports\/[0-9a-f-]{36}$/);
 }
+
+/** A fresh ZIP per run keeps each submission a distinct business (monthly free limit). */
+const randomZip = () => String(10000 + Math.floor(Math.random() * 89999));
 
 test.describe("calculator", () => {
   for (const width of [360, 1280]) {
@@ -152,7 +174,7 @@ test.describe("calculator", () => {
     await next(page).click();
     await expect(page.getByText("Enter a 5-digit ZIP code.")).toBeVisible();
     await expect(page.getByLabel("State")).toHaveValue("TX");
-    await page.getByLabel("ZIP code").fill("75034");
+    await page.getByLabel("ZIP code").fill(randomZip());
     await next(page).click();
 
     await chooseCategory(page);
@@ -249,6 +271,42 @@ test.describe("calculator", () => {
     await expectReport(page);
     await expect(page).toHaveTitle(/LoopLeads/);
     await expectNoSeriousA11yViolations(page);
+  });
+
+  test("a report is visible only to its own account", async ({ page }) => {
+    await startCalculator(page);
+    await fillBusiness(page);
+    await next(page).click();
+    await fillLocation(page);
+    await next(page).click();
+    await chooseCategory(page);
+    await next(page).click();
+    await page.getByRole("button", { name: "Request my report" }).click();
+    await expectReport(page);
+    const reportUrl = page.url();
+
+    // The account page lists it.
+    await page.goto("/account");
+    await expect(
+      page.getByRole("link", { name: /Example Heating & Air/ }),
+    ).toBeVisible();
+
+    // Someone else signs in: the same address is "not found".
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await page
+      .getByLabel("Email")
+      .fill(`e2e-other-${randomUUID()}@example.test`);
+    await page.getByRole("button", { name: "Email me a code" }).click();
+    await page.getByLabel("6-digit code").fill("000000");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(
+      page.getByRole("heading", { name: "You're signed in" }),
+    ).toBeVisible();
+    await page.goto(reportUrl);
+    await expect(
+      page.getByRole("heading", { name: "Page not found" }),
+    ).toBeVisible();
+    await expect(page.getByText("Example Heating & Air")).toHaveCount(0);
   });
 
   test("works in Spanish", async ({ page }) => {

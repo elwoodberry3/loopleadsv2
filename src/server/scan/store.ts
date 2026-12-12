@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, type SQL } from "drizzle-orm";
 import {
   BASELINE_SCHEMA_VERSION,
   baselineReportSchema,
@@ -155,24 +155,50 @@ export type SessionReport =
   | { state: "none" }
   | {
       state: "queued" | "running" | "failed";
+      reportRequestId: string;
       scanRunId: string;
       steps: StepState[];
       attempts: number;
       lockedUntil: Date | null;
     }
-  | { state: "ready"; report: BaselineReport };
+  | { state: "ready"; reportRequestId: string; report: BaselineReport };
 
 const stepsSchema = z.array(stepStateSchema);
 
 /** The baseline report (or its progress) for the request an intake session created. */
-export async function loadSessionReport(
+export function loadSessionReport(
   organizationId: string,
   sessionId: string,
+): Promise<SessionReport> {
+  return loadBaselineReport(
+    organizationId,
+    eq(tables.reportRequest.idempotencyKey, `intake:${sessionId}`),
+  );
+}
+
+/**
+ * One report request's baseline report, read inside the organization: a request that
+ * belongs to another organization is invisible here (row-level security) and reads "none".
+ */
+export function loadReportById(
+  organizationId: string,
+  reportRequestId: string,
+): Promise<SessionReport> {
+  return loadBaselineReport(
+    organizationId,
+    eq(tables.reportRequest.id, reportRequestId),
+  );
+}
+
+async function loadBaselineReport(
+  organizationId: string,
+  which: SQL,
 ): Promise<SessionReport> {
   return withOrg(organizationId, async (tx) => {
     const [run] = await tx
       .select({
         id: tables.scanRun.id,
+        reportRequestId: tables.reportRequest.id,
         status: tables.scanRun.status,
         steps: tables.scanRun.steps,
         attempts: tables.scanRun.attempts,
@@ -183,12 +209,7 @@ export async function loadSessionReport(
         tables.reportRequest,
         eq(tables.reportRequest.id, tables.scanRun.reportRequestId),
       )
-      .where(
-        and(
-          eq(tables.reportRequest.idempotencyKey, `intake:${sessionId}`),
-          eq(tables.scanRun.kind, "baseline"),
-        ),
-      )
+      .where(and(which, eq(tables.scanRun.kind, "baseline")))
       .orderBy(desc(tables.scanRun.createdAt))
       .limit(1);
     if (!run) return { state: "none" };
@@ -198,7 +219,12 @@ export async function loadSessionReport(
         .from(tables.reportSnapshot)
         .where(eq(tables.reportSnapshot.scanRunId, run.id));
       const report = baselineReportSchema.safeParse(snap?.payload);
-      if (report.success) return { state: "ready", report: report.data };
+      if (report.success)
+        return {
+          state: "ready",
+          reportRequestId: run.reportRequestId,
+          report: report.data,
+        };
     }
     const steps = stepsSchema.safeParse(run.steps);
     return {
@@ -208,6 +234,7 @@ export async function loadSessionReport(
           : run.status === "queued"
             ? "queued"
             : "running",
+      reportRequestId: run.reportRequestId,
       scanRunId: run.id,
       steps: steps.success ? steps.data : [],
       attempts: run.attempts,

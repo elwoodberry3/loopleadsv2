@@ -18,6 +18,7 @@ import {
   supabaseAuthConfig,
 } from "@/server/config";
 import { log } from "@/server/log";
+import { queueReportReadyEmails } from "@/server/reports/notify-store";
 import {
   hmacKey,
   signValue,
@@ -111,6 +112,8 @@ export type SignedIn = {
   organizationId: string;
   created: boolean;
   welcomeEventId: string | null;
+  /** Outbox events to deliver now: the welcome email and any "report ready" emails. */
+  notifyEventIds: string[];
 };
 
 /** Step 2: check the code; on success link the verified identity to its account. */
@@ -161,7 +164,19 @@ export async function verifySignInCode(input: {
     userId: account.userId,
     created: account.created,
   });
-  return { ok: true, signedIn: { session: verified.session, ...account } };
+  // Reports that finished before the account existed get their email now (once each).
+  const reportReady = await queueReportReadyEmails(
+    account.organizationId,
+    input.origin,
+  );
+  const notifyEventIds = [
+    ...(account.welcomeEventId ? [account.welcomeEventId] : []),
+    ...reportReady,
+  ];
+  return {
+    ok: true,
+    signedIn: { session: verified.session, ...account, notifyEventIds },
+  };
 }
 
 export type Account = {

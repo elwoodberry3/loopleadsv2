@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
@@ -9,7 +9,9 @@ import { buttonClass } from "@/components/ui/button";
 import { SiteHeader } from "@/components/ui/site-header";
 import { COOKIES } from "@/contracts/cookies";
 import { LOCALE_FIELD, type Locale } from "@/contracts/locale";
-import { getPathname } from "@/i18n/navigation";
+import { getPathname, Link } from "@/i18n/navigation";
+import { reportPath } from "@/contracts/auth";
+import { listAccountReports } from "@/use-cases/reports/view";
 import { currentAccount } from "@/use-cases/accounts/auth";
 import { isFunnelEnabled } from "@/use-cases/funnel";
 import { availableLocales, isLocaleAvailable } from "@/use-cases/locale";
@@ -21,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("metaTitle"), robots: { index: false } };
 }
 
-/** Signed-in home. S1: who is signed in and sign out; reports arrive in S2 and S6. */
+/** Signed-in home: who is signed in, their free reports, sign out. The library is S6. */
 export default async function AccountPage({
   params,
 }: PageProps<"/[locale]/account">) {
@@ -39,7 +41,11 @@ export default async function AccountPage({
         ? `/api/auth/refresh?next=/account&locale=${locale}`
         : `${getPathname({ href: "/sign-in", locale })}?next=/account`,
     );
-  const t = await getTranslations("account");
+  const [t, format, reports] = await Promise.all([
+    getTranslations("account"),
+    getFormatter(),
+    listAccountReports(state.account.organizationId),
+  ]);
   return (
     <>
       <SiteHeader path="/account" locales={availableLocales()} />
@@ -51,7 +57,37 @@ export default async function AccountPage({
               {state.account.email}
             </dd>
           </dl>
-          <p className="mt-5 text-slate-500">{t("reportsSoon")}</p>
+          <h2 className="mt-6 font-display text-lg font-bold text-navy-900">
+            {t("reportsTitle")}
+          </h2>
+          {reports.length ? (
+            <ul className="mt-3 flex flex-col gap-3">
+              {reports.map((r) => (
+                <li key={r.id}>
+                  <Link
+                    href={reportPath(r.id)}
+                    className="block rounded-xl border border-neutral-200 p-4 hover:border-slate-500"
+                  >
+                    <span className="block font-semibold text-navy-900">
+                      {r.businessName}
+                    </span>
+                    <span className="mt-1 block text-sm text-slate-500">
+                      {t("reportMeta", {
+                        city: r.city,
+                        region: r.region,
+                        date: format.dateTime(r.createdAt, {
+                          dateStyle: "medium",
+                        }),
+                        status: t(`reportStatus.${r.status}`),
+                      })}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-slate-500">{t("noReports")}</p>
+          )}
           <form action={signOutAction} className="mt-6">
             <input type="hidden" name={LOCALE_FIELD} value={locale} />
             <button type="submit" className={buttonClass("secondary")}>

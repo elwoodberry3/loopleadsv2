@@ -108,6 +108,13 @@ export async function submitCalculatorAction(
         );
       redirect(checkPath(locale));
     }
+    case "existing_report":
+      redirect(
+        getPathname({
+          href: `/account/reports/${result.reportRequestId}`,
+          locale,
+        }),
+      );
     case "go":
       redirect(checkPath(locale, result.step));
     case "gone":

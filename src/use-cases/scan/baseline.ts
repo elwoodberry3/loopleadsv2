@@ -23,6 +23,9 @@ import {
   type WebsiteInspection,
 } from "@/integrations/website/inspect";
 import { log } from "@/server/log";
+import { queueReportReadyEmails } from "@/server/reports/notify-store";
+import { siteOriginFromEnv } from "@/use-cases/checkout/urls";
+import { drainOutbox } from "@/use-cases/outbox/drain";
 import {
   claimScanRuns,
   completeScan,
@@ -312,6 +315,8 @@ async function processOne(
           }`,
       ),
     });
+    // Tell the customer, if they already have an account (otherwise at sign-up).
+    await notifyReportReady(job.organizationId);
     return "completed" as const;
   } catch (error) {
     log.error("scan.failed", {
@@ -359,3 +364,16 @@ export async function processScanRuns(
 }
 
 export { BASELINE_STEPS };
+
+async function notifyReportReady(organizationId: string): Promise<void> {
+  try {
+    const ids = await queueReportReadyEmails(
+      organizationId,
+      siteOriginFromEnv(),
+    );
+    if (ids.length) await drainOutbox({ ids });
+  } catch (error) {
+    // The report is ready either way; a missed email never fails the scan.
+    log.error("scan.notify_failed", { error });
+  }
+}

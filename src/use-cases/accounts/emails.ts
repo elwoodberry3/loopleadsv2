@@ -22,3 +22,26 @@ export function welcomeEmail(locale: "en" | "es", origin: string) {
   });
   return { subject: t("subject"), html, text };
 }
+
+/** "Your report is ready": links to the report page, which asks for sign-in (CR 14.1). */
+export function reportReadyEmail(
+  locale: "en" | "es",
+  origin: string,
+  reportRequestId: string,
+  businessName: string,
+) {
+  const t = createTranslator({
+    locale,
+    messages: MESSAGES[locale],
+    namespace: "email.reportReady",
+  });
+  const path = `${locale === "en" ? "" : `/${locale}`}/account/reports/${reportRequestId}`;
+  const { html, text } = renderSimpleEmail({
+    lang: locale,
+    heading: t("heading", { business: businessName }),
+    paragraphs: [t("body1"), t("body2")],
+    button: { label: t("button"), url: `${origin}${path}` },
+    footer: t("footer"),
+  });
+  return { subject: t("subject", { business: businessName }), html, text };
+}

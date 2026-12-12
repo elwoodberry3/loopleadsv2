@@ -1,22 +1,23 @@
 import type { Metadata } from "next";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { after, connection } from "next/server";
 import {
   saveCalculatorStepAction,
   submitCalculatorAction,
 } from "@/app/actions/calculator";
 import { ReviewSubmit } from "@/components/calculator/review";
+import { sendFunnelCodeAction } from "@/app/actions/auth";
+import { currentAccount } from "@/use-cases/accounts/auth";
 import {
-  BaselineFailed,
-  BaselineProgress,
-  BaselineResults,
-  type CheckoutView,
-} from "@/components/report/baseline";
-import { startCheckoutAction } from "@/app/actions/checkout";
-import { getPurchaseState } from "@/use-cases/checkout/checkout";
-import { parseCheckoutReturn } from "@/use-cases/checkout/urls";
+  maskEmail,
+  parseSignInError,
+  reportPath,
+  type SignInError,
+} from "@/contracts/auth";
+import { LOCALE_FIELD } from "@/contracts/locale";
+import { getPathname } from "@/i18n/navigation";
 import { StepForm, type StepFormCopy } from "@/components/calculator/step-form";
 import { Stepper } from "@/components/calculator/stepper";
 import {
@@ -40,10 +41,7 @@ import type { Locale } from "@/contracts/locale";
 import { US_STATES } from "@/contracts/us-states";
 import { Link } from "@/i18n/navigation";
 import { isFunnelEnabled } from "@/use-cases/funnel";
-import {
-  getCalculatorView,
-  type CalculatorView,
-} from "@/use-cases/intake/calculator";
+import { getCalculatorView } from "@/use-cases/intake/calculator";
 import { availableLocales, isLocaleAvailable } from "@/use-cases/locale";
 import { processScanRuns } from "@/use-cases/scan/baseline";
 import { providersFor } from "@/use-cases/scan/providers";
@@ -54,9 +52,6 @@ export const instant = false;
 
 // A free scan runs inside after() on this route (submit, or a stalled-run restart).
 export const maxDuration = 120;
-
-/** Paid deep report price (ADR-0009). Display only; Stripe holds the charged price. */
-const DEEP_REPORT_PRICE_CENTS = 7999;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
@@ -95,13 +90,30 @@ export default async function CheckPage({
       after(() =>
         processScanRuns(providersFor, { ids: [kick] }).then(() => undefined),
       );
-    const state = await getPurchaseState(token);
-    const checkout: CheckoutView = {
-      ...state,
-      returned: parseCheckoutReturn((await searchParams).checkout),
-      action: startCheckoutAction,
-    };
-    return <ReportPage locale={locale} view={view} checkout={checkout} />;
+    if (view.report.state === "none")
+      return <StatusPage locale={locale} state="submitted" />;
+    // The report lives in the account (ADR-0010): owners go to it, others sign up first.
+    const jar = await cookies();
+    const signedIn = await currentAccount({
+      access: jar.get(COOKIES.authAccess)?.value,
+      refresh: jar.get(COOKIES.authRefresh)?.value,
+    });
+    if (signedIn.state === "refresh")
+      redirect(`/api/auth/refresh?next=/check&locale=${locale}`);
+    if (
+      signedIn.state === "signed_in" &&
+      signedIn.account.organizationId === view.organizationId
+    )
+      redirect(
+        getPathname({ href: reportPath(view.report.reportRequestId), locale }),
+      );
+    return (
+      <ClaimPage
+        locale={locale}
+        email={view.email}
+        error={parseSignInError((await searchParams).error)}
+      />
+    );
   }
   if (view.state !== "active")
     return <StatusPage locale={locale} state={view.state} />;
@@ -286,44 +298,64 @@ function reviewSections(p: {
   ];
 }
 
-async function ReportPage({
+/** "Create your account to see your report": the code goes to the landing-form email. */
+async function ClaimPage({
   locale,
-  view,
-  checkout,
+  email,
+  error,
 }: {
   locale: Locale;
-  view: Extract<CalculatorView, { state: "submitted" }>;
-  checkout: CheckoutView;
+  email: string | null;
+  error: SignInError | null;
 }) {
-  const r = view.report;
-  if (r.state === "none")
-    return <StatusPage locale={locale} state="submitted" />;
-  let body;
-  if (r.state === "ready") {
-    const [tCategory, format] = await Promise.all([
-      getTranslations({ locale, namespace: "categories" }),
-      getFormatter({ locale }),
-    ]);
-    const slug = r.report.business.categorySlug;
-    body = (
-      <BaselineResults
-        locale={locale}
-        report={r.report}
-        categoryLabel={tCategory.has(slug) ? tCategory(slug) : slug}
-        price={format.number(DEEP_REPORT_PRICE_CENTS / 100, {
-          style: "currency",
-          currency: "USD",
-        })}
-        checkout={checkout}
-      />
-    );
-  } else if (r.state === "failed") body = <BaselineFailed locale={locale} />;
-  else body = <BaselineProgress locale={locale} steps={r.steps} />;
+  const [t, tAuth] = await Promise.all([
+    getTranslations({ locale, namespace: "check.claim" }),
+    getTranslations({ locale, namespace: "auth" }),
+  ]);
   return (
     <>
       <SiteHeader path="/check" locales={availableLocales()} />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-20 sm:px-6">
-        {body}
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-20 sm:px-6">
+        <Card className="motion-rise mt-6 p-6 sm:p-10">
+          <p className="text-sm font-semibold text-orange-700">
+            {t("eyebrow")}
+          </p>
+          <h1 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-navy-900 sm:text-3xl">
+            {t("title")}
+          </h1>
+          <p className="mt-3 text-slate-500">{t("body")}</p>
+          {error ? (
+            <p
+              role="alert"
+              className="mt-5 rounded-xl border border-bad-700 p-3 text-sm text-bad-700"
+            >
+              {tAuth(`errors.${error}`)}
+            </p>
+          ) : null}
+          {email ? (
+            <form action={sendFunnelCodeAction} className="mt-6">
+              <input type="hidden" name={LOCALE_FIELD} value={locale} />
+              <p className="text-navy-900">
+                {t("sendTo", { email: maskEmail(email) })}
+              </p>
+              <button
+                type="submit"
+                className={`${buttonClass("primary")} mt-4 w-full sm:w-auto`}
+              >
+                {t("send")}
+              </button>
+            </form>
+          ) : null}
+          <p className="mt-4 text-sm text-slate-500">{t("noPassword")}</p>
+          <p className="mt-2 text-sm">
+            <Link
+              href="/"
+              className="text-slate-500 underline underline-offset-4"
+            >
+              {t("startOver")}
+            </Link>
+          </p>
+        </Card>
       </main>
     </>
   );
