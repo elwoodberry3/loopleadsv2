@@ -459,6 +459,30 @@
       "body2": "Inicie sesión con su correo para verlo. Le enviaremos un código de un solo uso; no hay contraseña.",
       "button": "Ver su informe",
       "footer": "Recibe este correo porque pidió un informe en LoopLeads. Este correo no lleva archivos adjuntos; su informe solo está en su cuenta."
+    },
+    "deepStarted": {
+      "subject": "Estamos creando su informe completo de LoopLeads para {business}",
+      "heading": "Pago recibido: estamos creando su informe completo para {business}",
+      "body1": "Gracias por su compra. Ahora estamos preguntando a los asistentes de IA sobre su negocio y su competencia. Suele tardar unos 15 minutos.",
+      "body2": "Le escribiremos de nuevo cuando esté listo en su cuenta de LoopLeads. Si no podemos entregarlo en 24 horas, le reembolsaremos el total automáticamente.",
+      "button": "Ver el avance",
+      "footer": "Recibe este correo porque compró un informe completo en LoopLeads. Stripe le envía el recibo de pago por separado."
+    },
+    "deepReady": {
+      "subject": "Su informe completo de LoopLeads para {business} está listo",
+      "heading": "Su informe completo para {business} está listo",
+      "body1": "Su informe completo de visibilidad en IA, con su plan de acción y su PDF, está en su cuenta de LoopLeads.",
+      "body2": "Inicie sesión con su correo para verlo. Le enviaremos un código de un solo uso; no hay contraseña.",
+      "button": "Ver su informe completo",
+      "footer": "Recibe este correo porque compró un informe completo en LoopLeads. Este correo no tiene adjuntos; su informe solo está en su cuenta."
+    },
+    "deepRefunded": {
+      "subject": "Le reembolsamos su informe completo de LoopLeads para {business}",
+      "heading": "No pudimos entregar su informe completo para {business}, así que le reembolsamos",
+      "body1": "Su informe completo no estuvo listo en 24 horas, así que pedimos a Stripe que le reembolse el total. Los reembolsos suelen llegar a su tarjeta en 5 a 10 días hábiles.",
+      "body2": "Su informe gratuito sigue en su cuenta. Responda a este correo si tiene preguntas.",
+      "button": "Ir a su informe",
+      "footer": "Recibe este correo porque compró un informe completo en LoopLeads."
     }
   },
   "reportPage": {
@@ -617,13 +641,15 @@
     "sources": "Fuentes: {sources}",
     "status": {
       "waitingTitle": "Pago recibido",
-      "waitingBody": "Su informe completo se creará aquí. Lo empezaremos en breve.",
+      "waitingBody": "Su informe completo se creará aquí. Empezará en breve.",
       "runningTitle": "Creando su informe completo",
       "runningBody": "{done} de {total} respuestas de IA obtenidas hasta ahora. Tarda unos 10 a 15 minutos y no necesita dejar esta página abierta.",
       "planning": "Empezando: revisando Google y su sitio web.",
       "failedTitle": "Aún no pudimos terminar su informe completo",
       "failedBody": "Algo salió mal al crearlo. Registramos el problema.",
-      "refresh": "Actualizar"
+      "refresh": "Actualizar",
+      "refundedTitle": "Le reembolsamos su informe completo",
+      "refundedBody": "No pudimos entregar su informe completo en 24 horas, así que le reembolsamos el total. Su informe gratuito está abajo."
     },
     "freeBelow": "Su informe gratuito",
     "pdfName": "informe completo",

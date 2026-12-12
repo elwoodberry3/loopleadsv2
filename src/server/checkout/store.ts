@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { recordStripeEvent, tables, withOrg } from "@/server/db";
 
 type Tx = Parameters<Parameters<typeof withOrg>[1]>[0];
@@ -129,6 +129,8 @@ export async function applyPaid(
     paymentIntentId: string | null;
     amountCents: number | null;
     currency: string | null;
+    /** Site origin for the email's link to the report page. */
+    origin: string;
   },
 ): Promise<ApplyResult> {
   return withOrg(args.organizationId, async (tx) => {
@@ -150,16 +152,39 @@ export async function applyPaid(
       args.currency?.toLowerCase() !== p.currency.toLowerCase()
     )
       return "amount_mismatch";
+    // The deep scan starts now (S5): it takes the free report's data mode and the $15
+    // ceiling (D11), so the deep worker may claim it at once.
+    const [baseline] = await tx
+      .select({ dataMode: tables.scanRun.dataMode })
+      .from(tables.scanRun)
+      .where(
+        and(
+          eq(tables.scanRun.reportRequestId, p.reportRequestId),
+          eq(tables.scanRun.kind, "baseline"),
+        ),
+      )
+      .limit(1);
     const [scan] = await tx
       .insert(tables.scanRun)
       .values({
         organizationId: args.organizationId,
         reportRequestId: p.reportRequestId,
         provider: "deep",
-        dataMode: "live",
+        dataMode: baseline?.dataMode ?? "live",
         kind: "deep",
+        budgetUsd: DEEP_CEILING_USD,
       })
       .returning({ id: tables.scanRun.id });
+    await tx
+      .insert(tables.integrationEvent)
+      .values({
+        organizationId: args.organizationId,
+        provider: "resend",
+        kind: "resend.email.deep_started",
+        dedupeKey: `resend.deep_started:${p.id}`,
+        payload: { reportRequestId: p.reportRequestId, origin: args.origin },
+      })
+      .onConflictDoNothing({ target: tables.integrationEvent.dedupeKey });
     const now = new Date();
     await tx
       .update(tables.purchase)
@@ -224,4 +249,128 @@ export async function applyRefund(
       .returning({ id: tables.purchase.id });
     return updated.length ? "applied" : "unknown_purchase";
   });
+}
+
+/** Paid deep report ceiling (D11, APPROVED 2026-12-10). */
+export const DEEP_CEILING_USD = 15;
+
+/** The deep run of a paid purchase, for starting the job right after the webhook. */
+export async function paidDeepRun(
+  organizationId: string,
+  purchaseId: string,
+): Promise<string | null> {
+  const rows = await withOrg(organizationId, (tx) =>
+    tx
+      .select({ run: tables.purchase.deepScanRunId })
+      .from(tables.purchase)
+      .where(
+        and(
+          eq(tables.purchase.id, purchaseId),
+          eq(tables.purchase.status, "paid"),
+        ),
+      ),
+  );
+  return rows[0]?.run ?? null;
+}
+
+/**
+ * The 24-hour promise was missed (S5): marks the refund requested once, stops the deep
+ * scan, and queues the Stripe refund and the customer email through the outbox. Returns
+ * the outbox event ids to deliver now, or [] if a refund was already requested.
+ */
+export async function requestDeliveryRefund(args: {
+  organizationId: string;
+  purchaseId: string;
+  reportRequestId: string;
+  origin: string;
+}): Promise<string[]> {
+  return withOrg(args.organizationId, async (tx) => {
+    const now = new Date();
+    const [p] = await tx
+      .update(tables.purchase)
+      .set({ refundRequestedAt: now, updatedAt: now })
+      .where(
+        and(
+          eq(tables.purchase.id, args.purchaseId),
+          eq(tables.purchase.status, "paid"),
+          isNull(tables.purchase.refundRequestedAt),
+        ),
+      )
+      .returning({ run: tables.purchase.deepScanRunId });
+    if (!p) return [];
+    if (p.run)
+      await tx
+        .update(tables.scanRun)
+        .set({
+          status: "failed",
+          errorCode: "refunded",
+          lockedUntil: null,
+          finishedAt: now,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(tables.scanRun.id, p.run),
+            inArray(tables.scanRun.status, ["queued", "running", "failed"]),
+          ),
+        );
+    const events = await tx
+      .insert(tables.integrationEvent)
+      .values([
+        {
+          organizationId: args.organizationId,
+          provider: "stripe",
+          kind: "stripe.refund.create",
+          dedupeKey: `stripe.refund:${args.purchaseId}`,
+          payload: { purchaseId: args.purchaseId },
+        },
+        {
+          organizationId: args.organizationId,
+          provider: "resend",
+          kind: "resend.email.deep_refunded",
+          dedupeKey: `resend.deep_refunded:${args.purchaseId}`,
+          payload: {
+            reportRequestId: args.reportRequestId,
+            origin: args.origin,
+          },
+        },
+      ])
+      .onConflictDoNothing({ target: tables.integrationEvent.dedupeKey })
+      .returning({ id: tables.integrationEvent.id });
+    return events.map((e) => e.id);
+  });
+}
+
+/** What the refund call needs, read at send time. */
+export async function loadPurchaseForRefund(
+  organizationId: string,
+  purchaseId: string,
+) {
+  const rows = await withOrg(organizationId, (tx) =>
+    tx
+      .select({
+        id: tables.purchase.id,
+        status: tables.purchase.status,
+        reportRequestId: tables.purchase.reportRequestId,
+        paymentIntentId: tables.purchase.stripePaymentIntentId,
+        refundRequestedAt: tables.purchase.refundRequestedAt,
+        stripeRefundId: tables.purchase.stripeRefundId,
+      })
+      .from(tables.purchase)
+      .where(eq(tables.purchase.id, purchaseId)),
+  );
+  return rows[0] ?? null;
+}
+
+export async function saveStripeRefundId(
+  organizationId: string,
+  purchaseId: string,
+  refundId: string,
+): Promise<void> {
+  await withOrg(organizationId, (tx) =>
+    tx
+      .update(tables.purchase)
+      .set({ stripeRefundId: refundId, updatedAt: new Date() })
+      .where(eq(tables.purchase.id, purchaseId)),
+  );
 }

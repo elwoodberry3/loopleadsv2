@@ -19,7 +19,10 @@ import {
   markReportFileStored,
   type ClaimedReportFile,
 } from "@/server/reports/file-store";
-import { queueReportReadyEmails } from "@/server/reports/notify-store";
+import {
+  queueDeepReadyEmails,
+  queueReportReadyEmails,
+} from "@/server/reports/notify-store";
 import { sha256Bytes } from "@/server/security/crypto";
 import { jobOriginFromEnv, siteOriginFromEnv } from "@/use-cases/checkout/urls";
 import { drainOutbox } from "@/use-cases/outbox/drain";
@@ -182,10 +185,11 @@ export async function processReportFiles(
 
 async function notifyReportReady(organizationId: string): Promise<void> {
   try {
-    const ids = await queueReportReadyEmails(
-      organizationId,
-      siteOriginFromEnv(),
-    );
+    const origin = siteOriginFromEnv();
+    const ids = [
+      ...(await queueReportReadyEmails(organizationId, origin)),
+      ...(await queueDeepReadyEmails(organizationId, origin)),
+    ];
     if (ids.length) await drainOutbox({ ids });
   } catch (error) {
     // The PDF is stored either way; a missed email never fails the job.

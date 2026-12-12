@@ -305,6 +305,19 @@ export async function completeDeepScan(args: {
   const report = deepReportSchema.parse(args.report);
   const now = new Date();
   return withOrg(args.organizationId, async (tx) => {
+    // Only the worker holding a live run may finish it: a run stopped for a refund
+    // (S5) never gets a snapshot afterwards.
+    const [held] = await tx
+      .update(tables.scanRun)
+      .set({ updatedAt: now })
+      .where(
+        and(
+          eq(tables.scanRun.id, args.scanRunId),
+          eq(tables.scanRun.status, "running"),
+        ),
+      )
+      .returning({ id: tables.scanRun.id });
+    if (!held) throw new Error("run_not_running");
     const [snapshot] = await tx
       .insert(tables.reportSnapshot)
       .values({
@@ -338,7 +351,7 @@ export async function completeDeepScan(args: {
 export type DeepState =
   | { state: "none" }
   | {
-      state: "waiting" | "running" | "failed";
+      state: "waiting" | "running" | "failed" | "refunded";
       scanRunId: string;
       done: number;
       total: number;
@@ -364,6 +377,7 @@ export async function loadDeepState(
         budgetUsd: tables.scanRun.budgetUsd,
         lockedUntil: tables.scanRun.lockedUntil,
         attempts: tables.scanRun.attempts,
+        errorCode: tables.scanRun.errorCode,
       })
       .from(tables.scanRun)
       .where(
@@ -395,11 +409,13 @@ export async function loadDeepState(
     const pending = counts.find((r) => r.status === "pending")?.n ?? 0;
     return {
       state:
-        run.status === "failed"
-          ? "failed"
-          : run.budgetUsd === null
-            ? "waiting"
-            : "running",
+        run.status === "failed" && run.errorCode === "refunded"
+          ? "refunded"
+          : run.status === "failed"
+            ? "failed"
+            : run.budgetUsd === null
+              ? "waiting"
+              : "running",
       scanRunId: run.id,
       done: total - pending,
       total,

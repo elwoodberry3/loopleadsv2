@@ -315,6 +315,8 @@ describe("Stripe checkout (test mode)", () => {
     expect(await receiveStripeWebhook(payload, good, client)).toEqual({
       status: 200,
       body: { received: true, result: "ignored" },
+      // Nothing was paid, so no deep scan to start.
+      paid: [],
     });
     expect(await receiveStripeWebhook(payload, good, client)).toMatchObject({
       body: { result: "duplicate_event" },

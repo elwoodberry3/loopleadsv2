@@ -19,6 +19,7 @@ import {
   WORST_CASE_PER_ANSWER,
 } from "@/domain/deep/cost";
 import { buildDeepQuestions, coreServices } from "@/domain/deep/questions";
+import { watchdogAction } from "@/use-cases/scan/deep-watchdog";
 
 const NOW = new Date("2026-12-12T18:00:00Z");
 
@@ -311,5 +312,87 @@ describe("deep report assembly", () => {
       ["AC repair", "furnace repair", "AC installation"],
     );
     expect(r.actions.every((a) => a.basis.length > 0)).toBe(true);
+  });
+});
+
+describe("hourly paid-delivery check (S5)", () => {
+  const now = new Date("2026-12-13T12:00:00Z");
+  const base = {
+    purchaseId: "p",
+    organizationId: "o",
+    reportRequestId: "r",
+    scanRunId: "s",
+    hasSnapshot: false,
+  };
+  const hoursAgo = (h: number) => new Date(now.getTime() - h * 3_600_000);
+  it("refunds at 24 hours, restarts what nothing holds, waits for a live worker", () => {
+    expect(
+      watchdogAction(
+        {
+          ...base,
+          paidAt: hoursAgo(24),
+          runStatus: "running",
+          lockedUntil: now,
+        },
+        now,
+      ),
+    ).toBe("refund");
+    expect(
+      watchdogAction(
+        {
+          ...base,
+          paidAt: hoursAgo(2),
+          runStatus: "failed",
+          lockedUntil: null,
+        },
+        now,
+      ),
+    ).toBe("restart");
+    expect(
+      watchdogAction(
+        {
+          ...base,
+          paidAt: hoursAgo(2),
+          runStatus: "running",
+          lockedUntil: hoursAgo(1),
+        },
+        now,
+      ),
+    ).toBe("restart");
+    expect(
+      watchdogAction(
+        {
+          ...base,
+          paidAt: hoursAgo(2),
+          runStatus: "running",
+          lockedUntil: new Date(now.getTime() + 60_000),
+        },
+        now,
+      ),
+    ).toBe("wait");
+    expect(
+      watchdogAction(
+        {
+          ...base,
+          paidAt: hoursAgo(2),
+          runStatus: "complete",
+          lockedUntil: null,
+          hasSnapshot: true,
+        },
+        now,
+      ),
+    ).toBe("pdf");
+    expect(
+      watchdogAction(
+        {
+          ...base,
+          paidAt: hoursAgo(1),
+          runStatus: null,
+          scanRunId: null,
+          lockedUntil: null,
+        },
+        now,
+      ),
+    ).toBe("restart");
   });
 });

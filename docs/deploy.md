@@ -169,3 +169,18 @@ approval.
   (spike round 2: about $0.03 to $0.04 per Gemini answer at list price, 240 Gemini answers).
 - Logs: `deep.planned`, `deep.chunk`, `deep.budget_reached`, `deep.completed`, `deep.failed`.
 
+## Paid delivery (S5)
+
+- Migration 0010 (`purchase.refund_requested_at`, `purchase.stripe_refund_id`,
+  `app.undelivered_paid_reports`): run **DB migrate (staging)** from the PR branch first.
+- A verified `checkout.session.completed` now starts the deep scan by itself (no SQL or
+  workflow step) and queues a "we're building your full report" email.
+- Stripe key: add **Refunds: Write** to the restricted test key (keep the others). The webhook
+  endpoint must also send `charge.refunded`.
+- Vercel Cron runs `/api/cron/deep-watchdog` every hour on production (Pro plan). It needs
+  `CRON_SECRET`. On previews there is no cron: opening the report page restarts a stalled scan,
+  and the refund check can be run by calling the route with the cron secret.
+- Delivered = deep snapshot with its PDF stored. 24 hours after payment without that, the
+  check stops the scan, asks Stripe for a full refund (idempotency key `refund:<purchase id>`)
+  and emails the customer; Stripe's `charge.refunded` then marks the purchase refunded.
+

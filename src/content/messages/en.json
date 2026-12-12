@@ -459,6 +459,30 @@
       "body2": "Sign in with your email to see it. We'll send you a one-time code; there's no password.",
       "button": "View your report",
       "footer": "You're receiving this because you asked for a report on LoopLeads. This email has no attachment; your report is only in your account."
+    },
+    "deepStarted": {
+      "subject": "We're building your full LoopLeads report for {business}",
+      "heading": "Payment received: your full report for {business} is being built",
+      "body1": "Thanks for your purchase. We're asking AI assistants about your business and your competitors now. It usually takes about 15 minutes.",
+      "body2": "We'll email you again when it's ready in your LoopLeads account. If we can't deliver it within 24 hours, we'll refund you in full automatically.",
+      "button": "See its progress",
+      "footer": "You're receiving this because you bought a full report on LoopLeads. Stripe sends your payment receipt separately."
+    },
+    "deepReady": {
+      "subject": "Your full LoopLeads report for {business} is ready",
+      "heading": "Your full report for {business} is ready",
+      "body1": "Your full AI visibility report, with its action plan and PDF, is in your LoopLeads account.",
+      "body2": "Sign in with your email to see it. We'll send you a one-time code; there's no password.",
+      "button": "View your full report",
+      "footer": "You're receiving this because you bought a full report on LoopLeads. This email has no attachment; your report is only in your account."
+    },
+    "deepRefunded": {
+      "subject": "We've refunded your LoopLeads full report for {business}",
+      "heading": "We couldn't deliver your full report for {business}, so we've refunded you",
+      "body1": "Your full report wasn't ready within 24 hours, so we've asked Stripe to refund the full amount. Refunds usually reach your card in 5 to 10 business days.",
+      "body2": "Your free report stays in your account. Reply to this email if you have any questions.",
+      "button": "Go to your report",
+      "footer": "You're receiving this because you bought a full report on LoopLeads."
     }
   },
   "reportPage": {
@@ -617,13 +641,15 @@
     "sources": "Sources: {sources}",
     "status": {
       "waitingTitle": "Payment received",
-      "waitingBody": "Your full report will be built here. We'll start it shortly.",
+      "waitingBody": "Your full report will be built here. It starts shortly.",
       "runningTitle": "Building your full report",
       "runningBody": "{done} of {total} AI answers collected so far. It takes about 10 to 15 minutes, and this page doesn't need to stay open.",
       "planning": "Getting started: checking Google and your website.",
       "failedTitle": "We couldn't finish your full report yet",
       "failedBody": "Something went wrong while building it. We've logged the problem.",
-      "refresh": "Refresh"
+      "refresh": "Refresh",
+      "refundedTitle": "We've refunded your full report",
+      "refundedBody": "We couldn't deliver your full report within 24 hours, so we've refunded the full amount. Your free report is below."
     },
     "freeBelow": "Your free report",
     "pdfName": "full report",

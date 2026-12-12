@@ -411,26 +411,30 @@ export async function DeepStatus({
 }: {
   locale: Locale;
   state: {
-    state: "waiting" | "running" | "failed";
+    state: "waiting" | "running" | "failed" | "refunded";
     done: number;
     total: number;
   };
 }) {
   const t = await getTranslations({ locale, namespace: "deep.status" });
   const title =
-    state.state === "failed"
-      ? t("failedTitle")
-      : state.state === "waiting"
-        ? t("waitingTitle")
-        : t("runningTitle");
+    state.state === "refunded"
+      ? t("refundedTitle")
+      : state.state === "failed"
+        ? t("failedTitle")
+        : state.state === "waiting"
+          ? t("waitingTitle")
+          : t("runningTitle");
   const body =
-    state.state === "failed"
-      ? t("failedBody")
-      : state.state === "waiting"
-        ? t("waitingBody")
-        : state.total === 0
-          ? t("planning")
-          : t("runningBody", { done: state.done, total: state.total });
+    state.state === "refunded"
+      ? t("refundedBody")
+      : state.state === "failed"
+        ? t("failedBody")
+        : state.state === "waiting"
+          ? t("waitingBody")
+          : state.total === 0
+            ? t("planning")
+            : t("runningBody", { done: state.done, total: state.total });
   return (
     <Card
       className="mt-6 border-orange-500 p-6"
