@@ -113,29 +113,6 @@ export async function BaselineResults({
   const regionName =
     US_STATES.find((s) => s.code === business.region)?.name ?? business.region;
 
-  const detail = (c: BaselineCheck) => {
-    if (c.status === "not_checked")
-      return t(`reasons.${c.unavailableReason ?? "provider_error"}`);
-    const value =
-      c.id === "google_rating" && typeof c.value === "number"
-        ? format.number(c.value, { maximumFractionDigits: 1 })
-        : typeof c.value === "number"
-          ? format.number(c.value)
-          : "";
-    const min =
-      c.id === "google_rating"
-        ? format.number(GUIDANCE.minRating, { minimumFractionDigits: 1 })
-        : String(GUIDANCE.minReviews);
-    return t(`checks.${c.id}.${c.status}`, { value, min, city: business.city });
-  };
-
-  const groups = (["google_places", "business_website"] as const).map(
-    (source) => ({
-      source,
-      items: checks.filter((c) => c.source === source),
-    }),
-  );
-
   return (
     <div className="mt-6 flex flex-col gap-6">
       <Card className="motion-rise p-6 sm:p-10">
@@ -172,39 +149,7 @@ export async function BaselineResults({
         </p>
       </Card>
 
-      <Card className="p-6 sm:p-10">
-        <h2 className="font-display text-xl font-extrabold text-navy-900">
-          {t("checksTitle")}
-        </h2>
-        <p className="mt-1 text-slate-500">{t("checksIntro")}</p>
-        {groups.map((g) => (
-          <section key={g.source} className="mt-6">
-            <h3 className="text-sm font-semibold tracking-wide text-slate-500 uppercase">
-              {t(`groups.${g.source}`)}
-            </h3>
-            <ul className="mt-3 flex flex-col gap-3">
-              {g.items.map((c) => (
-                <li
-                  key={c.id}
-                  className="rounded-xl border border-neutral-200 p-4"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold text-navy-900">
-                      {t(`checks.${c.id}.title`)}
-                    </span>
-                    <span
-                      className={`rounded-full px-3 py-0.5 text-sm font-semibold ${STATUS_CLASS[c.status]}`}
-                    >
-                      {t(`status.${c.status}`)}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-slate-500">{detail(c)}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </Card>
+      <BaselineChecklist locale={locale} report={report} />
 
       <Card className="p-6 sm:p-10">
         <h2 className="font-display text-xl font-extrabold text-navy-900">
@@ -267,6 +212,77 @@ export async function BaselineResults({
 
       <p className="text-sm text-slate-500">{t("disclaimer")}</p>
     </div>
+  );
+}
+
+/** The free checklist card (also shown inside the deep report, from its rerun). */
+export async function BaselineChecklist({
+  locale,
+  report,
+}: {
+  locale: Locale;
+  report: BaselineReport;
+}) {
+  const [t, format] = await Promise.all([
+    getTranslations({ locale, namespace: "baseline" }),
+    getFormatter({ locale }),
+  ]);
+  const { business, checks } = report;
+  const detail = (c: BaselineCheck) => {
+    if (c.status === "not_checked")
+      return t(`reasons.${c.unavailableReason ?? "provider_error"}`);
+    const value =
+      c.id === "google_rating" && typeof c.value === "number"
+        ? format.number(c.value, { maximumFractionDigits: 1 })
+        : typeof c.value === "number"
+          ? format.number(c.value)
+          : "";
+    const min =
+      c.id === "google_rating"
+        ? format.number(GUIDANCE.minRating, { minimumFractionDigits: 1 })
+        : String(GUIDANCE.minReviews);
+    return t(`checks.${c.id}.${c.status}`, { value, min, city: business.city });
+  };
+  const groups = (["google_places", "business_website"] as const).map(
+    (source) => ({
+      source,
+      items: checks.filter((c) => c.source === source),
+    }),
+  );
+  return (
+    <Card className="p-6 sm:p-10">
+      <h2 className="font-display text-xl font-extrabold text-navy-900">
+        {t("checksTitle")}
+      </h2>
+      <p className="mt-1 text-slate-500">{t("checksIntro")}</p>
+      {groups.map((g) => (
+        <section key={g.source} className="mt-6">
+          <h3 className="text-sm font-semibold tracking-wide text-slate-500 uppercase">
+            {t(`groups.${g.source}`)}
+          </h3>
+          <ul className="mt-3 flex flex-col gap-3">
+            {g.items.map((c) => (
+              <li
+                key={c.id}
+                className="rounded-xl border border-neutral-200 p-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-navy-900">
+                    {t(`checks.${c.id}.title`)}
+                  </span>
+                  <span
+                    className={`rounded-full px-3 py-0.5 text-sm font-semibold ${STATUS_CLASS[c.status]}`}
+                  >
+                    {t(`status.${c.status}`)}
+                  </span>
+                </div>
+                <p className="mt-2 text-slate-500">{detail(c)}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </Card>
   );
 }
 

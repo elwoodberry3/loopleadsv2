@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { DeepReportBody } from "@/components/report/deep";
 import { ReportBody } from "@/components/report/report-body";
 import type { Locale } from "@/contracts/locale";
 import { isFunnelEnabled } from "@/use-cases/funnel";
@@ -37,7 +38,9 @@ export async function generateMetadata({
   if (!print) return { robots: { index: false } };
   const t = await getTranslations({ locale: print.locale, namespace: "pdf" });
   return {
-    title: t("metaTitle", { business: print.report.business.name }),
+    title: t(print.report.kind === "deep" ? "metaTitleDeep" : "metaTitle", {
+      business: print.report.business.name,
+    }),
     robots: { index: false },
   };
 }
@@ -48,7 +51,10 @@ export default async function PrintReportPage({
   const print = await printable(params);
   if (!print) notFound();
   const locale: Locale = print.locale;
-  const t = await getTranslations({ locale, namespace: "pdf" });
+  const [t, tCategory] = await Promise.all([
+    getTranslations({ locale, namespace: "pdf" }),
+    getTranslations({ locale, namespace: "categories" }),
+  ]);
   return (
     <main
       data-print-ready
@@ -65,11 +71,24 @@ export default async function PrintReportPage({
         className="mt-2 h-8"
         style={{ width: "auto" }}
       />
-      <ReportBody
-        locale={locale}
-        report={{ state: "ready", report: print.report }}
-        checkout={null}
-      />
+      {print.report.kind === "deep" ? (
+        <DeepReportBody
+          locale={locale}
+          report={print.report}
+          categoryLabel={
+            tCategory.has(print.report.business.categorySlug)
+              ? tCategory(print.report.business.categorySlug)
+              : print.report.business.categorySlug
+          }
+          printed
+        />
+      ) : (
+        <ReportBody
+          locale={locale}
+          report={{ state: "ready", report: print.report }}
+          checkout={null}
+        />
+      )}
       <p className="mt-4 text-sm text-slate-500">{t("note")}</p>
     </main>
   );

@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { loadReportPdf } from "@/server/reports/file-store";
+import { loadDeepState } from "@/server/scan/deep-store";
 import { loadReportById } from "@/server/scan/store";
 import { hmacKey } from "@/server/security/crypto";
 import { withinRateLimit } from "@/server/security/rate-limit";
@@ -23,13 +24,30 @@ export type PdfDownload =
 export async function reportPdfDownload(
   account: { userId: string; organizationId: string },
   reportRequestId: string,
+  which: "baseline" | "deep" = "baseline",
 ): Promise<PdfDownload> {
   if (!z.uuid().safeParse(reportRequestId).success)
     return { kind: "not_found" };
   const report = await loadReportById(account.organizationId, reportRequestId);
   if (report.state === "none") return { kind: "not_found" };
   if (report.state !== "ready") return { kind: "not_ready" };
-  const file = await loadReportPdf(account.organizationId, reportRequestId);
+  let dated = {
+    generatedAt: report.report.generatedAt,
+    region: report.report.business.region,
+  };
+  if (which === "deep") {
+    const deep = await loadDeepState(account.organizationId, reportRequestId);
+    if (deep.state !== "ready") return { kind: "not_ready" };
+    dated = {
+      generatedAt: deep.report.generatedAt,
+      region: deep.report.business.region,
+    };
+  }
+  const file = await loadReportPdf(
+    account.organizationId,
+    reportRequestId,
+    which,
+  );
   if (file?.status !== "stored" || !file.storagePath)
     return { kind: "not_ready" };
   const allowed = await withinRateLimit(
@@ -43,10 +61,8 @@ export async function reportPdfDownload(
   const url = await pdfDownloadUrl(
     storage,
     { storagePath: file.storagePath },
-    {
-      generatedAt: report.report.generatedAt,
-      region: report.report.business.region,
-    },
+    dated,
+    which,
   );
   return url ? { kind: "redirect", url } : { kind: "unavailable" };
 }

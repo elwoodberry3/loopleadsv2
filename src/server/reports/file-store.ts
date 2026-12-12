@@ -4,6 +4,7 @@ import {
   baselineReportSchema,
   type BaselineReport,
 } from "@/contracts/baseline-report";
+import { deepReportSchema, type DeepReport } from "@/contracts/deep-report";
 import type { Locale } from "@/contracts/locale";
 import { PDF_TEMPLATE_VERSION } from "@/domain/report/pdf";
 import { tables, withOrg, type ScopedTx } from "@/server/db";
@@ -49,10 +50,11 @@ export type ReportFileRow = {
   locale: Locale;
 };
 
-/** The free report's PDF row (newest), read inside the organization. */
+/** The PDF row (newest) of the free or the deep report, read inside the organization. */
 export async function loadReportPdf(
   organizationId: string,
   reportRequestId: string,
+  kind: "baseline" | "deep" = "baseline",
 ): Promise<ReportFileRow | null> {
   const rows = await withOrg(organizationId, (tx) =>
     tx
@@ -77,7 +79,7 @@ export async function loadReportPdf(
         and(
           eq(tables.reportFile.reportRequestId, reportRequestId),
           eq(tables.reportFile.kind, "pdf"),
-          eq(tables.scanRun.kind, "baseline"),
+          eq(tables.scanRun.kind, kind),
         ),
       )
       .orderBy(desc(tables.reportFile.createdAt))
@@ -93,7 +95,7 @@ export async function loadReportPdf(
 export async function loadPrintReport(
   organizationId: string,
   reportFileId: string,
-): Promise<{ report: BaselineReport; locale: Locale } | null> {
+): Promise<{ report: BaselineReport | DeepReport; locale: Locale } | null> {
   const rows = await withOrg(organizationId, (tx) =>
     tx
       .select({
@@ -114,6 +116,8 @@ export async function loadPrintReport(
   );
   const row = rows[0];
   if (!row) return null;
+  const deep = deepReportSchema.safeParse(row.payload);
+  if (deep.success) return { report: deep.data, locale: row.locale };
   const report = baselineReportSchema.safeParse(row.payload);
   return report.success ? { report: report.data, locale: row.locale } : null;
 }

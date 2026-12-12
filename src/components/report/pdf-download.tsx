@@ -12,10 +12,13 @@ export async function PdfDownload({
   locale,
   reportRequestId,
   state,
+  kind = "baseline",
 }: {
   locale: Locale;
   reportRequestId: string;
   state: PdfState;
+  /** The free report's PDF, or the paid deep report's (S4). */
+  kind?: "baseline" | "deep";
 }) {
   if (state === "none") return null;
   const t = await getTranslations({ locale, namespace: "reportPage.pdf" });
@@ -23,10 +26,10 @@ export async function PdfDownload({
     return (
       <div className="mt-6 flex justify-end">
         <a
-          href={`/api/reports/${reportRequestId}/pdf?locale=${locale}`}
+          href={`/api/reports/${reportRequestId}/pdf?locale=${locale}${kind === "deep" ? "&kind=deep" : ""}`}
           className={buttonClass("secondary")}
         >
-          {t("download")}
+          {kind === "deep" ? t("downloadDeep") : t("download")}
         </a>
       </div>
     );

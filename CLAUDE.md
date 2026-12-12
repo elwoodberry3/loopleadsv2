@@ -24,10 +24,16 @@ paid analysis and help. Read `docs/build-plan.md` for the phase you are working 
   calculator (code to the landing-form email), `/account/reports/[id]` behind sign-in with
   server ownership checks, report-ready email, one free report per business per month (name +
   ZIP key, across accounts), checkout from the signed-in report page. Owner-tested.
-- S3 report PDFs (branch `claude/s3-report-pdfs`, migration 0008): headless Chromium prints the
+- S3 report PDFs merged 2026-12-12 (PR #25, migration 0008): headless Chromium prints the
   report's own page (token-gated `/print/report-files/[id]`) in the `/api/jobs/report-pdf`
   function; `report_file` job queue; private `reports` bucket; `/api/reports/[id]/pdf` signs a
   60-second link after sign-in + ownership. Ready label and report-ready email wait for the PDF.
+- S4 deep report engine (branch `claude/s4-deep-report`, migration 0009): spec approved 2026-12-12
+  (Claude Doc "LoopLeads Deep Report Specification (S4)",
+  https://claude.ai/artifact/GazuCLf7wcmz2bQ4oZTJnt). About 40 questions x 3 runs x 3 assistants,
+  answers in `scan_answer`, claims of 24 answers run back to back inside one `/api/jobs/deep-scan` call, $15
+  ceiling enforced per call, immutable deep snapshot + PDF. Started by hand on staging ("Deep scan
+  (staging)" workflow, paid purchases only); S5 wires the Stripe webhook.
 - Merged 2026-12-11: Slice C free baseline report (PR #20, migration 0004) and Stripe test-mode
   checkout + webhook (PR #21, migration 0005). Staging has both migrations.
 - **Product model changed 2026-12-10 (ADR-0009):** free baseline report + paid deep report run
@@ -95,7 +101,8 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | Failed paid scan | Automatic retry, then a full refund if not delivered within 24 hours | APPROVED (2026-12-10) |
 | Ad target | Cost per lead about $2 at 5% free-to-paid conversion; scale ads only above 5% | APPROVED (2026-12-10) |
 | Scoring formula | None approved | OPEN |
-| AI surfaces measured (D7) | OpenAI Responses API + web search; Gemini with Google Search grounding (Maps grounding under evaluation); Places API for review data. No AI Overviews (no official API). Label as API, never "what customers see" | APPROVED (2026-12-05) |
+| AI surfaces measured (D7) | OpenAI Responses API + web search; Gemini with Google Search grounding; Places API for review data. Deep report adds Gemini with Maps grounding as a separate third assistant. No AI Overviews (no official API). Label as API, never "what customers see" | APPROVED (2026-12-05; Maps added 2026-12-12) |
+| Deep report spec (S4) | 7 question styles, ~40 questions x 3 runs; "named in X of N", no overall score; competitors matched against Google's top 20; rule-based action plan (max 8); other listings entered by the customer (form in S5); free checklist rerun | APPROVED (2026-12-12) |
 | Cost ceiling per report (D11) | $1 per free report, $15 per paid report, enforced per scan | APPROVED (2026-12-10) |
 
 ## Commands

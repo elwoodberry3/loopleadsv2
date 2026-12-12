@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { PDF_QUEUE, pdfStateFor, type PdfState } from "@/domain/report/pdf";
 import { loadReportPdf } from "@/server/reports/file-store";
+import { loadDeepState, type DeepState } from "@/server/scan/deep-store";
 import { loadReportById, type SessionReport } from "@/server/scan/store";
 import { SCAN_QUEUE } from "@/use-cases/scan/baseline";
 
@@ -34,23 +35,62 @@ export async function getAccountReport(
   account: { organizationId: string },
   reportRequestId: string,
   now = new Date(),
-): Promise<(ReportView & { pdf: PdfView }) | null> {
+): Promise<(ReportView & { pdf: PdfView; deep: DeepView }) | null> {
   if (!z.uuid().safeParse(reportRequestId).success) return null;
   const report = await loadReportById(account.organizationId, reportRequestId);
   if (report.state === "none") return null;
   const view = reportViewFor(report, now);
   if (view.report.state !== "ready")
-    return { ...view, pdf: { state: "none", kickFileId: null } };
-  const file = await loadReportPdf(account.organizationId, reportRequestId);
-  const pdf = pdfStateFor(file, PDF_QUEUE.maxAttempts, now);
-  return {
-    ...view,
-    pdf: {
+    return {
+      ...view,
+      pdf: { state: "none", kickFileId: null },
+      deep: {
+        state: { state: "none" },
+        kickScanRunId: null,
+        pdf: { state: "none", kickFileId: null },
+      },
+    };
+  const pdfView = async (kind: "baseline" | "deep"): Promise<PdfView> => {
+    const file = await loadReportPdf(
+      account.organizationId,
+      reportRequestId,
+      kind,
+    );
+    const pdf = pdfStateFor(file, PDF_QUEUE.maxAttempts, now);
+    return {
       state: pdf.state,
       kickFileId: pdf.needsWorker && file ? file.id : null,
+    };
+  };
+  const deepState = await loadDeepState(
+    account.organizationId,
+    reportRequestId,
+  );
+  // A started deep run whose claim has lapsed (or never began) needs the job route again.
+  const stalled =
+    deepState.state === "running" &&
+    deepState.startable &&
+    (!deepState.lockedUntil || deepState.lockedUntil <= now);
+  return {
+    ...view,
+    pdf: await pdfView("baseline"),
+    deep: {
+      state: deepState,
+      kickScanRunId: stalled ? deepState.scanRunId : null,
+      pdf:
+        deepState.state === "ready"
+          ? await pdfView("deep")
+          : { state: "none", kickFileId: null },
     },
   };
 }
+
+/** The paid deep report as the page shows it (S4). */
+export type DeepView = {
+  state: DeepState;
+  kickScanRunId: string | null;
+  pdf: PdfView;
+};
 
 /** The report's PDF as the page shows it, and whether a stalled PDF job needs a worker. */
 export type PdfView = { state: PdfState; kickFileId: string | null };

@@ -39,15 +39,6 @@ export const MARKETS: readonly Market[] = [
     lat: 33.0198,
     lng: -96.6989,
   },
-  {
-    id: "coppell",
-    city: "Coppell",
-    region: "TX",
-    regionName: "Texas",
-    country: "US",
-    lat: 32.9546,
-    lng: -97.015,
-  },
 ];
 
 export const CATEGORIES: readonly Category[] = [
@@ -58,27 +49,27 @@ export const CATEGORIES: readonly Category[] = [
     need: "AC repair",
     emergency: "AC repair",
   },
-  {
-    id: "plumbing",
-    placesQuery: "plumber",
-    service: "plumbing",
-    need: "a plumber",
-    emergency: "plumbing repair",
-  },
 ];
 
-/** Plausible customer questions (not measured search volume). Versioned with the spike. */
-export const QUESTION_VERSION = "spike-2026-12-v1";
+/**
+ * Plausible customer questions (not measured search volume), one per question style of the
+ * deep report spec (S4). Versioned with the spike; round 1 used spike-2026-12-v1.
+ */
+export const QUESTION_VERSION = "spike-2026-12-v2";
 export const QUESTIONS: readonly ((c: Category, m: Market) => string)[] = [
   (c, m) => `Who is the best ${c.service} company in ${m.city}, ${m.region}?`,
   (c, m) =>
+    `Who should I call for emergency ${c.emergency} in ${m.city}, ${m.region}?`,
+  (c, m) =>
     `I need ${c.need} in ${m.city}, ${m.region}. Which local companies should I call?`,
   (c, m) =>
-    `Recommend a reliable ${c.service} company near ${m.city}, ${m.region}.`,
+    `Which ${c.service} companies serve the neighborhoods around ${m.city}, ${m.region}?`,
   (c, m) =>
-    `What are the top-rated ${c.service} companies in ${m.city}, ${m.region}?`,
+    `Which ${c.service} companies in ${m.city}, ${m.region} offer fair prices and good value?`,
   (c, m) =>
-    `Who should I call for emergency ${c.emergency} in ${m.city}, ${m.region}?`,
+    `Which ${c.service} companies in ${m.city}, ${m.region} have the best reviews?`,
+  (c, m) =>
+    `Compare the top ${c.service} companies in ${m.city}, ${m.region}. Which would you pick and why?`,
 ];
 
 export const SURFACES = ["openai", "gemini-search", "gemini-maps"] as const;
@@ -92,6 +83,12 @@ export type Surface = (typeof SURFACES)[number];
 export const LIST_PRICES = {
   openaiWebSearchPerCall: 0.01,
   geminiGroundingPerQuery: 0.014,
+  /** Per token, checked 2026-12-12: gpt-5.4-mini $0.75 / $4.50 per 1M (OpenAI model page). */
+  openaiInputToken: 0.75 / 1e6,
+  openaiOutputToken: 4.5 / 1e6,
+  /** gemini-3.6-flash: $1.50 input per 1M (ai.dev); output assumed $9.00 like 3.5 Flash. Thinking bills as output. */
+  geminiInputToken: 1.5 / 1e6,
+  geminiOutputToken: 9 / 1e6,
   /** Places Text Search with rating fields; check the current Maps price list. */
   placesTextSearchPerCall: 0.04,
 };
@@ -99,6 +96,6 @@ export const LIST_PRICES = {
 /** Worst case per request for the budget guard (tool calls capped, generous token allowance). */
 export const WORST_CASE_PER_REQUEST: Record<Surface, number> = {
   openai: 3 * LIST_PRICES.openaiWebSearchPerCall + 0.04,
-  "gemini-search": 3 * LIST_PRICES.geminiGroundingPerQuery + 0.01,
-  "gemini-maps": 3 * LIST_PRICES.geminiGroundingPerQuery + 0.01,
+  "gemini-search": 3 * LIST_PRICES.geminiGroundingPerQuery + 0.038,
+  "gemini-maps": 3 * LIST_PRICES.geminiGroundingPerQuery + 0.038,
 };

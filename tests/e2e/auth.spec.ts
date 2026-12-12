@@ -1,11 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { expectNoSeriousA11yViolations } from "./support/a11y";
+import { resetSignInLimits } from "./support/limits";
 
 const email = () => `e2e+${randomUUID().slice(0, 8)}@example.com`;
 
 async function requestCode(page: Page, address: string) {
   await page.getByLabel("Email").fill(address);
+  await resetSignInLimits();
   await page.getByRole("button", { name: "Email me a code" }).click();
   await expect(
     page.getByRole("heading", { name: "Check your email" }),

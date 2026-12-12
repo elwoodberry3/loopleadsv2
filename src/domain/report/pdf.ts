@@ -38,7 +38,11 @@ export function reportPdfPath(args: {
 }
 
 /** Download file name: the report date in the business's time zone, nothing personal. */
-export function reportPdfFilename(generatedAt: Date, timeZone: string): string {
+export function reportPdfFilename(
+  generatedAt: Date,
+  timeZone: string,
+  kind: "baseline" | "deep" = "baseline",
+): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone,
     year: "numeric",
@@ -46,7 +50,8 @@ export function reportPdfFilename(generatedAt: Date, timeZone: string): string {
     day: "2-digit",
   }).formatToParts(generatedAt);
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "00";
-  return `LoopLeads-report-${get("year")}-${get("month")}-${get("day")}.pdf`;
+  const name = kind === "deep" ? "LoopLeads-full-report" : "LoopLeads-report";
+  return `${name}-${get("year")}-${get("month")}-${get("day")}.pdf`;
 }
 
 /** A rendered file must look like a PDF and fit the size limit before it is stored. */

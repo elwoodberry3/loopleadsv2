@@ -343,6 +343,8 @@ describe("provider clients", () => {
       text: "Acme",
       citations: ["https://a.example"],
       model: "gpt-5-mini",
+      // One web search call; the stub reports no token counts.
+      usage: { inputTokens: null, outputTokens: null, searchCalls: 1 },
     });
     const denied = createOpenAiClient({
       apiKey: "k",
@@ -450,6 +452,7 @@ describe("runBaselineScan", () => {
     postalCode: "75024",
     categorySlug: "hvac",
     dataMode: "live" as const,
+    serviceArea: [] as string[],
   };
 
   it("keeps the worst-case free scan cost under the $1 ceiling (D11)", () => {

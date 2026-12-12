@@ -468,13 +468,166 @@
       "preparing": "Preparing your PDF…",
       "preparingHint": "This usually takes under a minute.",
       "refresh": "Refresh",
-      "failed": "We couldn't create the PDF for this report. Your report is still here, and we've logged the problem."
+      "failed": "We couldn't create the PDF for this report. Your report is still here, and we've logged the problem.",
+      "downloadDeep": "Download full report PDF"
     }
   },
   "pdf": {
     "metaTitle": "LoopLeads report: {business}",
     "footer": "LoopLeads report · {business}",
     "footerPage": "Page {page} of {total}",
-    "note": "This PDF matches the report saved in your LoopLeads account."
+    "note": "This PDF matches the report saved in your LoopLeads account.",
+    "metaTitleDeep": "LoopLeads full report: {business}"
+  },
+  "deep": {
+    "label": "Your full report",
+    "title": "{business}: full AI visibility report",
+    "meta": "{category} in {city}, {region}. Built {date} from {answered} AI answers.",
+    "summaryTitle": "Summary",
+    "overall": "AI assistants named you in {named} of {answered} answers.",
+    "overallNone": "No AI answers could be collected for this report.",
+    "surfaceLine": "named you in {named} of {answered} answers",
+    "surfaceNone": "no answers collected",
+    "surfaceGaps": "{failed, plural, =0 {} one {# answer failed.} other {# answers failed.}} {skipped, plural, =0 {} one {# not measured (cost limit).} other {# not measured (cost limit).}}",
+    "model": "Model: {model}",
+    "apiNote": "Answers come from each AI service's API with search turned on, not from the apps customers use, and they change from one ask to the next. Treat this report as a dated snapshot.",
+    "stoppedEarly": "We stopped at the ${ceiling} cost limit for this report, so some answers were not measured. The numbers above count only the answers we collected.",
+    "surfaces": {
+      "chatgpt_api_web_search": "ChatGPT (OpenAI API, web search)",
+      "gemini_api_google_search": "Gemini (Google API, Google Search)",
+      "gemini_api_google_maps": "Gemini (Google API, Google Maps)"
+    },
+    "stylesTitle": "AI visibility by question style",
+    "stylesIntro": "How often you were named, by the kind of question a customer might ask. Each cell shows the answers that named you out of the answers collected.",
+    "styleHeader": "Question style",
+    "styles": {
+      "best": "Best or top-rated",
+      "emergency": "Emergency",
+      "service": "A specific service",
+      "area": "Your area",
+      "value": "Price and value",
+      "reviews": "Reviews and trust",
+      "compare": "Comparisons"
+    },
+    "share": "{named} of {answered}",
+    "noAnswers": "No answers",
+    "competitorsTitle": "Who AI names instead",
+    "competitorsIntro": "Businesses from Google's results for your service and city, ordered by how many AI answers named them.",
+    "competitorsEmpty": "None of the businesses in Google's results were named in the AI answers.",
+    "colBusiness": "Business",
+    "colNamed": "AI answers naming them",
+    "colRating": "Google rating",
+    "colReviews": "Google reviews",
+    "colRank": "Google position",
+    "unknown": "Not shown",
+    "standingTitle": "Google standing",
+    "standingIntro": "Google's top results for “{query}”, with ratings and review counts from Google.",
+    "standingSelf": "You: {rank, select, none {not in these results} other {position {rank}}}. Rating {rating}, {reviews} reviews.",
+    "standingUnavailable": "We couldn't load Google's results: {reason}",
+    "you": "You",
+    "categoryTitle": "Checks for your category",
+    "categoryIntro": "What we found on your home page.",
+    "categoryChecks": {
+      "core_services_named": {
+        "title": "Your main services on your home page",
+        "pass": "Your home page names {found}.",
+        "needs_work": "Your home page doesn't name {missing}."
+      },
+      "emergency_service_named": {
+        "title": "Emergency or same-day service",
+        "pass": "Your home page mentions {found}.",
+        "needs_work": "Your home page doesn't mention emergency, 24/7 or same-day service."
+      },
+      "service_cities_named": {
+        "title": "The cities you serve",
+        "pass": "Your home page names {found}.",
+        "needs_work": "Your home page doesn't name {missing}."
+      },
+      "license_shown": {
+        "title": "License number",
+        "pass": "Your home page shows a license number.",
+        "needs_work": "We didn't find a license number on your home page."
+      }
+    },
+    "listingsTitle": "Listing consistency",
+    "listingsIntro": "Your Google profile and website are compared in the checklist below. Other listings are added once you tell us about them.",
+    "listingSites": {
+      "bing": "Bing Places",
+      "apple": "Apple Maps",
+      "facebook": "Facebook",
+      "bbb": "Better Business Bureau",
+      "angi": "Angi"
+    },
+    "notProvided": "Not provided yet",
+    "actionsTitle": "Your action plan",
+    "actionsIntro": "Steps in priority order, each tied to a finding in this report. None of them guarantees rankings, leads or AI recommendations.",
+    "actions": {
+      "build_ai_visibility": {
+        "title": "Get mentioned where AI assistants look",
+        "body": "AI answers rarely named you. Keep your Google profile complete and ask local directories and partners to list you, so assistants find you when they search."
+      },
+      "get_more_reviews": {
+        "title": "Ask for more Google reviews",
+        "body": "Ask recent customers for a Google review. Review counts show up in AI answers and in Google's results."
+      },
+      "improve_rating": {
+        "title": "Work on your Google rating",
+        "body": "Reply to reviews and fix the issues that come up most."
+      },
+      "add_website_to_google": {
+        "title": "Add your website to your Google profile",
+        "body": "Link your website from your Google business profile."
+      },
+      "match_phone": {
+        "title": "Use the same phone number everywhere",
+        "body": "Show the phone number from your Google profile on your home page."
+      },
+      "add_emergency_page": {
+        "title": "Say clearly that you offer emergency service",
+        "body": "Add a page or section about emergency, 24/7 or same-day service, if you offer it."
+      },
+      "add_service_pages": {
+        "title": "Name your main services on your website",
+        "body": "Add a page or section for {detail}."
+      },
+      "name_service_cities": {
+        "title": "Name the cities you serve",
+        "body": "List the cities you serve on your home page, including {detail}."
+      },
+      "add_business_markup": {
+        "title": "Add local business details for search engines",
+        "body": "Add LocalBusiness schema markup with your name, address, phone and hours."
+      },
+      "allow_crawlers": {
+        "title": "Let search and AI crawlers read your site",
+        "body": "Check that your robots.txt doesn't block search engines or AI crawlers."
+      },
+      "add_sitemap": {
+        "title": "Add a sitemap",
+        "body": "Publish a sitemap so search engines can find all your pages."
+      },
+      "show_license": {
+        "title": "Show your license number",
+        "body": "Put your license number on your home page if your trade is licensed."
+      }
+    },
+    "appendixTitle": "Every question we asked",
+    "appendixIntro": "Each question, word for word, with what each assistant's answers named (3 asks per assistant). Open a question to see its answers.",
+    "alsoNamed": "Also named: {names}",
+    "sources": "Sources: {sources}",
+    "status": {
+      "waitingTitle": "Payment received",
+      "waitingBody": "Your full report will be built here. We'll start it shortly.",
+      "runningTitle": "Building your full report",
+      "runningBody": "{done} of {total} AI answers collected so far. It takes about 10 to 15 minutes, and this page doesn't need to stay open.",
+      "planning": "Getting started: checking Google and your website.",
+      "failedTitle": "We couldn't finish your full report yet",
+      "failedBody": "Something went wrong while building it. We've logged the problem.",
+      "refresh": "Refresh"
+    },
+    "freeBelow": "Your free report",
+    "pdfName": "full report",
+    "appendixRuns": "named you in {named} of {answered} answers.",
+    "appendixMissing": "{count, plural, one {# answer} other {# answers}} missing: {reason}."
   }
 }

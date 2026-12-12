@@ -189,7 +189,12 @@ export async function askGemini(
       citations,
       usage: {
         inputTokens: num(usage.promptTokenCount),
-        outputTokens: num(usage.candidatesTokenCount),
+        // Thinking tokens are billed as output on Gemini 3.x.
+        outputTokens:
+          num(usage.candidatesTokenCount) === null
+            ? null
+            : (num(usage.candidatesTokenCount) ?? 0) +
+              (num(usage.thoughtsTokenCount) ?? 0),
         searchCalls,
       },
       model: str(res.modelVersion) ?? model,
