@@ -65,12 +65,16 @@ export function pdfFooter(locale: Locale, businessName: string): string {
 
 async function processOne(file: ClaimedReportFile, deps: PdfDeps) {
   const final = file.attempts >= PDF_QUEUE.maxAttempts;
-  const fail = async (code: string) => {
+  const fail = async (
+    code: string,
+    extra: { stage?: string; detail?: string } = {},
+  ) => {
     log.error("report_pdf.failed", {
       reportFileId: file.id,
       attempt: file.attempts,
       final,
       code,
+      ...extra,
     });
     await endFailedFileAttempt({
       organizationId: file.organizationId,
@@ -99,7 +103,11 @@ async function processOne(file: ClaimedReportFile, deps: PdfDeps) {
       headers,
       footerTemplate: pdfFooter(file.locale, print.report.business.name),
     });
-    if (!rendered.ok) return await fail(rendered.code);
+    if (!rendered.ok)
+      return await fail(rendered.code, {
+        stage: rendered.stage,
+        detail: rendered.detail,
+      });
     const check = checkPdfBytes(rendered.bytes);
     if (!check.ok) return await fail(`pdf_${check.reason}`);
     const path = reportPdfPath({
@@ -145,7 +153,10 @@ export async function processReportFiles(
   deps: PdfDeps | null = defaultDeps(),
 ) {
   if (!deps) {
-    log.warn("report_pdf.not_configured", {});
+    log.warn("report_pdf.not_configured", {
+      storage: false,
+      ids: opts.ids?.length ?? 0,
+    });
     return { claimed: 0, stored: 0, retry: 0, failed: 0 };
   }
   const files = await claimReportFiles(
@@ -154,6 +165,10 @@ export async function processReportFiles(
     PDF_QUEUE.maxAttempts,
     opts.ids,
   );
+  log.info("report_pdf.job", {
+    claimed: files.length,
+    requested: opts.ids?.length ?? 0,
+  });
   // One at a time: each print starts a browser, and the function has two CPUs at most.
   const results = [];
   for (const f of files) results.push(await processOne(f, deps));

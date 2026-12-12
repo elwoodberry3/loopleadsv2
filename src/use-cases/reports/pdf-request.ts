@@ -27,7 +27,11 @@ export async function requestPdfJobs(
     });
     await res.body?.cancel().catch(() => undefined);
     if (res.status !== 202)
-      log.warn("report_pdf.request_rejected", { status: res.status });
+      log.warn("report_pdf.request_rejected", {
+        status: res.status,
+        // 401 with no app body usually means Vercel Deployment Protection.
+        server: res.headers.get("server"),
+      });
   } catch (error) {
     log.warn("report_pdf.request_failed", { error });
   }

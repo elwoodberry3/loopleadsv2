@@ -2,7 +2,14 @@ import "server-only";
 import { chromium, type Browser } from "playwright-core";
 
 export type PdfRenderResult =
-  { ok: true; bytes: Uint8Array } | { ok: false; code: string };
+  | { ok: true; bytes: Uint8Array }
+  | {
+      ok: false;
+      code: string;
+      /** Where it failed and the browser's error text (no personal data), for the log. */
+      stage?: string;
+      detail?: string;
+    };
 
 export type PdfRenderer = (input: {
   /** The print page to load. Its origin is the only origin the browser may reach. */
@@ -30,8 +37,10 @@ export function createChromiumRenderer(opts: {
   return async ({ url, headers, footerTemplate }) => {
     const origin = new URL(url).origin;
     let browser: Browser | null = null;
+    let stage = "launch";
     try {
       browser = await launch(opts);
+      stage = "load";
       const page = await browser.newPage();
       page.setDefaultTimeout(timeout);
       await page.route("**/*", (route) => {
@@ -47,6 +56,7 @@ export function createChromiumRenderer(opts: {
       if (!(await page.locator("[data-print-ready]").count()))
         return { ok: false, code: "print_page_not_report" };
       await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      stage = "print";
       const pdf = await page.pdf({
         format: "Letter",
         printBackground: true,
@@ -68,6 +78,9 @@ export function createChromiumRenderer(opts: {
       return {
         ok: false,
         code: name === "TimeoutError" ? "print_timeout" : "print_error",
+        stage,
+        detail:
+          error instanceof Error ? error.message.slice(0, 300) : undefined,
       };
     } finally {
       await browser?.close().catch(() => undefined);
