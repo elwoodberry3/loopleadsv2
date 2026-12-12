@@ -438,8 +438,10 @@
       "pending": "En espera",
       "scanning": "En preparación",
       "ready": "Listo",
-      "failed": "No se pudo terminar"
-    }
+      "failed": "No se pudo terminar",
+      "preparing": "Preparando PDF"
+    },
+    "download": "Descargar PDF"
   },
   "email": {
     "welcome": {
@@ -460,6 +462,19 @@
     }
   },
   "reportPage": {
-    "metaTitle": "Su informe — LoopLeads"
+    "metaTitle": "Su informe — LoopLeads",
+    "pdf": {
+      "download": "Descargar PDF",
+      "preparing": "Preparando su PDF…",
+      "preparingHint": "Esto suele tardar menos de un minuto.",
+      "refresh": "Actualizar",
+      "failed": "No pudimos crear el PDF de este informe. Su informe sigue aquí y hemos registrado el problema."
+    }
+  },
+  "pdf": {
+    "metaTitle": "Informe de LoopLeads: {business}",
+    "footer": "Informe de LoopLeads · {business}",
+    "footerPage": "Página {page} de {total}",
+    "note": "Este PDF coincide con el informe guardado en su cuenta de LoopLeads."
   }
 }

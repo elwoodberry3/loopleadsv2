@@ -8,12 +8,14 @@ import {
 import { verifySignInCode } from "@/use-cases/accounts/auth";
 import { submittedSessionEmail } from "@/use-cases/intake/calculator";
 import { drainOutbox } from "@/use-cases/outbox/drain";
+import { processReportFiles } from "@/use-cases/reports/pdf";
 import { getAccountReport } from "@/use-cases/reports/view";
 import { processScanRuns } from "@/use-cases/scan/baseline";
 import { fixtureProviders } from "@/use-cases/scan/providers";
 import { adminUrl, TEST_DB } from "./db-urls";
 import { fillAndSubmit } from "./support/calculator";
 import { captureLogs, uniqueEmail, uniqueZip } from "./support/funnel";
+import { fakePdfDeps } from "./support/pdf";
 
 let admin: postgres.Sql;
 const provider = createTestAuth("s2-secret");
@@ -27,6 +29,13 @@ beforeAll(() => {
 afterAll(async () => {
   await admin.end();
 });
+
+/** Prints the request's PDF with the fake renderer (the report is ready once it is stored). */
+async function storePdf(reportRequestId: string) {
+  const [f] = await admin<{ id: string }[]>`
+    select id from app.report_file where report_request_id = ${reportRequestId}`;
+  await processReportFiles({ ids: [f!.id] }, fakePdfDeps().deps);
+}
 
 async function requestFor(scanRunId: string) {
   const [r] = await admin<
@@ -128,6 +137,8 @@ describe("free report in the account (ADR-0010)", () => {
     if (run.result.kind !== "submitted") throw new Error("submit");
     const { reportRequestId } = await requestFor(run.result.scanRunId!);
     await processScanRuns(fixture, { ids: [run.result.scanRunId!] });
+    // No account yet: printing the PDF queues no email.
+    await storePdf(reportRequestId);
     const before = await admin<{ n: number }[]>`
       select count(*)::int as n from app.integration_event
       where dedupe_key = ${`resend.report_ready:${reportRequestId}`}`;
@@ -160,6 +171,12 @@ describe("free report in the account (ADR-0010)", () => {
     const { reportRequestId } = await requestFor(run.result.scanRunId!);
     await signIn(run.email);
     await processScanRuns(fixture, { ids: [run.result.scanRunId!] });
+    // The scan alone does not make the report ready: the PDF must be stored first.
+    const waiting = await admin<{ n: number }[]>`
+      select count(*)::int as n from app.integration_event
+      where dedupe_key = ${`resend.report_ready:${reportRequestId}`}`;
+    expect(waiting[0]!.n).toBe(0);
+    await storePdf(reportRequestId);
     const rows = await admin<{ kind: string; payload: { origin: string } }[]>`
       select kind, payload from app.integration_event
       where dedupe_key = ${`resend.report_ready:${reportRequestId}`}`;

@@ -12,6 +12,17 @@
     outline: 3px solid var(--color-navy-900);
     outline-offset: 2px;
   }
+
+  /* Printed pages (the report PDF): white paper, headings kept with their text. */
+  @media print {
+    body {
+      background-color: var(--color-neutral-0);
+    }
+    h2,
+    h3 {
+      break-after: avoid;
+    }
+  }
 }
 
 /*

@@ -132,3 +132,23 @@ approval.
   (staging)** from the PR branch before testing its preview.
 - Report-ready emails link to `/account/reports/<id>` on the deployment's own URL
   (`VERCEL_BRANCH_URL` on previews, `NEXT_PUBLIC_SITE_URL` in production).
+
+## Report PDFs (S3)
+
+- Migration 0008 (`report_file`, `app.claim_report_files`, a backfill that queues a PDF for
+  every existing free report): run **DB migrate (staging)** from the PR branch first.
+- Supabase (staging): Storage → New bucket `reports`, **Public off**, file size limit 10 MB,
+  allowed type `application/pdf`. No storage policies: only the server's secret key reads or
+  writes it, and customers get 60-second signed links after the ownership check.
+- Vercel Preview: `SUPABASE_SECRET_KEY` (Supabase → Project Settings → API Keys → a secret
+  key, `sb_secret_…`). Optional `REPORTS_BUCKET` (default `reports`). Never in chat or git.
+- PDFs are printed by headless Chromium (`@sparticuz/chromium`) in the
+  `/api/jobs/report-pdf` function, which loads the report's print page from the same
+  deployment. If Vercel Deployment Protection is on for previews, turn on **Protection
+  Bypass for Automation** (Vercel sets `VERCEL_AUTOMATION_BYPASS_SECRET`), or the job can't
+  reach its own preview.
+- A report counts as ready (Ready label, "report is ready" email) only once its PDF is
+  stored (ADR-0010). Without storage configured, PDFs wait in the queue and the page says
+  "Preparing your PDF…".
+- `STORAGE_TEST_MODE=true` is for local and CI test runs only; the server refuses to start
+  with it on any Vercel deployment.

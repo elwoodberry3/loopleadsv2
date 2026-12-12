@@ -8,6 +8,7 @@ import {
   type StepState,
 } from "@/contracts/baseline-report";
 import { tables, withOrg } from "@/server/db";
+import { queueReportPdf } from "@/server/reports/file-store";
 import { z } from "zod";
 
 export { claimScanRuns, type ClaimedScan } from "@/server/db";
@@ -85,7 +86,10 @@ export async function recordScanSteps(
   );
 }
 
-/** Stores the immutable snapshot and marks the run and the request finished, atomically. */
+/**
+ * Stores the immutable snapshot, marks the run and the request finished and queues the
+ * report PDF, atomically.
+ */
 export async function completeScan(args: {
   organizationId: string;
   scanRunId: string;
@@ -93,18 +97,21 @@ export async function completeScan(args: {
   report: BaselineReport;
   partial: boolean;
   steps: StepState[];
-}): Promise<void> {
+}): Promise<{ reportFileId: string | null }> {
   const report = baselineReportSchema.parse(args.report);
   const now = new Date();
-  await withOrg(args.organizationId, async (tx) => {
-    await tx.insert(tables.reportSnapshot).values({
-      organizationId: args.organizationId,
-      reportRequestId: args.reportRequestId,
-      scanRunId: args.scanRunId,
-      schemaVersion: BASELINE_SCHEMA_VERSION,
-      dataMode: report.dataMode,
-      payload: report,
-    });
+  return withOrg(args.organizationId, async (tx) => {
+    const [snapshot] = await tx
+      .insert(tables.reportSnapshot)
+      .values({
+        organizationId: args.organizationId,
+        reportRequestId: args.reportRequestId,
+        scanRunId: args.scanRunId,
+        schemaVersion: BASELINE_SCHEMA_VERSION,
+        dataMode: report.dataMode,
+        payload: report,
+      })
+      .returning({ id: tables.reportSnapshot.id });
     await tx
       .update(tables.scanRun)
       .set({
@@ -120,6 +127,13 @@ export async function completeScan(args: {
       .update(tables.reportRequest)
       .set({ status: "ready", updatedAt: now })
       .where(eq(tables.reportRequest.id, args.reportRequestId));
+    // The PDF is made in the same unit of work (ADR-0010: ready once the PDF is stored).
+    const reportFileId = await queueReportPdf(tx, {
+      organizationId: args.organizationId,
+      reportRequestId: args.reportRequestId,
+      reportSnapshotId: snapshot!.id,
+    });
+    return { reportFileId };
   });
 }
 

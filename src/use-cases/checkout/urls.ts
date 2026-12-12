@@ -45,3 +45,15 @@ export function siteOriginFromEnv(env: Env = process.env): string {
   if (/^[a-z0-9-]+\.vercel\.app$/.test(host)) return `https://${host}`;
   return `http://localhost:${env.PORT || "3000"}`;
 }
+
+/**
+ * Origin for the app calling itself (PDF jobs and the print page): production uses the
+ * site URL; a preview uses this exact deployment, so the job and the page it prints run
+ * the same code; local runs use localhost.
+ */
+export function jobOriginFromEnv(env: Env = process.env): string {
+  if (isProductionDeployment(env)) return getSiteUrl(env).origin;
+  const host = (env.VERCEL_URL || "").toLowerCase();
+  if (/^[a-z0-9-]+\.vercel\.app$/.test(host)) return `https://${host}`;
+  return `http://localhost:${env.PORT || "3000"}`;
+}

@@ -101,3 +101,46 @@ export function resendConfig(env: Env = process.env) {
     return null;
   return { apiKey, from };
 }
+
+/**
+ * Local file storage for report PDFs (automated tests only). Off on every Vercel
+ * deployment, whatever the variable says; startup-checks refuses the combination outright.
+ */
+export function isStorageTestMode(env: Env = process.env): boolean {
+  return (
+    env.STORAGE_TEST_MODE === "true" &&
+    !env.VERCEL_ENV &&
+    !isProductionDeployment(env)
+  );
+}
+
+/**
+ * Supabase Storage for report PDFs (private bucket), or null when not configured. The
+ * secret key is server-only: a new-style secret key (sb_secret_) or the legacy
+ * service_role key.
+ */
+export function storageConfig(env: Env = process.env) {
+  const url = env.SUPABASE_URL?.trim();
+  const secretKey = env.SUPABASE_SECRET_KEY?.trim();
+  const bucket = env.REPORTS_BUCKET?.trim() || "reports";
+  if (
+    !url ||
+    !secretKey ||
+    !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url) ||
+    !(secretKey.startsWith("sb_secret_") || secretKey.startsWith("eyJ")) ||
+    !/^[a-z0-9-]{3,63}$/.test(bucket)
+  )
+    return null;
+  return { url: url.replace(/\/$/, ""), secretKey, bucket };
+}
+
+/** A Chrome or Chromium binary for printing PDFs (local runs); unset elsewhere. */
+export const pdfChromiumPath = (env: Env = process.env) =>
+  env.PDF_CHROMIUM_PATH?.trim() || undefined;
+
+/**
+ * Vercel's "Protection Bypass for Automation" secret, so background jobs can call their
+ * own (protected) preview deployment. Vercel sets it when the bypass is turned on.
+ */
+export const vercelBypassSecret = (env: Env = process.env) =>
+  env.VERCEL_AUTOMATION_BYPASS_SECRET?.trim() || undefined;

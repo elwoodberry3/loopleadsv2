@@ -100,7 +100,8 @@ export async function BaselineResults({
   report: BaselineReport;
   categoryLabel: string;
   price: string;
-  checkout: CheckoutView;
+  /** Null in the printed PDF: no buttons, just the price. */
+  checkout: CheckoutView | null;
 }) {
   const [t, format] = await Promise.all([
     getTranslations({ locale, namespace: "baseline" }),
@@ -290,9 +291,15 @@ async function FullReportAction({
 }: {
   locale: Locale;
   price: string;
-  checkout: CheckoutView;
+  checkout: CheckoutView | null;
 }) {
   const t = await getTranslations({ locale, namespace: "baseline.checkout" });
+  if (!checkout)
+    return (
+      <p className="mt-5 text-lg font-semibold text-navy-900">
+        {t("price", { price })}
+      </p>
+    );
   const { purchase, returned } = checkout;
   if (purchase === "paid")
     return (
