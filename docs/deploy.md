@@ -112,3 +112,16 @@ approval.
 - Only a verified webhook marks a purchase paid. Live keys are refused unless
   `STRIPE_ALLOW_LIVE=true`, which needs owner approval.
 - Test card: 4242 4242 4242 4242, any future date, any CVC, any ZIP.
+
+## Customer sign-in (S1, ADR-0010)
+
+- Supabase Auth (staging project): Email provider on, 6-digit code, 600-second expiry; custom
+  SMTP through Resend (`smtp.resend.com`, port 465, user `resend`); both the "Magic link or
+  OTP" and "Confirm sign up" templates show `{{ .Token }}` and contain no link.
+- Vercel Preview: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `RESEND_API_KEY`, `EMAIL_FROM`.
+- Migration 0006 (`app.ensure_account`, `app.resolve_account`): run **DB migrate (staging)**
+  from the PR branch before testing its preview.
+- Sign-in pages (`/sign-in`, `/sign-in/verify`, `/account`) follow `FUNNEL_ENABLED` and stay
+  off in production until go-live.
+- `AUTH_TEST_MODE=true` (fixed code 000000) is for local and CI test runs only; the server
+  refuses to start with it on any Vercel deployment.

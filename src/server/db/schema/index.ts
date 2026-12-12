@@ -115,6 +115,9 @@ export const appUser = app.table("app_user", {
   authSubject: text("auth_subject").unique(),
   email: text("email").notNull(),
   emailNormalized: text("email_normalized").notNull().unique(),
+  /** Language of the latest sign-in; account emails use it. */
+  locale: locale("locale").notNull().default("en"),
+  lastSignInAt: timestamp("last_sign_in_at", { withTimezone: true }),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });

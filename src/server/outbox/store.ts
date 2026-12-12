@@ -23,6 +23,20 @@ export async function loadLeadEmail(
   return rows[0]?.email ?? null;
 }
 
+/** A member's email and language for an account email, read at send time. */
+export async function loadUserForEmail(
+  organizationId: string,
+  userId: string,
+): Promise<{ email: string; locale: "en" | "es" } | null> {
+  const rows = await withOrg(organizationId, (tx) =>
+    tx
+      .select({ email: tables.appUser.email, locale: tables.appUser.locale })
+      .from(tables.appUser)
+      .where(eq(tables.appUser.id, userId)),
+  );
+  return rows[0] ?? null;
+}
+
 /** Business name and city/state for the HubSpot contact, read at send time. */
 export async function loadBusinessForContact(
   organizationId: string,

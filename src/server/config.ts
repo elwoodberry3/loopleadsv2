@@ -67,3 +67,37 @@ export function stripeConfig(env: Env = process.env) {
   if (live && env.STRIPE_ALLOW_LIVE !== "true") return null;
   return { secretKey, webhookSecret, priceId, live };
 }
+
+/**
+ * Test sign-in (fixed code) for automated tests only. Off on every Vercel deployment,
+ * whatever the variable says; startup-checks refuses the combination outright.
+ */
+export function isAuthTestMode(env: Env = process.env): boolean {
+  return (
+    env.AUTH_TEST_MODE === "true" &&
+    !env.VERCEL_ENV &&
+    !isProductionDeployment(env)
+  );
+}
+
+/** Supabase Auth settings, or null when sign-in is not configured. */
+export function supabaseAuthConfig(env: Env = process.env) {
+  const url = env.SUPABASE_URL?.trim();
+  const publishableKey = env.SUPABASE_PUBLISHABLE_KEY?.trim();
+  if (
+    !url ||
+    !publishableKey ||
+    !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url)
+  )
+    return null;
+  return { url, publishableKey };
+}
+
+/** Resend settings for app emails (welcome, report ready), or null. */
+export function resendConfig(env: Env = process.env) {
+  const apiKey = env.RESEND_API_KEY?.trim();
+  const from = env.EMAIL_FROM?.trim();
+  if (!apiKey || !from || !apiKey.startsWith("re_") || !from.includes("@"))
+    return null;
+  return { apiKey, from };
+}
