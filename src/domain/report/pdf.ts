@@ -4,7 +4,7 @@
  * The template version is part of the stored path, so a layout change makes new files
  * instead of overwriting old ones. Bump it whenever the printed layout changes.
  */
-export const PDF_TEMPLATE_VERSION = 1;
+export const PDF_TEMPLATE_VERSION = 2;
 
 /** A report PDF larger than this is treated as a rendering fault, not stored. */
 export const MAX_PDF_BYTES = 10 * 1024 * 1024;

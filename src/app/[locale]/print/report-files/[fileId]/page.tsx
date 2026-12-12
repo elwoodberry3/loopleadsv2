@@ -52,7 +52,7 @@ export default async function PrintReportPage({
   return (
     <main
       data-print-ready
-      className="mx-auto w-full max-w-3xl flex-1 px-2 [&_.shadow-card]:shadow-none [&_li]:break-inside-avoid"
+      className="mx-auto w-full max-w-3xl flex-1 px-2 [&_.shadow-card]:shadow-none [&_li]:break-inside-avoid [&_h1]:tracking-normal [&_h2]:tracking-normal"
     >
       {/* Brand asset: referenced as-is, never recolored. */}
       <Image

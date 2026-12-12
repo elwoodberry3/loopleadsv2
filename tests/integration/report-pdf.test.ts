@@ -132,7 +132,7 @@ describe("report PDFs (S3, ADR-0010)", () => {
     expect(calls[0]!.footerTemplate).toContain("pageNumber");
 
     const stored = await fileFor(report.reportRequestId);
-    const path = `org/${report.organizationId}/${stored.report_snapshot_id}/en-v1.pdf`;
+    const path = `org/${report.organizationId}/${stored.report_snapshot_id}/en-v2.pdf`;
     expect(stored).toMatchObject({
       status: "stored",
       storage_path: path,
