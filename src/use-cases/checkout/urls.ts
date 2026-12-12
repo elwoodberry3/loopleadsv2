@@ -34,3 +34,14 @@ export function parseCheckoutReturn(value: unknown): CheckoutReturn {
 
 /** Site origin for links in emails and return URLs (same rules as checkout). */
 export const siteOrigin = checkoutOrigin;
+
+/**
+ * Site origin when there is no request (background jobs): production uses the site URL,
+ * a preview its stable branch URL, local runs localhost.
+ */
+export function siteOriginFromEnv(env: Env = process.env): string {
+  if (isProductionDeployment(env)) return getSiteUrl(env).origin;
+  const host = (env.VERCEL_BRANCH_URL || env.VERCEL_URL || "").toLowerCase();
+  if (/^[a-z0-9-]+\.vercel\.app$/.test(host)) return `https://${host}`;
+  return `http://localhost:${env.PORT || "3000"}`;
+}

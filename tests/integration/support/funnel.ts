@@ -67,3 +67,7 @@ export async function captureLogs<T>(
     for (const s of spies) s.mockRestore();
   }
 }
+
+/** A random 5-digit ZIP, so each test's business is distinct for the monthly free limit. */
+export const uniqueZip = () =>
+  String(10000 + Math.floor(Math.random() * 89999)).padStart(5, "0");

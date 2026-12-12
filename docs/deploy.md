@@ -125,3 +125,10 @@ approval.
   off in production until go-live.
 - `AUTH_TEST_MODE=true` (fixed code 000000) is for local and CI test runs only; the server
   refuses to start with it on any Vercel deployment.
+
+## Free report in the account (S2)
+
+- Migration 0007 (`report_request.business_key`, `app.recent_free_report`): run **DB migrate
+  (staging)** from the PR branch before testing its preview.
+- Report-ready emails link to `/account/reports/<id>` on the deployment's own URL
+  (`VERCEL_BRANCH_URL` on previews, `NEXT_PUBLIC_SITE_URL` in production).
