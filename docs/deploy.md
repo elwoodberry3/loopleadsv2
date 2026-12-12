@@ -162,7 +162,7 @@ approval.
   **Deep scan (staging)** with the report id (the part after `/account/reports/`), budget 15,
   confirm `spend`. It refuses a report without a paid purchase.
 - Then open the report page while signed in: that hands the scan to `/api/jobs/deep-scan`,
-  which answers 24 questions per call and calls itself until done (about 10 to 15 minutes).
+  which keeps answering, 24 questions per claim, inside one function call until done (about 10 to 15 minutes; up to 800 seconds per call, so it needs Fluid compute, the default on Pro).
   Reopening the page restarts a stalled scan.
 - Keys: the existing `OPENAI_API_KEY`, `GEMINI_API_KEY`, `GOOGLE_MAPS_API_KEY`. Gemini Maps uses
   the same key and model (`GEMINI_SCAN_MODEL`). Keep enough prepaid Gemini credit for a run

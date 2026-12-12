@@ -31,7 +31,7 @@ paid analysis and help. Read `docs/build-plan.md` for the phase you are working 
 - S4 deep report engine (branch `claude/s4-deep-report`, migration 0009): spec approved 2026-12-12
   (Claude Doc "LoopLeads Deep Report Specification (S4)",
   https://claude.ai/artifact/GazuCLf7wcmz2bQ4oZTJnt). About 40 questions x 3 runs x 3 assistants,
-  answers in `scan_answer`, claims of 24 answers chained through `/api/jobs/deep-scan`, $15
+  answers in `scan_answer`, claims of 24 answers run back to back inside one `/api/jobs/deep-scan` call, $15
   ceiling enforced per call, immutable deep snapshot + PDF. Started by hand on staging ("Deep scan
   (staging)" workflow, paid purchases only); S5 wires the Stripe webhook.
 - Merged 2026-12-11: Slice C free baseline report (PR #20, migration 0004) and Stripe test-mode

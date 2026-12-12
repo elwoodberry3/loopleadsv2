@@ -2,10 +2,13 @@ import { after } from "next/server";
 import { z } from "zod";
 import { processDeepRuns } from "@/use-cases/scan/deep";
 import { deepProvidersFor } from "@/use-cases/scan/deep-providers";
+import { requestDeepJobs } from "@/use-cases/scan/deep-request";
 import { verifyDeepJobAuthorization } from "@/use-cases/scan/deep-tokens";
 
-// One claim of a deep scan (S4): up to 24 AI answers, then the route calls itself again.
-export const maxDuration = 300;
+// A deep scan (S4) runs claim after claim inside one call (about 15 minutes in all). Only
+// if time runs out does the route ask for one more call, never a chain per claim.
+export const maxDuration = 800;
+const RUN_FOR_MS = 760_000;
 
 const bodySchema = z.object({ ids: z.array(z.uuid()).max(20) });
 
@@ -16,6 +19,10 @@ export async function POST(request: Request): Promise<Response> {
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   const ids =
     parsed.success && parsed.data.ids.length ? parsed.data.ids : undefined;
-  after(() => processDeepRuns(deepProvidersFor, { ids }).then(() => undefined));
+  const untilMs = Date.now() + RUN_FOR_MS;
+  after(async () => {
+    const r = await processDeepRuns(deepProvidersFor, { ids, untilMs });
+    if (r.more) await requestDeepJobs(ids ?? []);
+  });
   return Response.json({ accepted: true }, { status: 202 });
 }

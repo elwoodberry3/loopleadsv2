@@ -75,6 +75,7 @@ describe("deep scan engine (S4)", () => {
       returning id`;
     expect(await processDeepRuns(deepFixture, { ids: [run!.id] })).toEqual({
       claimed: 0,
+      more: false,
     });
     // The free worker never claims a deep run either.
     await processScanRuns((t) => fixtureProviders(t.businessName), {
@@ -135,6 +136,20 @@ describe("deep scan engine (S4)", () => {
 
     const state = await loadDeepState(r.organizationId, r.reportRequestId);
     expect(state.state).toBe("ready");
+  });
+
+  it("finishes a whole deep scan inside one call, without calling itself", async () => {
+    const r = await report({ paid: true });
+    const runId = await start(r.reportRequestId);
+    const result = await processDeepRuns(deepFixture, {
+      ids: [runId],
+      untilMs: Date.now() + 10 * 60_000,
+    });
+    expect(result.more).toBe(false);
+    expect(result.claimed).toBeGreaterThan(2);
+    const [row] = await admin<{ status: string }[]>`
+      select status from app.scan_run where id = ${runId}`;
+    expect(row!.status).toBe("complete");
   });
 
   it("stops at the ceiling and marks the rest not measured", async () => {

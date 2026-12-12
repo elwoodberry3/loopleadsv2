@@ -44,7 +44,6 @@ import {
   serviceTerm,
   type BaselineProviders,
 } from "./baseline";
-import { requestDeepJobs } from "./deep-request";
 
 /** Deep queue (S4): one run per claim, short claims, progress resets the retry count. */
 export const DEEP_QUEUE = {
@@ -302,10 +301,11 @@ type Claimed = {
   attempts: number;
 };
 
+/** "more" = the run has work left and was handed back; "done" = finished or failed. */
 async function processOne(
   job: Claimed,
   providersFor: (t: ScanTarget) => DeepProviders,
-) {
+): Promise<"more" | "done"> {
   const ref = { scanRunId: job.id, attempt: job.attempts };
   try {
     const run = await loadDeepRun(job.organizationId, job.id);
@@ -326,8 +326,7 @@ async function processOne(
         candidates: plan.candidates.length,
       });
       await releaseDeepRun(job.organizationId, job.id, "answers");
-      await requestDeepJobs([job.id]);
-      return;
+      return "more";
     }
     const plan = run.plan as Plan;
 
@@ -382,8 +381,7 @@ async function processOne(
         spentUsd: Math.round(spent * 100) / 100,
       });
       await releaseDeepRun(job.organizationId, job.id, "answers");
-      await requestDeepJobs([job.id]);
-      return;
+      return "more";
     }
 
     const answers = await loadAnswers(job.organizationId, job.id);
@@ -423,6 +421,7 @@ async function processOne(
       stoppedEarly: stopped,
     });
     if (reportFileId) await requestPdfJobs([reportFileId]);
+    return "done";
   } catch (error) {
     const final = job.attempts >= DEEP_QUEUE.maxAttempts;
     log.error("deep.failed", { ...ref, final, error });
@@ -435,24 +434,38 @@ async function processOne(
     }).catch((e: unknown) =>
       log.error("deep.release_failed", { ...ref, error: e }),
     );
+    // A retry waits for the next start (report page or a later call), never a hot loop.
+    return "done";
   }
 }
 
 /**
- * Claims one started deep run and moves it one step: plan, a claim's worth of answers, or
- * the final report. Runs in the deep job route, never inside a page request.
+ * Moves started deep runs forward: plan, claims of answers, then the final report. With
+ * `untilMs`, keeps claiming the same run inside this one function call until it is done
+ * or the time is nearly up, so a deep scan does not depend on the app calling itself
+ * (Vercel stops functions that keep calling themselves). Without it, one step only.
  */
 export async function processDeepRuns(
   providersFor: (t: ScanTarget) => DeepProviders,
-  opts: { ids?: string[] } = {},
-) {
-  const jobs = await claimScanRuns(
-    1,
-    DEEP_QUEUE.leaseSeconds,
-    DEEP_QUEUE.maxAttempts,
-    opts.ids,
-    "deep",
+  opts: { ids?: string[]; untilMs?: number } = {},
+): Promise<{ claimed: number; more: boolean }> {
+  let claimed = 0;
+  let more = false;
+  do {
+    const jobs = await claimScanRuns(
+      1,
+      DEEP_QUEUE.leaseSeconds,
+      DEEP_QUEUE.maxAttempts,
+      opts.ids,
+      "deep",
+    );
+    if (!jobs.length) return { claimed, more: false };
+    claimed += jobs.length;
+    more = (await processOne(jobs[0]!, providersFor)) === "more";
+  } while (
+    more &&
+    opts.untilMs !== undefined &&
+    Date.now() + DEEP_QUEUE.claimBudgetMs + 40_000 < opts.untilMs
   );
-  for (const job of jobs) await processOne(job, providersFor);
-  return { claimed: jobs.length };
+  return { claimed, more };
 }
