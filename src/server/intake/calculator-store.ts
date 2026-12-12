@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import {
   calculatorDraftSchema,
   isCalculatorStep,
@@ -89,6 +89,10 @@ export type SubmitCalculatorResult =
       outboxEventId: string | null;
       scanRunId: string | null;
     }
+  /** This organization already had a free report for this business in the window. */
+  | { kind: "duplicate"; reportRequestId: string }
+  /** Another organization did (DEC-008); nothing about it is returned. */
+  | { kind: "limit_reached" }
   | { kind: "not_active" };
 
 /**
@@ -102,6 +106,7 @@ export async function submitCalculatorSession(
   draft: CalculatorDraft,
   now: Date,
   scanDataMode: "fixture" | "live" = "live",
+  limit?: { businessKey: string; windowDays: number },
 ): Promise<SubmitCalculatorResult> {
   return withOrg(ref.organizationId, async (tx) => {
     const [session] = await tx
@@ -131,6 +136,18 @@ export async function submitCalculatorSession(
         : { kind: "not_active" };
     }
     if (session.status !== "active") return { kind: "not_active" };
+
+    if (limit) {
+      const rows = await tx.execute(
+        sql`select organization_id, report_request_id from app.recent_free_report(${limit.businessKey}, ${limit.windowDays})`,
+      );
+      const recent = rows[0] as
+        { organization_id: string; report_request_id: string } | undefined;
+      if (recent)
+        return recent.organization_id === ref.organizationId
+          ? { kind: "duplicate", reportRequestId: recent.report_request_id }
+          : { kind: "limit_reached" };
+    }
 
     const [category] = await tx
       .select({ id: tables.category.id })
@@ -179,6 +196,7 @@ export async function submitCalculatorSession(
         organizationId: ref.organizationId,
         reportTargetId: target!.id,
         idempotencyKey: idempotencyKey(ref.sessionId),
+        businessKey: limit?.businessKey ?? null,
       })
       .returning({ id: tables.reportRequest.id });
 

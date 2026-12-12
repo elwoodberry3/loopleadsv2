@@ -13,6 +13,7 @@ import {
   fakeHubSpot,
   submit,
   uniqueEmail,
+  uniqueZip,
 } from "./support/funnel";
 
 let admin: postgres.Sql;
@@ -38,14 +39,15 @@ const BUSINESS = {
   businessName: "Example Heating & Air",
   website: "example-heating.test/",
 };
-const LOCATION = {
+// A fresh ZIP per use keeps each submission a distinct business (monthly free limit).
+const location = () => ({
   step: "location",
   intent: "next",
   streetAddress: "",
   city: "Frisco",
   region: "TX",
-  postalCode: "75034",
-};
+  postalCode: uniqueZip(),
+});
 const SERVICE = {
   step: "service",
   intent: "next",
@@ -54,7 +56,7 @@ const SERVICE = {
 };
 
 async function completeSteps(token: string) {
-  for (const form of [BUSINESS, LOCATION, SERVICE]) {
+  for (const form of [BUSINESS, location(), SERVICE]) {
     const r = await saveCalculatorStep(token, form);
     expect(r.kind).toBe("go");
   }
@@ -137,7 +139,7 @@ describe("calculator", () => {
   it("resumes at the saved step on a later visit", async () => {
     const { token } = await startSession();
     await saveCalculatorStep(token, BUSINESS);
-    await saveCalculatorStep(token, LOCATION);
+    await saveCalculatorStep(token, location());
     expect(await getCalculatorView(token, undefined)).toMatchObject({
       step: "service",
     });
@@ -202,7 +204,7 @@ describe("calculator", () => {
       street: null,
       city: "Frisco",
       region: "TX",
-      postal: "75034",
+      postal: expect.stringMatching(/^\d{5}$/),
       area: ["Plano", "McKinney", "75070"],
       status: "submitted",
       slug: "hvac",

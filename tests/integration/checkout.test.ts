@@ -60,13 +60,27 @@ function fakeStripe(seen: { email?: string; metadata?: unknown } = {}) {
   } as unknown as StripeCheckoutClient;
 }
 
+/** The signed-in account (organization + email) and report behind a submitted session. */
+async function accountFor(scanRunId: string) {
+  const [row] = await admin<
+    { organization_id: string; report_request_id: string; email: string }[]
+  >`
+    select s.organization_id, s.report_request_id, l.email
+    from app.scan_run s join app.lead l on l.organization_id = s.organization_id
+    where s.id = ${scanRunId}`;
+  return {
+    account: { organizationId: row!.organization_id, email: row!.email },
+    reportRequestId: row!.report_request_id,
+  };
+}
+
 /** A submitted session whose free report is ready (fixture scan). */
 async function readySession() {
   const s = await submittedSession();
   await processScanRuns((t) => fixtureProviders(t.businessName), {
     ids: [s.scanRunId],
   });
-  return s;
+  return { ...s, ...(await accountFor(s.scanRunId)) };
 }
 
 async function purchaseFor(scanRunId: string) {
@@ -133,14 +147,23 @@ afterAll(async () => {
 });
 
 describe("Stripe checkout (test mode)", () => {
-  it("offers checkout only once the free report is ready", async () => {
+  it("offers checkout only once the report is ready, and only for its owner", async () => {
     const s = await submittedSession();
-    expect(await startCheckout(s.token, urls, "en", fakeStripe())).toEqual({
-      kind: "not_ready",
-    });
-    expect(await startCheckout(undefined, urls, "en", fakeStripe())).toEqual({
-      kind: "not_ready",
-    });
+    const { account, reportRequestId } = await accountFor(s.scanRunId);
+    expect(
+      await startCheckout(account, reportRequestId, urls, "en", fakeStripe()),
+    ).toEqual({ kind: "not_ready" });
+    const other = await readySession();
+    // Another organization's report is invisible to this account.
+    expect(
+      await startCheckout(
+        account,
+        other.reportRequestId,
+        urls,
+        "en",
+        fakeStripe(),
+      ),
+    ).toEqual({ kind: "not_ready" });
   });
 
   it("pays, queues the deep scan once, and refunds", async () => {
@@ -148,7 +171,8 @@ describe("Stripe checkout (test mode)", () => {
     const seen: { email?: string } = {};
     const { output } = await captureLogs(async () => {
       const started = await startCheckout(
-        s.token,
+        s.account,
+        s.reportRequestId,
         urls,
         "en",
         fakeStripe(seen),
@@ -165,7 +189,7 @@ describe("Stripe checkout (test mode)", () => {
     const pending = await purchaseFor(s.scanRunId);
     expect(pending).toMatchObject({ status: "pending", amount_cents: 7999 });
     // The return URL alone grants nothing.
-    expect(await getPurchaseState(s.token)).toEqual({
+    expect(await getPurchaseState(s.account, s.reportRequestId)).toEqual({
       enabled: true,
       purchase: "pending",
     });
@@ -182,9 +206,19 @@ describe("Stripe checkout (test mode)", () => {
       where report_request_id = ${paid.report_request_id} and kind = 'deep'`;
     expect(deep).toEqual([{ kind: "deep", status: "queued" }]);
     expect(paid.deep_scan_run_id).toBeTruthy();
-    expect(await getPurchaseState(s.token)).toMatchObject({ purchase: "paid" });
+    expect(await getPurchaseState(s.account, s.reportRequestId)).toMatchObject({
+      purchase: "paid",
+    });
     // No second charge for the same report.
-    expect(await startCheckout(s.token, urls, "en", fakeStripe())).toEqual({
+    expect(
+      await startCheckout(
+        s.account,
+        s.reportRequestId,
+        urls,
+        "en",
+        fakeStripe(),
+      ),
+    ).toEqual({
       kind: "already_paid",
     });
 
@@ -206,7 +240,7 @@ describe("Stripe checkout (test mode)", () => {
       },
     } as unknown as Stripe.Event;
     expect(await handleStripeEvent(refund)).toBe("applied");
-    expect(await getPurchaseState(s.token)).toMatchObject({
+    expect(await getPurchaseState(s.account, s.reportRequestId)).toMatchObject({
       purchase: "refunded",
     });
   });
@@ -214,8 +248,8 @@ describe("Stripe checkout (test mode)", () => {
   it("never grants access for a wrong amount or another organization", async () => {
     const a = await readySession();
     const b = await readySession();
-    await startCheckout(a.token, urls, "en", fakeStripe());
-    await startCheckout(b.token, urls, "en", fakeStripe());
+    await startCheckout(a.account, a.reportRequestId, urls, "en", fakeStripe());
+    await startCheckout(b.account, b.reportRequestId, urls, "en", fakeStripe());
     const pa = await purchaseFor(a.scanRunId);
     const pb = await purchaseFor(b.scanRunId);
 
@@ -254,7 +288,7 @@ describe("Stripe checkout (test mode)", () => {
 
     expect((await purchaseFor(a.scanRunId)).status).toBe("pending");
     expect((await purchaseFor(b.scanRunId)).status).toBe("failed");
-    expect(await getPurchaseState(b.token)).toMatchObject({
+    expect(await getPurchaseState(b.account, b.reportRequestId)).toMatchObject({
       purchase: "failed",
     });
   });

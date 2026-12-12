@@ -2,13 +2,21 @@ import { z } from "zod";
 
 /** Pages a visitor may be sent back to after sign-in. Anything else goes to the account. */
 export const RETURN_PATHS = ["/account", "/check"] as const;
-export type ReturnPath = (typeof RETURN_PATHS)[number];
+const REPORT_PATH =
+  /^\/account\/reports\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+export type ReturnPath =
+  (typeof RETURN_PATHS)[number] | `/account/reports/${string}`;
 
 export function parseReturnPath(value: unknown): ReturnPath {
-  return RETURN_PATHS.includes(value as ReturnPath)
-    ? (value as ReturnPath)
-    : "/account";
+  if (RETURN_PATHS.includes(value as (typeof RETURN_PATHS)[number]))
+    return value as ReturnPath;
+  if (typeof value === "string" && REPORT_PATH.test(value))
+    return value as ReturnPath;
+  return "/account";
 }
+
+export const reportPath = (reportRequestId: string): ReturnPath =>
+  `/account/reports/${reportRequestId}`;
 
 export const SIGN_IN_FIELDS = {
   email: "email",

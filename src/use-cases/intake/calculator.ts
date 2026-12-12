@@ -28,9 +28,13 @@ import {
 import { findIntakeSession } from "@/server/intake/store";
 import { log } from "@/server/log";
 import { isFixtureScan } from "@/server/config";
-import { loadSessionReport, type SessionReport } from "@/server/scan/store";
-import { SCAN_QUEUE } from "@/use-cases/scan/baseline";
-import { sha256Hex } from "@/server/security/crypto";
+import { loadSessionReport } from "@/server/scan/store";
+import { reportViewFor, type ReportView } from "@/use-cases/reports/view";
+import { hmacKey, sha256Hex } from "@/server/security/crypto";
+import {
+  businessIdentity,
+  FREE_REPORT_WINDOW_DAYS,
+} from "@/domain/intake/business-identity";
 
 /** Which fields belong to which step. */
 const STEP_FIELDS: Record<FieldStep, readonly CalculatorField[]> = {
@@ -86,14 +90,24 @@ export async function resolveSubmittedSession(
   };
 }
 
+/** The landing-form email of a submitted funnel session: the sign-up code goes there. */
+export async function submittedSessionEmail(
+  token: string | undefined,
+  now = new Date(),
+): Promise<string | null> {
+  const resolved = await resolveSession(token, now);
+  return resolved.state === "submitted" ? resolved.session.email : null;
+}
+
 export type CalculatorView =
   | { state: "missing" | "expired" }
-  | {
+  | ({
       state: "submitted";
-      report: SessionReport;
-      /** Set when the scan is waiting with no live worker: the page starts one. */
-      kickScanRunId: string | null;
-    }
+      /** The funnel's organization, compared with the signed-in account's. */
+      organizationId: string;
+      /** The landing-form email: the sign-up code goes there (masked on screen). */
+      email: string | null;
+    } & ReportView)
   | {
       state: "active";
       step: CalculatorStep;
@@ -117,18 +131,12 @@ export async function getCalculatorView(
       session.organizationId,
       session.sessionId,
     );
-    if (report.state !== "queued" && report.state !== "running")
-      return { state: "submitted", report, kickScanRunId: null };
-    const idle = !report.lockedUntil || report.lockedUntil <= now;
-    if (!idle) return { state: "submitted", report, kickScanRunId: null };
-    // No worker holds it: retry if attempts remain, otherwise it has failed for good.
-    return report.attempts < SCAN_QUEUE.maxAttempts
-      ? { state: "submitted", report, kickScanRunId: report.scanRunId }
-      : {
-          state: "submitted",
-          report: { ...report, state: "failed" },
-          kickScanRunId: null,
-        };
+    return {
+      state: "submitted",
+      organizationId: session.organizationId,
+      email: session.email,
+      ...reportViewFor(report, now),
+    };
   }
   const step = resolveStep(
     isCalculatorStep(requested) ? requested : null,
@@ -244,6 +252,8 @@ export type SubmitCalculatorResult =
       outboxEventId: string | null;
       scanRunId: string | null;
     }
+  /** Same organization, same business, inside the month: show that report instead. */
+  | { kind: "existing_report"; reportRequestId: string }
   | { kind: "go"; step: CalculatorStep }
   | { kind: "gone"; state: "missing" | "expired" }
   | { kind: "error"; formError: CalculatorErrorCode };
@@ -273,8 +283,30 @@ export async function submitCalculator(
       session.draft,
       now,
       isFixtureScan() ? "fixture" : "live",
+      {
+        businessKey: hmacKey(
+          "business",
+          businessIdentity(parsed.data.businessName, parsed.data.postalCode),
+        ),
+        windowDays: FREE_REPORT_WINDOW_DAYS,
+      },
     );
     if (result.kind === "not_active") return { kind: "gone", state: "missing" };
+    if (result.kind === "duplicate") {
+      log.info("calculator.duplicate_business", {
+        sessionId: session.sessionId,
+      });
+      return {
+        kind: "existing_report",
+        reportRequestId: result.reportRequestId,
+      };
+    }
+    if (result.kind === "limit_reached") {
+      log.info("calculator.free_limit_reached", {
+        sessionId: session.sessionId,
+      });
+      return { kind: "error", formError: "limit_reached" };
+    }
     log.info("calculator.submitted", {
       sessionId: session.sessionId,
       reportRequestId: result.reportRequestId,

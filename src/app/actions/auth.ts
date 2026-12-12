@@ -23,6 +23,7 @@ import { siteOrigin } from "@/use-cases/checkout/urls";
 import { isFunnelEnabled, secureCookies } from "@/use-cases/funnel";
 import { parseLocale } from "@/use-cases/locale";
 import { drainOutbox } from "@/use-cases/outbox/drain";
+import { submittedSessionEmail } from "@/use-cases/intake/calculator";
 
 function clientIp(h: Headers): string | null {
   const forwarded = h.get("x-forwarded-for")?.split(",")[0]?.trim();
@@ -100,10 +101,40 @@ export async function verifyCodeAction(formData: FormData): Promise<void> {
     redirect(page(locale, "/sign-in/verify", { next, error: result.error }));
   setAuthCookies(jar, result.signedIn.session);
   jar.delete(COOKIES.signIn);
-  const welcome = result.signedIn.welcomeEventId;
-  if (welcome)
-    after(() => drainOutbox({ ids: [welcome] }).then(() => undefined));
+  const ids = result.signedIn.notifyEventIds;
+  if (ids.length) after(() => drainOutbox({ ids }).then(() => undefined));
   redirect(getPathname({ href: next, locale }));
+}
+
+/**
+ * Funnel sign-up after the calculator (DEC-003): the code goes to the landing-form email,
+ * so a report can only be claimed by the address that requested it.
+ */
+export async function sendFunnelCodeAction(formData: FormData): Promise<void> {
+  const locale = parseLocale(formData.get(LOCALE_FIELD));
+  const checkPath = getPathname({ href: "/check", locale });
+  if (!isFunnelEnabled()) redirect(getPathname({ href: "/", locale }));
+  const jar = await cookies();
+  const email = await submittedSessionEmail(jar.get(COOKIES.session)?.value);
+  if (!email) redirect(checkPath);
+  const result = await requestSignInCode({
+    email,
+    honeypot: null,
+    ip: clientIp(await headers()),
+  });
+  if (!result.ok) redirect(`${checkPath}?error=${result.error}`);
+  jar.set(
+    COOKIES.signIn,
+    pendingSignInValue(result.email, SIGN_IN_PENDING_MAX_AGE_SECONDS),
+    {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: secureCookies(),
+      path: "/",
+      maxAge: SIGN_IN_PENDING_MAX_AGE_SECONDS,
+    },
+  );
+  redirect(page(locale, "/sign-in/verify", { next: "/check" }));
 }
 
 export async function signOutAction(formData: FormData): Promise<void> {

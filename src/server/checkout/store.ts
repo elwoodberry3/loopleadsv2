@@ -8,16 +8,18 @@ export type PurchaseState = "none" | "pending" | "paid" | "failed" | "refunded";
 
 export type CheckoutContext = {
   reportRequestId: string;
-  email: string;
   baselineReady: boolean;
   /** Latest purchase attempt that reached Stripe (has a Checkout session). */
   purchase: PurchaseState;
 };
 
-/** What the results page and the checkout start need, inside the organization. */
+/**
+ * One report's checkout state, inside the organization: another organization's report
+ * reads as null (row-level security).
+ */
 export async function loadCheckoutContext(
   organizationId: string,
-  sessionId: string,
+  reportRequestId: string,
 ): Promise<CheckoutContext | null> {
   return withOrg(organizationId, async (tx) => {
     const [request] = await tx
@@ -26,14 +28,10 @@ export async function loadCheckoutContext(
         status: tables.reportRequest.status,
       })
       .from(tables.reportRequest)
-      .where(eq(tables.reportRequest.idempotencyKey, `intake:${sessionId}`));
-    const [lead] = await tx
-      .select({ email: tables.lead.email })
-      .from(tables.lead);
-    if (!request || !lead) return null;
+      .where(eq(tables.reportRequest.id, reportRequestId));
+    if (!request) return null;
     return {
       reportRequestId: request.id,
-      email: lead.email,
       baselineReady: request.status === "ready",
       purchase: await purchaseStateTx(tx, request.id),
     };

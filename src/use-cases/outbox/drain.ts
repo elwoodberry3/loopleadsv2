@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { decideRetry } from "@/domain/outbox/retry-policy";
-import { welcomeEmail } from "@/use-cases/accounts/emails";
+import { reportReadyEmail, welcomeEmail } from "@/use-cases/accounts/emails";
+import {
+  loadOwnerForEmail,
+  loadReportBusinessName,
+} from "@/server/reports/notify-store";
 import {
   createHubSpotClient,
   type HubSpotClient,
@@ -182,6 +186,10 @@ export async function drainOutbox(
 }
 
 const welcomePayloadSchema = z.object({ userId: z.uuid(), origin: z.url() });
+const reportReadyPayloadSchema = z.object({
+  reportRequestId: z.uuid(),
+  origin: z.url(),
+});
 
 /** Account emails through Resend. The address is read at send time, never stored here. */
 async function deliverEmail(
@@ -191,6 +199,32 @@ async function deliverEmail(
   | { ok: true }
   | { ok: false; retryable: boolean; code: string; detail?: string }
 > {
+  if (event.kind === "resend.email.report_ready") {
+    const p = reportReadyPayloadSchema.safeParse(event.payload);
+    if (!p.success)
+      return { ok: false, retryable: false, code: "invalid_payload" };
+    const owner = await loadOwnerForEmail(event.organizationId);
+    if (!owner) return { ok: false, retryable: true, code: "no_account_yet" };
+    const business = await loadReportBusinessName(
+      event.organizationId,
+      p.data.reportRequestId,
+    );
+    if (!business)
+      return { ok: false, retryable: false, code: "report_missing" };
+    const mail = reportReadyEmail(
+      owner.locale,
+      p.data.origin,
+      p.data.reportRequestId,
+      business,
+    );
+    const r = await resend.client.send({
+      from: resend.from,
+      to: owner.email,
+      ...mail,
+      idempotencyKey: `report-ready-${p.data.reportRequestId}`,
+    });
+    return r.ok ? { ok: true } : r;
+  }
   if (event.kind !== "resend.email.welcome")
     return { ok: false, retryable: false, code: "unknown_kind" };
   const payload = welcomePayloadSchema.safeParse(event.payload);

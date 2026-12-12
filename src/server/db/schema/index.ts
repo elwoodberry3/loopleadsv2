@@ -320,11 +320,14 @@ export const reportRequest = app.table(
     reportTargetId: uuid("report_target_id").notNull(),
     idempotencyKey: text("idempotency_key").notNull().unique(),
     status: reportRequestStatus("status").notNull().default("pending"),
+    /** Keyed hash of the normalized business name + ZIP, for the monthly free limit. */
+    businessKey: text("business_key"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
     unique("report_request_org_id_key").on(t.organizationId, t.id),
+    index("report_request_business_key_idx").on(t.businessKey, t.createdAt),
     sameOrg(
       "report_request_target_fk",
       [t.organizationId, t.reportTargetId],
