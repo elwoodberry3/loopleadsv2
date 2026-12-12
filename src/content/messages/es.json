@@ -370,8 +370,20 @@
       "item3": "Dónde no coinciden los datos de su negocio entre directorios",
       "item4": "Un plan de acción con prioridades"
     },
-    "fullPrice": "Pago único de {price}",
-    "fullComingSoon": "El pago estará disponible pronto en esta vista previa.",
-    "disclaimer": "Los resultados son una muestra del momento indicado. No prometemos posiciones, clientes ni recomendaciones de IA."
+    "disclaimer": "Los resultados son una muestra del momento indicado. No prometemos posiciones, clientes ni recomendaciones de IA.",
+    "checkout": {
+      "button": "Obtener el informe completo: {price}",
+      "price": "Pago único de {price}",
+      "comingSoon": "El pago estará disponible pronto en esta vista previa.",
+      "secureNote": "Pago único en la página de pago segura de Stripe. Sin suscripción.",
+      "confirmingTitle": "Confirmando su pago…",
+      "confirmingBody": "Normalmente tarda unos segundos. Esta página se actualiza sola.",
+      "paidTitle": "Pago recibido",
+      "paidBody": "Estamos preparando su informe completo y le enviaremos un enlace seguro por correo. Si no podemos entregarlo en 24 horas, le reembolsaremos el total.",
+      "cancelled": "El pago se canceló. No se le cobró nada.",
+      "failed": "Su pago no se completó. No se le cobró nada. Puede intentarlo de nuevo.",
+      "error": "No pudimos abrir la página de pago. No se le cobró nada. Inténtelo de nuevo.",
+      "refunded": "Esta compra fue reembolsada."
+    }
   }
 }

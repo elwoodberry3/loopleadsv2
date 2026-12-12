@@ -73,6 +73,19 @@ async function resolveSession(
   };
 }
 
+/** The organization and intake session behind a submitted calculator cookie, if any. */
+export async function resolveSubmittedSession(
+  token: string | undefined,
+  now = new Date(),
+): Promise<{ organizationId: string; sessionId: string } | null> {
+  const resolved = await resolveSession(token, now);
+  if (resolved.state !== "submitted") return null;
+  return {
+    organizationId: resolved.session.organizationId,
+    sessionId: resolved.session.sessionId,
+  };
+}
+
 export type CalculatorView =
   | { state: "missing" | "expired" }
   | {

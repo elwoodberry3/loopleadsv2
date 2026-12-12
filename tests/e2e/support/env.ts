@@ -26,6 +26,10 @@ export function e2eServerEnv(): Record<string, string> {
     GOOGLE_MAPS_API_KEY: "",
     OPENAI_API_KEY: "",
     GEMINI_API_KEY: "",
+    // Shows the checkout button; e2e never submits it (no Stripe calls from tests).
+    STRIPE_SECRET_KEY: "rk_test_e2e_not_a_real_key",
+    STRIPE_WEBHOOK_SECRET: "whsec_e2e_not_a_real_secret",
+    STRIPE_PRICE_DEEP_REPORT: "price_e2e",
     LANDING_VIDEO_SRC: E2E_MEDIA.src,
     LANDING_VIDEO_CAPTIONS_SRC: E2E_MEDIA.captions,
     LANDING_VIDEO_POSTER_SRC: "",

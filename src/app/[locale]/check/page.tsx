@@ -12,7 +12,11 @@ import {
   BaselineFailed,
   BaselineProgress,
   BaselineResults,
+  type CheckoutView,
 } from "@/components/report/baseline";
+import { startCheckoutAction } from "@/app/actions/checkout";
+import { getPurchaseState } from "@/use-cases/checkout/checkout";
+import { parseCheckoutReturn } from "@/use-cases/checkout/urls";
 import { StepForm, type StepFormCopy } from "@/components/calculator/step-form";
 import { Stepper } from "@/components/calculator/stepper";
 import {
@@ -91,7 +95,13 @@ export default async function CheckPage({
       after(() =>
         processScanRuns(providersFor, { ids: [kick] }).then(() => undefined),
       );
-    return <ReportPage locale={locale} view={view} />;
+    const state = await getPurchaseState(token);
+    const checkout: CheckoutView = {
+      ...state,
+      returned: parseCheckoutReturn((await searchParams).checkout),
+      action: startCheckoutAction,
+    };
+    return <ReportPage locale={locale} view={view} checkout={checkout} />;
   }
   if (view.state !== "active")
     return <StatusPage locale={locale} state={view.state} />;
@@ -279,9 +289,11 @@ function reviewSections(p: {
 async function ReportPage({
   locale,
   view,
+  checkout,
 }: {
   locale: Locale;
   view: Extract<CalculatorView, { state: "submitted" }>;
+  checkout: CheckoutView;
 }) {
   const r = view.report;
   if (r.state === "none")
@@ -302,6 +314,7 @@ async function ReportPage({
           style: "currency",
           currency: "USD",
         })}
+        checkout={checkout}
       />
     );
   } else if (r.state === "failed") body = <BaselineFailed locale={locale} />;

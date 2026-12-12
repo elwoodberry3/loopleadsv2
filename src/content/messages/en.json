@@ -370,8 +370,20 @@
       "item3": "Where your business details disagree across listings",
       "item4": "A prioritized action plan"
     },
-    "fullPrice": "One-time {price}",
-    "fullComingSoon": "Checkout is coming soon in this preview.",
-    "disclaimer": "Results are a snapshot at the time shown. We don't guarantee rankings, leads or AI recommendations."
+    "disclaimer": "Results are a snapshot at the time shown. We don't guarantee rankings, leads or AI recommendations.",
+    "checkout": {
+      "button": "Get the full report: {price}",
+      "price": "One-time {price}",
+      "comingSoon": "Checkout is coming soon in this preview.",
+      "secureNote": "One-time payment on Stripe's secure checkout page. No subscription.",
+      "confirmingTitle": "Confirming your payment…",
+      "confirmingBody": "This usually takes a few seconds. This page updates by itself.",
+      "paidTitle": "Payment received",
+      "paidBody": "We're preparing your full report and will email you a secure link. If we can't deliver it within 24 hours, you'll get a full refund.",
+      "cancelled": "Checkout was cancelled. You weren't charged.",
+      "failed": "Your payment didn't go through. You weren't charged. You can try again.",
+      "error": "We couldn't open checkout just now. You weren't charged. Please try again.",
+      "refunded": "This purchase was refunded."
+    }
   }
 }

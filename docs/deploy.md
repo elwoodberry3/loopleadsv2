@@ -97,3 +97,18 @@ Vercel: **Deployments -> Promote** a previous deployment (instant). Database:
 `pnpm db:rollback [n]` with the owner connection; each migration has a hand-written down
 file in `db/migrations/down/`. Never roll back a production migration without the owner's
 approval.
+
+## Stripe Checkout (test mode)
+
+- Stripe sandbox objects: product "LoopLeads Full Visibility Report" ($79.99 one-time),
+  a restricted key (`rk_test_`) with Checkout Sessions: Write, Prices: Read, Payment
+  Intents: Read, Events: Read, and a webhook destination (snapshot payload) for
+  `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+  `checkout.session.async_payment_failed` and `charge.refunded`.
+- Webhook URL: `https://<branch preview host>/api/stripe/webhook`. If preview deployments
+  use Vercel Authentication, append `?x-vercel-protection-bypass=<automation bypass secret>`.
+- Vercel Preview variables: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
+  `STRIPE_PRICE_DEEP_REPORT`. Checkout stays hidden until all three are valid.
+- Only a verified webhook marks a purchase paid. Live keys are refused unless
+  `STRIPE_ALLOW_LIVE=true`, which needs owner approval.
+- Test card: 4242 4242 4242 4242, any future date, any CVC, any ZIP.

@@ -62,6 +62,13 @@ export const scanRunStatus = app.enum("scan_run_status", [
 ]);
 /** Baseline = free report after the calculator; deep = paid report after payment (ADR-0009). */
 export const scanKind = app.enum("scan_kind", ["baseline", "deep"]);
+/** Paid deep report purchase. Only a verified Stripe webhook moves it past pending. */
+export const purchaseStatus = app.enum("purchase_status", [
+  "pending",
+  "paid",
+  "failed",
+  "refunded",
+]);
 export const deliveryChannel = app.enum("delivery_channel", ["email"]);
 export const deliveryKind = app.enum("delivery_kind", [
   "free_report",
@@ -431,6 +438,52 @@ export const integrationEvent = app.table(
   },
   (t) => [index("integration_event_due_idx").on(t.status, t.nextAttemptAt)],
 );
+
+/**
+ * One Stripe Checkout attempt for the paid deep report (ADR-0009). The price and amount
+ * come from the server-side Stripe price; status changes only from verified webhooks.
+ */
+export const purchase = app.table(
+  "purchase",
+  {
+    id: id(),
+    organizationId: orgId(),
+    reportRequestId: uuid("report_request_id").notNull(),
+    status: purchaseStatus("status").notNull().default("pending"),
+    stripeCheckoutSessionId: text("stripe_checkout_session_id").unique(),
+    stripePaymentIntentId: text("stripe_payment_intent_id").unique(),
+    stripePriceId: text("stripe_price_id").notNull(),
+    amountCents: integer("amount_cents").notNull(),
+    currency: text("currency").notNull(),
+    /** The deep scan queued when payment was verified. */
+    deepScanRunId: uuid("deep_scan_run_id"),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    refundedAt: timestamp("refunded_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    unique("purchase_org_id_key").on(t.organizationId, t.id),
+    index("purchase_request_idx").on(t.reportRequestId),
+    sameOrg(
+      "purchase_request_fk",
+      [t.organizationId, t.reportRequestId],
+      [reportRequest.organizationId, reportRequest.id],
+    ),
+    sameOrg(
+      "purchase_deep_scan_fk",
+      [t.organizationId, t.deepScanRunId],
+      [scanRun.organizationId, scanRun.id],
+    ),
+  ],
+);
+
+/** Stripe events already applied (webhook dedupe). Written only by app.record_stripe_event. */
+export const stripeEvent = app.table("stripe_event", {
+  id: text("id").primaryKey(),
+  type: text("type").notNull(),
+  receivedAt: createdAt(),
+});
 
 /** Fixed-window rate-limit counters. Keys are HMACs, never raw IPs or emails. */
 export const rateLimitBucket = app.table(

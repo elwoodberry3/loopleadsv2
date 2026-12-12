@@ -2,11 +2,7 @@ import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { baselineReportSchema } from "@/contracts/baseline-report";
 import { claimScanRuns } from "@/server/scan/store";
-import {
-  getCalculatorView,
-  saveCalculatorStep,
-  submitCalculator,
-} from "@/use-cases/intake/calculator";
+import { getCalculatorView } from "@/use-cases/intake/calculator";
 import {
   processScanRuns,
   SCAN_QUEUE,
@@ -14,7 +10,8 @@ import {
 } from "@/use-cases/scan/baseline";
 import { fixtureProviders } from "@/use-cases/scan/providers";
 import { adminUrl, TEST_DB } from "./db-urls";
-import { captureLogs, submit, uniqueEmail } from "./support/funnel";
+import { captureLogs } from "./support/funnel";
+import { submittedSession } from "./support/calculator";
 
 let admin: postgres.Sql;
 beforeAll(() => {
@@ -23,34 +20,6 @@ beforeAll(() => {
 afterAll(async () => {
   await admin.end();
 });
-
-/** A submitted calculator session; returns its cookie token and queued scan id. */
-async function submittedSession() {
-  const lead = await submit({ email: uniqueEmail("Scan"), category: "hvac" });
-  if (lead.kind !== "accepted") throw new Error(lead.kind);
-  const token = lead.sessionToken;
-  for (const form of [
-    {
-      step: "business",
-      intent: "next",
-      businessName: "Scan Test Heating & Air",
-      website: "",
-    },
-    {
-      step: "location",
-      intent: "next",
-      streetAddress: "",
-      city: "Frisco",
-      region: "TX",
-      postalCode: "75034",
-    },
-    { step: "service", intent: "next", category: "hvac", serviceArea: "" },
-  ])
-    expect((await saveCalculatorStep(token, form)).kind).toBe("go");
-  const r = await submitCalculator(token);
-  if (r.kind !== "submitted" || !r.scanRunId) throw new Error("not submitted");
-  return { token, scanRunId: r.scanRunId };
-}
 
 const fixture = (t: { businessName: string }) =>
   fixtureProviders(t.businessName);

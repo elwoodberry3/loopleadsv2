@@ -78,14 +78,18 @@ export function createPlacesClient(opts: {
             signal: AbortSignal.timeout(opts.timeoutMs ?? 15_000),
           },
         );
-      } catch {
-        return { ok: false, code: "timeout" };
+      } catch (e) {
+        return { ok: false, code: "timeout", detail: errorDetail(e) };
       }
-      if (res.status === 429) return { ok: false, code: "quota" };
-      if (!res.ok) return { ok: false, code: "http_error" };
-      const parsed = searchResponseSchema.safeParse(
-        await res.json().catch(() => null),
-      );
+      const json: unknown = await res.json().catch(() => null);
+      if (!res.ok)
+        return {
+          ok: false,
+          code: res.status === 429 ? "quota" : "http_error",
+          status: res.status,
+          detail: errorDetail(json),
+        };
+      const parsed = searchResponseSchema.safeParse(json);
       if (!parsed.success) return { ok: false, code: "invalid_response" };
       return {
         ok: true,
