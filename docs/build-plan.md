@@ -16,13 +16,13 @@ Labels: APPROVED, PROPOSED, OPEN. Nothing here decides an OPEN item.
 | D4 | n8n in or out of the scan pipeline | Phase 2b | OPEN |
 | D5 | Durable job service | Funnel Slice C | PROPOSED: Inngest |
 | D6 | Category list source | Phase 2 gate | APPROVED as interim (2026-11-28): curated list; final source OPEN |
-| D20 | Auth: Supabase Auth vs a separate library | Phase 4 | OPEN |
+| D20 | Auth: Supabase Auth vs a separate library | Phase 4 | APPROVED (ADR-0010): Supabase Auth, email code |
 | — | File storage: Supabase Storage vs another private store | Phase 3 | OPEN |
 | D7 | Which AI surfaces the free report measures, and how | Phase 2b | OPEN |
 | D11 | Cost ceiling per free and paid report | Phase 2b | OPEN |
 | D8 | Scoring spec v0 | Phase 3 | OPEN |
 | D12–D14 | Launch tiers, prices, entitlement matrix | Phase 4 | OPEN |
-| D15 | Account before or after payment | Phase 4 | OPEN (after payment proposed) |
+| D15 | Account before or after payment | Phase 4 | Superseded by ADR-0010: account before payment |
 
 The full list (D1–D24) is in section 13 of the assessment.
 
@@ -34,8 +34,8 @@ The full list (D1–D24) is in section 13 of the assessment.
 | O3 | Create or update the HubSpot contact on submit (outbox; never blocks the visitor) | A |
 | O4 | Stepped calculator next, with no payment step | B |
 | O5–O6 | Honest calculating screen (real progress), then free results with locked paid sections | C |
-| O7 | Free report emailed as a 24-hour download link | D |
-| O8–O9 | Stripe unlock; account setup, then premium report shown and emailed | E |
+| O7 | ~~Free report emailed as a 24-hour download link~~ Replaced 2026-12-11 by ADR-0010 (account-based delivery) | D |
+| O8–O9 | ~~Stripe unlock; account setup, then premium report shown and emailed~~ Replaced 2026-12-11 by ADR-0010 (account before payment) | E |
 | O10 | ~~Full report generated once; payment unlocks the same snapshot~~ Replaced 2026-12-10 by ADR-0009 (two-tier reports) | C, E |
 | O11 | Premium Tailwind look with CSS animation | A–E |
 
@@ -57,6 +57,31 @@ conversion at about $2 per lead.
 
 Revised order: scan spike round 2 (Gemini) → C free baseline report → D email → E payment +
 deep report job → ad conversion tracking → F2–F4 and later phases.
+
+## Change request LL-CR-2026-1211-001: accounts and report delivery (2026-12-11)
+
+Decisions in [ADR-0010](decisions/ADR-0010-accounts-and-delivery.md) (APPROVED 2026-12-11):
+reports live in the signed-in account; sign-up right after the calculator; Supabase Auth with
+a one-time email code; email links never sign anyone in; one free report per business per
+month; checkout for signed-in customers only. Supersedes O7, O8–O9, D15 and D20.
+
+Slice plan (APPROVED 2026-12-11), from the Claude Doc "LoopLeads Slice Plan"
+(https://claude.ai/artifact/XCTksp295MHsqfaWP6cMYH):
+
+| Slice | Scope | Exit gate |
+| --- | --- | --- |
+| E1 | Stripe test checkout + signed webhook (PR #21, merged 2026-12-11) | Test purchase marks the purchase paid and queues the deep scan once (passed 2026-12-11) |
+| R0 | Plan + ADR-0010 sign-off | Owner approves the plan and ADR-0010 (approved 2026-12-11) |
+| S1 | Accounts and sign-in; Resend on loopleads.app; account email | Sign up, sign out, sign back in on another device to the same account |
+| S2 | Sign-up checkpoint after the calculator; free report page behind sign-in; report-ready email; free limit | Registered customer gets a free report in the account and an email leading back to it |
+| S3 | PDF from the snapshot in a background job; private storage; owner-only links | Only the owner can download; a failed save keeps the report out of ready |
+| S4 | Deep report spec + engine (alongside S1–S3); Gemini spike round 2; $15 ceiling | Deep scan on staging under $15 with an immutable snapshot |
+| S5 | Paid delivery: sign-in to buy, generating acknowledgement, ready email, retry then refund at 24 h | Pay, close the browser, later find the paid report with no second charge |
+| S6 | Signed-in app: overview, library, report detail, account settings | Email links return customers to the right report; cross-account access refused |
+| S7 | Public website + attribution through sign-up (alongside S5–S6) | Website and landing visitors reach the same account flow |
+| S8 | Production accounts, security review, event spine (F4), NFR checks, release checklist | Acceptance criteria pass; leadership approves release |
+
+F3 (QR, campaign subdomains, approximate geo) stays deferred; no CR requirement depends on it.
 
 ## Change request LL-CR-2026-001 (order and ADRs APPROVED 2026-12-03)
 
