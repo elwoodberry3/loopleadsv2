@@ -24,11 +24,17 @@ const nextConfig: NextConfig = {
   // only the PDF job route ships its binary.
   serverExternalPackages: ["playwright-core", "@sparticuz/chromium"],
   outputFileTracingIncludes: {
+    // External packages are loaded from node_modules at run time, so ship them (and the
+    // Chromium binary) with the PDF job function explicitly; tracing misses them with pnpm.
     "/api/jobs/report-pdf": [
-      "./node_modules/@sparticuz/chromium/bin/**",
-      "./node_modules/.pnpm/@sparticuz+chromium@*/node_modules/@sparticuz/chromium/bin/**",
+      "./node_modules/playwright-core/**",
+      "./node_modules/.pnpm/playwright-core@*/node_modules/playwright-core/**",
+      "./node_modules/@sparticuz/chromium/**",
+      "./node_modules/.pnpm/@sparticuz+chromium@*/node_modules/**",
+      "./node_modules/.pnpm/modern-tar@*/node_modules/modern-tar/**",
     ],
   },
+
   turbopack: {
     rules: {
       "*.css": {
