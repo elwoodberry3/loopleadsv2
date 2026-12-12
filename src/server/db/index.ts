@@ -3,6 +3,8 @@ export {
   claimIntegrationEvents,
   claimScanRuns,
   recordStripeEvent,
+  ensureAccount,
+  resolveAccount,
   findIntakeSession,
   hitRateLimit,
   upsertLead,

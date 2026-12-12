@@ -1,4 +1,6 @@
+import { z } from "zod";
 import { decideRetry } from "@/domain/outbox/retry-policy";
+import { welcomeEmail } from "@/use-cases/accounts/emails";
 import {
   createHubSpotClient,
   type HubSpotClient,
@@ -9,13 +11,18 @@ import {
   toBusinessProperties,
   toContactProperties,
 } from "@/integrations/hubspot/contact-properties";
-import { hubspotAccessToken } from "@/server/config";
+import {
+  createResendClient,
+  type ResendClient,
+} from "@/integrations/resend/client";
+import { hubspotAccessToken, resendConfig } from "@/server/config";
 import { log } from "@/server/log";
 import {
   claimIntegrationEvents,
   loadBusinessForContact,
   type ClaimedEvent,
   loadLeadEmail,
+  loadUserForEmail,
   markEventDone,
   markEventFailed,
 } from "@/server/outbox/store";
@@ -29,6 +36,13 @@ export type DrainSummary = {
   dead: number;
   skipped?: "hubspot_not_configured";
 };
+
+function defaultResend(): { client: ResendClient; from: string } | null {
+  const cfg = resendConfig();
+  return cfg
+    ? { client: createResendClient({ apiKey: cfg.apiKey }), from: cfg.from }
+    : null;
+}
 
 function defaultHubSpot(): HubSpotClient | null {
   const token = hubspotAccessToken();
@@ -74,6 +88,7 @@ async function contactUpdateFor(
 export async function drainOutbox(
   options: {
     hubspot?: HubSpotClient | null;
+    resend?: { client: ResendClient; from: string } | null;
     limit?: number;
     ids?: string[];
     now?: () => Date;
@@ -84,7 +99,9 @@ export async function drainOutbox(
   try {
     const hubspot =
       options.hubspot === undefined ? defaultHubSpot() : options.hubspot;
-    if (!hubspot) {
+    const resend =
+      options.resend === undefined ? defaultResend() : options.resend;
+    if (!hubspot && !resend) {
       log.warn("outbox.skipped", { reason: "hubspot_not_configured" });
       return { ...summary, skipped: "hubspot_not_configured" };
     }
@@ -120,6 +137,22 @@ export async function drainOutbox(
         });
       };
 
+      if (event.provider === "resend") {
+        if (!resend) {
+          await fail({ retryable: true, code: "resend_not_configured" });
+          continue;
+        }
+        const result = await deliverEmail(event, resend);
+        if (result.ok) {
+          await markEventDone(event.organizationId, event.id, now());
+          summary.done += 1;
+        } else await fail(result);
+        continue;
+      }
+      if (!hubspot) {
+        await fail({ retryable: true, code: "hubspot_not_configured" });
+        continue;
+      }
       const update = await contactUpdateFor(event);
       if (typeof update === "string") {
         await fail({ retryable: false, code: update });
@@ -146,4 +179,39 @@ export async function drainOutbox(
   }
   log.info("outbox.drained", summary);
   return summary;
+}
+
+const welcomePayloadSchema = z.object({ userId: z.uuid(), origin: z.url() });
+
+/** Account emails through Resend. The address is read at send time, never stored here. */
+async function deliverEmail(
+  event: ClaimedEvent,
+  resend: { client: ResendClient; from: string },
+): Promise<
+  | { ok: true }
+  | { ok: false; retryable: boolean; code: string; detail?: string }
+> {
+  if (event.kind !== "resend.email.welcome")
+    return { ok: false, retryable: false, code: "unknown_kind" };
+  const payload = welcomePayloadSchema.safeParse(event.payload);
+  if (!payload.success)
+    return { ok: false, retryable: false, code: "invalid_payload" };
+  const user = await loadUserForEmail(
+    event.organizationId,
+    payload.data.userId,
+  );
+  if (!user) return { ok: false, retryable: false, code: "user_missing" };
+  const { subject, html, text } = welcomeEmail(
+    user.locale,
+    payload.data.origin,
+  );
+  const result = await resend.client.send({
+    from: resend.from,
+    to: user.email,
+    subject,
+    html,
+    text,
+    idempotencyKey: `welcome-${payload.data.userId}`,
+  });
+  return result.ok ? { ok: true } : result;
 }

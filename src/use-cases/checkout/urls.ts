@@ -31,3 +31,6 @@ export function parseCheckoutReturn(value: unknown): CheckoutReturn {
     ? value
     : null;
 }
+
+/** Site origin for links in emails and return URLs (same rules as checkout). */
+export const siteOrigin = checkoutOrigin;

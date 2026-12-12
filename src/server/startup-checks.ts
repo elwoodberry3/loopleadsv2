@@ -10,4 +10,12 @@ export function assertSafeRuntimeConfig(env: Env = process.env): void {
       "ENABLE_FIXTURE_SCAN is set on a production deployment. Fixture (example) data must never be served in production.",
     );
   }
+  if (
+    env.AUTH_TEST_MODE === "true" &&
+    (env.VERCEL_ENV || isProductionDeployment(env))
+  ) {
+    throw new Error(
+      "AUTH_TEST_MODE is set on a deployed environment. The fixed test sign-in code is for local and CI test runs only.",
+    );
+  }
 }

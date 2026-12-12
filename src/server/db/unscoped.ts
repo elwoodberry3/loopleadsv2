@@ -181,3 +181,54 @@ export async function recordStripeEvent(
   );
   return z.object({ fresh: z.boolean() }).parse(rows[0]).fresh;
 }
+
+const accountRow = z.object({
+  user_id: z.uuid(),
+  organization_id: z.uuid(),
+  created: z.boolean(),
+  welcome_event_id: z.uuid().nullable(),
+});
+
+/**
+ * Links a Supabase-verified identity to its app_user and organization (app.ensure_account).
+ * Call only with a subject and email returned by the auth provider after verification.
+ */
+export async function ensureAccount(args: {
+  subject: string;
+  email: string;
+  locale: "en" | "es";
+  welcome: Record<string, string>;
+}) {
+  const rows = await getDb().execute(
+    sql`select * from app.ensure_account(${args.subject}, ${args.email}, ${args.locale}::app.locale, ${JSON.stringify(args.welcome)}::jsonb)`,
+  );
+  const r = accountRow.parse(rows[0]);
+  return {
+    userId: r.user_id,
+    organizationId: r.organization_id,
+    created: r.created,
+    welcomeEventId: r.welcome_event_id,
+  };
+}
+
+const resolvedRow = z.object({
+  user_id: z.uuid(),
+  organization_id: z.uuid(),
+  email: z.string(),
+  locale: z.enum(["en", "es"]),
+});
+
+/** The account for a verified auth subject, or null when none is linked yet. */
+export async function resolveAccount(subject: string) {
+  const rows = await getDb().execute(
+    sql`select * from app.resolve_account(${subject})`,
+  );
+  if (!rows[0]) return null;
+  const r = resolvedRow.parse(rows[0]);
+  return {
+    userId: r.user_id,
+    organizationId: r.organization_id,
+    email: r.email,
+    locale: r.locale,
+  };
+}

@@ -18,6 +18,8 @@ paid analysis and help. Read `docs/build-plan.md` for the phase you are working 
   in the account → S3 PDFs → S5 paid delivery → S6 signed-in app → S8 go-live, with S4 (deep
   report engine) and S7 (public website) alongside. Plan: Claude Doc "LoopLeads Slice Plan"
   (https://claude.ai/artifact/XCTksp295MHsqfaWP6cMYH).
+- S1 accounts (branch `claude/s1-accounts`, migration 0006): sign-in with Supabase one-time
+  email codes, httpOnly session cookies, `/account`, welcome email via Resend outbox.
 - Merged 2026-12-11: Slice C free baseline report (PR #20, migration 0004) and Stripe test-mode
   checkout + webhook (PR #21, migration 0005). Staging has both migrations.
 - **Product model changed 2026-12-10 (ADR-0009):** free baseline report + paid deep report run

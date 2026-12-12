@@ -385,5 +385,52 @@
       "error": "We couldn't open checkout just now. You weren't charged. Please try again.",
       "refunded": "This purchase was refunded."
     }
+  },
+  "auth": {
+    "metaTitle": "Sign in",
+    "verifyMetaTitle": "Enter your code",
+    "eyebrow": "Your LoopLeads account",
+    "title": "Sign in or create your account",
+    "intro": "Enter your email and we'll send you a 6-digit code. New here? The same code creates your account.",
+    "emailLabel": "Email",
+    "emailHint": "Use the email you want your reports tied to.",
+    "honeypotLabel": "Leave this field empty",
+    "sendCode": "Email me a code",
+    "noPassword": "No password to remember. Each code works once and expires in 10 minutes.",
+    "signedOut": "You're signed out.",
+    "verifyTitle": "Check your email",
+    "verifyIntro": "We sent a 6-digit code to {email}. Enter it below.",
+    "codeLabel": "6-digit code",
+    "codeHint": "It can take a minute to arrive. Check your spam folder too.",
+    "verify": "Sign in",
+    "resend": "Send a new code",
+    "resent": "We sent a new code. Earlier codes no longer work.",
+    "differentEmail": "Use a different email",
+    "errors": {
+      "email_invalid": "Enter a valid email address, like name@example.com.",
+      "code_invalid": "That code didn't work. Check the 6 digits and try again, or send a new code.",
+      "code_expired": "That code has expired. Send a new code to continue.",
+      "rate_limited": "Too many tries. Please wait a few minutes and try again.",
+      "unavailable": "Sign-in isn't available right now. Please try again in a few minutes.",
+      "expired_request": "Your sign-in timed out. Enter your email again to get a new code."
+    }
+  },
+  "account": {
+    "metaTitle": "Your account",
+    "eyebrow": "Your LoopLeads account",
+    "title": "You're signed in",
+    "signedInAs": "Signed in as",
+    "reportsSoon": "Your reports will appear here. You can sign in from any device with the same email.",
+    "signOut": "Sign out"
+  },
+  "email": {
+    "welcome": {
+      "subject": "Welcome to LoopLeads",
+      "heading": "Your LoopLeads account is ready",
+      "body1": "Your account is where you'll find your reports and download them whenever you need.",
+      "body2": "To sign in, enter your email on LoopLeads and we'll send you a one-time code. There's no password to remember.",
+      "button": "Go to your account",
+      "footer": "You're receiving this because an account was created with this email on LoopLeads. If that wasn't you, you can ignore this email."
+    }
   }
 }

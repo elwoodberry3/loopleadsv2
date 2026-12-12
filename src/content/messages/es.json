@@ -385,5 +385,52 @@
       "error": "No pudimos abrir la página de pago. No se le cobró nada. Inténtelo de nuevo.",
       "refunded": "Esta compra fue reembolsada."
     }
+  },
+  "auth": {
+    "metaTitle": "Iniciar sesión",
+    "verifyMetaTitle": "Escriba su código",
+    "eyebrow": "Su cuenta de LoopLeads",
+    "title": "Inicie sesión o cree su cuenta",
+    "intro": "Escriba su correo y le enviaremos un código de 6 dígitos. ¿Es nuevo? El mismo código crea su cuenta.",
+    "emailLabel": "Correo electrónico",
+    "emailHint": "Use el correo al que quiere asociar sus informes.",
+    "honeypotLabel": "Deje este campo vacío",
+    "sendCode": "Enviarme un código",
+    "noPassword": "No hay contraseña que recordar. Cada código sirve una vez y vence en 10 minutos.",
+    "signedOut": "Cerró su sesión.",
+    "verifyTitle": "Revise su correo",
+    "verifyIntro": "Enviamos un código de 6 dígitos a {email}. Escríbalo abajo.",
+    "codeLabel": "Código de 6 dígitos",
+    "codeHint": "Puede tardar un minuto en llegar. Revise también la carpeta de spam.",
+    "verify": "Iniciar sesión",
+    "resend": "Enviar un código nuevo",
+    "resent": "Enviamos un código nuevo. Los códigos anteriores ya no sirven.",
+    "differentEmail": "Usar otro correo",
+    "errors": {
+      "email_invalid": "Escriba un correo válido, como nombre@ejemplo.com.",
+      "code_invalid": "Ese código no funcionó. Revise los 6 dígitos e inténtelo de nuevo, o pida un código nuevo.",
+      "code_expired": "Ese código venció. Pida un código nuevo para continuar.",
+      "rate_limited": "Demasiados intentos. Espere unos minutos e inténtelo de nuevo.",
+      "unavailable": "El inicio de sesión no está disponible ahora. Inténtelo de nuevo en unos minutos.",
+      "expired_request": "Su inicio de sesión venció. Escriba su correo otra vez para recibir un código nuevo."
+    }
+  },
+  "account": {
+    "metaTitle": "Su cuenta",
+    "eyebrow": "Su cuenta de LoopLeads",
+    "title": "Sesión iniciada",
+    "signedInAs": "Sesión iniciada como",
+    "reportsSoon": "Sus informes aparecerán aquí. Puede iniciar sesión desde cualquier dispositivo con el mismo correo.",
+    "signOut": "Cerrar sesión"
+  },
+  "email": {
+    "welcome": {
+      "subject": "Bienvenido a LoopLeads",
+      "heading": "Su cuenta de LoopLeads está lista",
+      "body1": "En su cuenta encontrará sus informes y podrá descargarlos cuando los necesite.",
+      "body2": "Para iniciar sesión, escriba su correo en LoopLeads y le enviaremos un código de un solo uso. No hay contraseña que recordar.",
+      "button": "Ir a su cuenta",
+      "footer": "Recibe este correo porque se creó una cuenta con esta dirección en LoopLeads. Si no fue usted, puede ignorarlo."
+    }
   }
 }

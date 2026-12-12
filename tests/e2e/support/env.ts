@@ -27,6 +27,11 @@ export function e2eServerEnv(): Record<string, string> {
     OPENAI_API_KEY: "",
     GEMINI_API_KEY: "",
     // Shows the checkout button; e2e never submits it (no Stripe calls from tests).
+    // Fixed-code test sign-in (refused on any Vercel deployment); no email is sent.
+    AUTH_TEST_MODE: "true",
+    SUPABASE_URL: "",
+    SUPABASE_PUBLISHABLE_KEY: "",
+    RESEND_API_KEY: "",
     STRIPE_SECRET_KEY: "rk_test_e2e_not_a_real_key",
     STRIPE_WEBHOOK_SECRET: "whsec_e2e_not_a_real_secret",
     STRIPE_PRICE_DEEP_REPORT: "price_e2e",
