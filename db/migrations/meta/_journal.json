@@ -36,6 +36,13 @@
       "when": 1796946589955,
       "tag": "0004_scan_jobs",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797034484513,
+      "tag": "0005_purchases",
+      "breakpoints": true
     }
   ]
 }

@@ -111,6 +111,9 @@ test.describe("calculator", () => {
       await expect(
         page.getByRole("heading", { name: "What the full report adds" }),
       ).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Get the full report: $79.99" }),
+      ).toBeVisible();
       await noSidewaysScroll(page);
       // Only the step ever appears in a URL; never the email or business details.
       for (const url of seen) {

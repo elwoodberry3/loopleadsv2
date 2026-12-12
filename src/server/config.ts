@@ -50,3 +50,20 @@ export const scanProviderConfig = (env: Env = process.env) => ({
   geminiApiKey: env.GEMINI_API_KEY?.trim() || undefined,
   geminiModel: env.GEMINI_SCAN_MODEL || "gemini-3.5-flash",
 });
+
+/**
+ * Stripe settings, or null when checkout is off. Live keys are refused unless
+ * STRIPE_ALLOW_LIVE=true (owner approval required before going live).
+ */
+export function stripeConfig(env: Env = process.env) {
+  const secretKey = env.STRIPE_SECRET_KEY?.trim();
+  const webhookSecret = env.STRIPE_WEBHOOK_SECRET?.trim();
+  const priceId = env.STRIPE_PRICE_DEEP_REPORT?.trim();
+  if (!secretKey || !webhookSecret || !priceId) return null;
+  if (!priceId.startsWith("price_") || !webhookSecret.startsWith("whsec_"))
+    return null;
+  const live = /^(sk|rk)_live_/.test(secretKey);
+  if (!live && !/^(sk|rk)_test_/.test(secretKey)) return null;
+  if (live && env.STRIPE_ALLOW_LIVE !== "true") return null;
+  return { secretKey, webhookSecret, priceId, live };
+}

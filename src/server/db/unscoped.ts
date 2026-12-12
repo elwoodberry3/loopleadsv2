@@ -170,3 +170,14 @@ export async function claimScanRuns(
     };
   });
 }
+
+/** Records a Stripe event id outside any organization; false for a redelivery. */
+export async function recordStripeEvent(
+  eventId: string,
+  type: string,
+): Promise<boolean> {
+  const rows = await getDb().execute(
+    sql`select app.record_stripe_event(${eventId}, ${type}) as fresh`,
+  );
+  return z.object({ fresh: z.boolean() }).parse(rows[0]).fresh;
+}

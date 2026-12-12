@@ -2,6 +2,7 @@ export { withOrg, type ScopedTx } from "./scoped";
 export {
   claimIntegrationEvents,
   claimScanRuns,
+  recordStripeEvent,
   findIntakeSession,
   hitRateLimit,
   upsertLead,

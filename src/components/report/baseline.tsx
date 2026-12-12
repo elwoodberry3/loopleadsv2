@@ -6,7 +6,7 @@ import {
   type BaselineReport,
   type StepState,
 } from "@/contracts/baseline-report";
-import type { Locale } from "@/contracts/locale";
+import { LOCALE_FIELD, type Locale } from "@/contracts/locale";
 import { US_STATES } from "@/contracts/us-states";
 import { stateTimeZone } from "@/contracts/us-time-zones";
 import { buttonClass } from "@/components/ui/button";
@@ -80,16 +80,25 @@ const STATUS_CLASS: Record<BaselineCheck["status"], string> = {
   not_checked: "bg-neutral-200 text-slate-500",
 };
 
+export type CheckoutView = {
+  enabled: boolean;
+  purchase: "none" | "pending" | "paid" | "failed" | "refunded";
+  returned: "success" | "cancelled" | "error" | null;
+  action: (formData: FormData) => Promise<void>;
+};
+
 export async function BaselineResults({
   locale,
   report,
   categoryLabel,
   price,
+  checkout,
 }: {
   locale: Locale;
   report: BaselineReport;
   categoryLabel: string;
   price: string;
+  checkout: CheckoutView;
 }) {
   const [t, format] = await Promise.all([
     getTranslations({ locale, namespace: "baseline" }),
@@ -250,10 +259,7 @@ export async function BaselineResults({
             <li key={k}>{t(`fullItems.${k}`)}</li>
           ))}
         </ul>
-        <p className="mt-5 text-lg font-semibold text-navy-900">
-          {t("fullPrice", { price })}
-        </p>
-        <p className="mt-1 text-sm text-slate-500">{t("fullComingSoon")}</p>
+        <FullReportAction locale={locale} price={price} checkout={checkout} />
       </Card>
 
       <p className="text-sm text-slate-500">{t("disclaimer")}</p>
@@ -268,5 +274,80 @@ export async function BaselineFailed({ locale }: { locale: Locale }) {
       <h1 className={heading}>{t("failedTitle")}</h1>
       <p className="mt-4 text-lg text-slate-500">{t("failedBody")}</p>
     </Card>
+  );
+}
+
+/**
+ * The buy button, or the purchase state. Only the verified webhook changes the state; the
+ * "?checkout=success" return only switches on the waiting message.
+ */
+async function FullReportAction({
+  locale,
+  price,
+  checkout,
+}: {
+  locale: Locale;
+  price: string;
+  checkout: CheckoutView;
+}) {
+  const t = await getTranslations({ locale, namespace: "baseline.checkout" });
+  const { purchase, returned } = checkout;
+  if (purchase === "paid")
+    return (
+      <div className="mt-5 rounded-xl bg-good/10 p-4" role="status">
+        <p className="font-semibold text-good-700">{t("paidTitle")}</p>
+        <p className="mt-1 text-navy-900">{t("paidBody")}</p>
+      </div>
+    );
+  if (purchase === "refunded")
+    return <p className="mt-5 text-slate-500">{t("refunded")}</p>;
+  if (returned === "success")
+    return (
+      <div
+        className="mt-5 rounded-xl bg-neutral-100 p-4"
+        role="status"
+        aria-live="polite"
+      >
+        <meta httpEquiv="refresh" content="3" />
+        <p className="font-semibold text-navy-900">{t("confirmingTitle")}</p>
+        <p className="mt-1 text-slate-500">{t("confirmingBody")}</p>
+      </div>
+    );
+  if (!checkout.enabled)
+    return (
+      <>
+        <p className="mt-5 text-lg font-semibold text-navy-900">
+          {t("price", { price })}
+        </p>
+        <p className="mt-1 text-sm text-slate-500">{t("comingSoon")}</p>
+      </>
+    );
+  const notice =
+    purchase === "failed"
+      ? t("failed")
+      : returned === "cancelled"
+        ? t("cancelled")
+        : returned === "error"
+          ? t("error")
+          : null;
+  return (
+    <form action={checkout.action} className="mt-5">
+      <input type="hidden" name={LOCALE_FIELD} value={locale} />
+      {notice ? (
+        <p
+          className="mb-3 rounded-xl bg-neutral-100 p-3 text-navy-900"
+          role="status"
+        >
+          {notice}
+        </p>
+      ) : null}
+      <button
+        type="submit"
+        className={`${buttonClass("primary")} w-full sm:w-auto`}
+      >
+        {t("button", { price })}
+      </button>
+      <p className="mt-2 text-sm text-slate-500">{t("secureNote")}</p>
+    </form>
   );
 }
