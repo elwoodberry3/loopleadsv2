@@ -154,3 +154,34 @@ businesses appear twice (two listings), so matching must de-duplicate by name.
 - **A report scan takes minutes, not seconds** (≈18 s per answer): it must run as a
   durable background job with an honest progress screen, as already planned.
 - Still to measure: Gemini (after the quota fix) and the real billed totals.
+
+## 8. Measured results, round 2 (2026-12-12)
+
+Run on GitHub Actions ("Scan spike" workflow, runs 49021034720 and 49024896130), questions
+`spike-2026-12-v2`: 7 questions (one per deep-report question style) × HVAC × Frisco and
+Plano. ChatGPT 3 runs, Gemini 2 runs (prepaid Gemini credit was $4.96). Aggregates only.
+Costs are ESTIMATED at list prices (search fees + tokens; Gemini thinking tokens as output).
+
+| Measure | ChatGPT (gpt-5.4-mini, web search) | Gemini 3.6 Flash, Search grounding | Gemini 3.6 Flash, Maps grounding |
+| --- | --- | --- | --- |
+| Answers (failed) | 42 (0) | 28 (0) | 28 (0) |
+| Answers naming at least one local business | 79% | 96% | 100% |
+| Local businesses named per answer | 1.9 | 3.4 | 4.2 |
+| Search or grounding calls per answer | 1.2 | 1.9 | 1.0 |
+| Tokens per answer (input / output) | 9,164 / 552 | 210 / 1,674 | 114 / 1,376 |
+| Seconds per answer | 4.9 | 8.2 | 6.2 |
+| Run-to-run similarity (mean Jaccard) | 0.36 (2 of 14 identical) | 0.62 (5 of 14) | 0.57 (4 of 14) |
+| ESTIMATED cost per answer | $0.021 | $0.042 ($0.015 while grounding is in the free 5,000 a month) | $0.027 ($0.013 likewise) |
+
+### What this means for the deep report (S4)
+
+- **Cost is well under the $15 ceiling.** 40 questions × 3 runs: ChatGPT about $2.50 and
+  Gemini Search about $5.10 at full list price, so about $7.60 plus Places. Adding Gemini
+  Maps as a third surface adds about $3.20 (about $10.80 in all).
+- **ChatGPT's newer model names fewer businesses** (1.9 per answer, 21% name none) and varies
+  most between runs, so 3 runs per question stay necessary.
+- **Gemini Search and Maps name different businesses** for the same question: Maps leans to
+  nearby listings with few reviews, Search to well-reviewed companies. They measure different
+  things and should be labelled separately if both are used.
+- Gemini grounding requests are free up to 5,000 a month (shared across Gemini 3 models), so
+  early billed costs will be lower than these estimates.
