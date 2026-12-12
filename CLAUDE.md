@@ -13,6 +13,13 @@ paid analysis and help. Read `docs/build-plan.md` for the phase you are working 
   funnel Slices B–E. Foundation slices F2–F4 are deferred until after Slice E.
 - Staging (Vercel preview + Supabase staging + HubSpot test portal) is live and passed manual
   QA for Slice A on 2026-12-05. Slice B (calculator) is merged and owner-tested (2026-12-05).
+- **Account-based MVP (2026-12-11, ADR-0010):** change request LL-CR-2026-1211-001 makes reports
+  belong to signed-in accounts. Slice plan (PROPOSED): R0 sign-off → S1 accounts → S2 free report
+  in the account → S3 PDFs → S5 paid delivery → S6 signed-in app → S8 go-live, with S4 (deep
+  report engine) and S7 (public website) alongside. Plan: Claude Doc "LoopLeads Slice Plan"
+  (https://claude.ai/artifact/XCTksp295MHsqfaWP6cMYH).
+- Merged 2026-12-11: Slice C free baseline report (PR #20, migration 0004) and Stripe test-mode
+  checkout + webhook (PR #21, migration 0005). Staging has both migrations.
 - **Product model changed 2026-12-10 (ADR-0009):** free baseline report + paid deep report run
   after payment, $79.99. Strategy doc: "LoopLeads Development Strategy: Free Baseline + Paid Deep
   Report" (Claude Doc, 2026-12-10).
@@ -44,8 +51,12 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | Funnel: CRM | HubSpot contact upsert on submit, through the outbox (never blocks the visitor) | APPROVED (2026-11-28) |
 | Funnel: calculator | Stepped calculator after the landing form; no payment step | APPROVED (2026-11-28) |
 | Funnel: results | Honest calculating screen (real progress only), then free baseline results with a "what the full report adds" section (no locked real data) | APPROVED (2026-11-28; adjusted 2026-12-10) |
-| Funnel: delivery and payment | Free report emailed as a 24-hour link; Stripe unlock from the results page | APPROVED (2026-11-28) |
-| Funnel: after payment | Account setup, then the premium report shown and emailed | APPROVED (2026-11-28) |
+| Report delivery (ADR-0010) | Reports live in the signed-in account (view + PDF download). Email only notifies; never an attachment | APPROVED (2026-12-11; replaces 2026-11-28 "emailed 24-hour link") |
+| Sign-up placement (DEC-003) | Landing funnel: right after the calculator, before results show. Website: sign up before the free report | APPROVED (2026-12-11) |
+| Sign-in (DEC-007) | Supabase Auth, one-time email code, no passwords | APPROVED (2026-12-11) |
+| Email links (CR 14.1) | Notification links open the report page, which requires sign-in and an ownership check; no link signs anyone in | APPROVED (2026-12-11) |
+| Free report limit (DEC-008) | One free report per business per month; rate limits stay | APPROVED (2026-12-11) |
+| Payment and paid delivery | Signed-in customers only; Stripe Checkout; paid report generated after the verified webhook and shown in the account | APPROVED (2026-12-11; replaces 2026-11-28 "account setup after payment") |
 | Funnel: generation | **Two-tier** (ADR-0009): free baseline report after the calculator; paid deep report generated only after verified payment. Two separate immutable snapshots | APPROVED (2026-12-10; replaces 2026-11-28 "generate once") |
 | Funnel: look | Premium Tailwind look with CSS-only animation; reduced motion respected | APPROVED (2026-11-28) |
 | Funnel exposure | Preview deploys only until the Phase 2b gate (`FUNNEL_ENABLED`) | APPROVED (2026-11-28) |
@@ -64,7 +75,7 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | CR decisions DEC-003, DEC-004, DEC-006 to DEC-018 | Listed in `docs/cr/LL-CR-2026-001.md` §25 | OPEN |
 | Data retention | Periods in `docs/decisions/ADR-0003-retention.md` | PROPOSED |
 | Consent and privacy wording | Draft text in `src/content/messages/{en,es}.json` | PROPOSED (owner/legal to approve) |
-| Auth and file storage | Supabase Auth/Storage vs separate library and store | OPEN |
+| File storage | Private Supabase Storage bucket, short-lived signed links after an ownership check; ready only once the PDF is stored | PROPOSED (ADR-0010) |
 | Background jobs | Durable workflow service (Inngest or Trigger.dev) | PROPOSED |
 | n8n | Not in the core scan pipeline | OPEN |
 | Free product name | "Free Local Visibility Report" suggested | OPEN |

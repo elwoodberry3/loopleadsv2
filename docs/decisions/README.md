@@ -14,3 +14,4 @@ APPROVED, PROPOSED, OPEN.
 | [0007](ADR-0007-events.md) | Server-side event spine | APPROVED (2026-12-03, LL-CR-2026-001) |
 | [0008](ADR-0008-visualization.md) | Visualization components | APPROVED (2026-12-03, LL-CR-2026-001) |
 | [0009](ADR-0009-two-tier-reports.md) | Two-tier reports (free baseline, paid deep report) | APPROVED (2026-12-10) |
+| [0010](ADR-0010-accounts-and-delivery.md) | Customer accounts and account-based report delivery | APPROVED (2026-12-11; file storage PROPOSED) |
