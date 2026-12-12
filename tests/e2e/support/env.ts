@@ -31,6 +31,11 @@ export function e2eServerEnv(): Record<string, string> {
     AUTH_TEST_MODE: "true",
     SUPABASE_URL: "",
     SUPABASE_PUBLISHABLE_KEY: "",
+    // Report PDFs: printed by a real headless Chrome, stored on local disk (refused on
+    // any Vercel deployment). PDF_CHROMIUM_PATH picks a local Chrome; CI uses Playwright's.
+    STORAGE_TEST_MODE: "true",
+    SUPABASE_SECRET_KEY: "",
+    PDF_CHROMIUM_PATH: process.env.PDF_CHROMIUM_PATH ?? "",
     RESEND_API_KEY: "",
     STRIPE_SECRET_KEY: "rk_test_e2e_not_a_real_key",
     STRIPE_WEBHOOK_SECRET: "whsec_e2e_not_a_real_secret",

@@ -79,6 +79,14 @@ export const deliveryStatus = app.enum("delivery_status", [
   "sent",
   "failed",
 ]);
+/** A stored file made from a report snapshot (ADR-0010). Only "stored" can be downloaded. */
+export const reportFileStatus = app.enum("report_file_status", [
+  "queued",
+  "rendering",
+  "stored",
+  "failed",
+]);
+export const reportFileKind = app.enum("report_file_kind", ["pdf"]);
 export const outboxStatus = app.enum("outbox_status", [
   "pending",
   "processing",
@@ -392,6 +400,50 @@ export const reportSnapshot = app.table(
       "report_snapshot_scan_run_fk",
       [t.organizationId, t.scanRunId],
       [scanRun.organizationId, scanRun.id],
+    ),
+  ],
+);
+
+/**
+ * Files made from an immutable snapshot (S3: the report PDF). The row doubles as the job
+ * queue (lease + attempts, like scan_run). The file lives in private storage; the path
+ * holds ids only.
+ */
+export const reportFile = app.table(
+  "report_file",
+  {
+    id: id(),
+    organizationId: orgId(),
+    reportRequestId: uuid("report_request_id").notNull(),
+    reportSnapshotId: uuid("report_snapshot_id").notNull(),
+    kind: reportFileKind("kind").notNull().default("pdf"),
+    locale: locale("locale").notNull().default("en"),
+    status: reportFileStatus("status").notNull().default("queued"),
+    attempts: integer("attempts").notNull().default(0),
+    lockedUntil: timestamp("locked_until", { withTimezone: true }),
+    templateVersion: integer("template_version").notNull(),
+    storagePath: text("storage_path"),
+    byteSize: integer("byte_size"),
+    sha256: text("sha256"),
+    errorCode: text("error_code"),
+    storedAt: timestamp("stored_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    unique("report_file_snapshot_key").on(t.reportSnapshotId, t.kind, t.locale),
+    unique("report_file_org_id_key").on(t.organizationId, t.id),
+    index("report_file_due_idx").on(t.status, t.lockedUntil),
+    index("report_file_request_idx").on(t.reportRequestId),
+    sameOrg(
+      "report_file_request_fk",
+      [t.organizationId, t.reportRequestId],
+      [reportRequest.organizationId, reportRequest.id],
+    ),
+    sameOrg(
+      "report_file_snapshot_fk",
+      [t.organizationId, t.reportSnapshotId],
+      [reportSnapshot.organizationId, reportSnapshot.id],
     ),
   ],
 );

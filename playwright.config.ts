@@ -19,7 +19,8 @@ export default defineConfig({
   webServer: {
     command: `pnpm exec next dev --port ${PORT}`,
     url: `http://localhost:${PORT}`,
-    env: e2eServerEnv(),
+    // PORT: the PDF job calls this same server to print the report page.
+    env: { ...e2eServerEnv(), PORT: String(PORT) },
     // Always our own server: a reused one would lack the e2e environment.
     reuseExistingServer: false,
     timeout: 120_000,

@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { after, connection } from "next/server";
 import { startCheckoutAction } from "@/app/actions/checkout";
+import { PdfDownload } from "@/components/report/pdf-download";
 import { ReportBody } from "@/components/report/report-body";
 import { SiteHeader } from "@/components/ui/site-header";
 import { reportPath } from "@/contracts/auth";
@@ -15,13 +16,15 @@ import { getPurchaseState } from "@/use-cases/checkout/checkout";
 import { parseCheckoutReturn } from "@/use-cases/checkout/urls";
 import { isFunnelEnabled } from "@/use-cases/funnel";
 import { availableLocales, isLocaleAvailable } from "@/use-cases/locale";
+import { requestPdfJobs } from "@/use-cases/reports/pdf-request";
 import { getAccountReport } from "@/use-cases/reports/view";
 import { processScanRuns } from "@/use-cases/scan/baseline";
 import { providersFor } from "@/use-cases/scan/providers";
 
 export const instant = false;
 
-// A stalled free scan restarts inside after() on this route.
+// A stalled free scan restarts inside after() on this route (a stalled PDF only sends a
+// short request to the PDF job route).
 export const maxDuration = 120;
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -60,11 +63,18 @@ export default async function ReportPage({
     after(() =>
       processScanRuns(providersFor, { ids: [kick] }).then(() => undefined),
     );
+  const kickPdf = view.pdf.kickFileId;
+  if (kickPdf) after(() => requestPdfJobs([kickPdf]));
   const purchase = await getPurchaseState(state.account, reportId);
   return (
     <>
       <SiteHeader path={path} locales={availableLocales()} />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-20 sm:px-6">
+        <PdfDownload
+          locale={locale}
+          reportRequestId={reportId}
+          state={view.pdf.state}
+        />
         <ReportBody
           locale={locale}
           report={view.report}

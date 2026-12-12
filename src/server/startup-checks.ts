@@ -18,4 +18,12 @@ export function assertSafeRuntimeConfig(env: Env = process.env): void {
       "AUTH_TEST_MODE is set on a deployed environment. The fixed test sign-in code is for local and CI test runs only.",
     );
   }
+  if (
+    env.STORAGE_TEST_MODE === "true" &&
+    (env.VERCEL_ENV || isProductionDeployment(env))
+  ) {
+    throw new Error(
+      "STORAGE_TEST_MODE is set on a deployed environment. Local file storage is for local and CI test runs only.",
+    );
+  }
 }

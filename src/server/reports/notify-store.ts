@@ -1,10 +1,22 @@
 import "server-only";
-import { and, asc, desc, eq, exists } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { tables, withOrg } from "@/server/db";
 
 /**
+ * True when the request's free (baseline) report has its PDF stored: the report counts as
+ * ready only then (ADR-0010).
+ */
+const baselinePdfStored = sql<boolean>`exists (
+  select 1 from app.report_file f
+  join app.report_snapshot s on s.id = f.report_snapshot_id
+  join app.scan_run r on r.id = s.scan_run_id
+  where f.report_request_id = ${tables.reportRequest.id}
+    and f.status = 'stored' and r.kind = 'baseline')`;
+
+/**
  * Queues one "report ready" email per ready report in this organization, once an account
- * exists there (dedupe key per report). Returns the new event ids to deliver now.
+ * exists there (dedupe key per report). A report is ready once its PDF is stored.
+ * Returns the new event ids to deliver now.
  */
 export async function queueReportReadyEmails(
   organizationId: string,
@@ -19,22 +31,7 @@ export async function queueReportReadyEmails(
     const ready = await tx
       .select({ id: tables.reportRequest.id })
       .from(tables.reportRequest)
-      .where(
-        and(
-          eq(tables.reportRequest.status, "ready"),
-          exists(
-            tx
-              .select({ one: tables.scanRun.id })
-              .from(tables.scanRun)
-              .where(
-                and(
-                  eq(tables.scanRun.reportRequestId, tables.reportRequest.id),
-                  eq(tables.scanRun.kind, "baseline"),
-                ),
-              ),
-          ),
-        ),
-      );
+      .where(and(eq(tables.reportRequest.status, "ready"), baselinePdfStored));
     if (!ready.length) return [];
     const inserted = await tx
       .insert(tables.integrationEvent)
@@ -109,6 +106,7 @@ export async function listAccountReports(organizationId: string) {
         businessName: tables.business.name,
         city: tables.location.city,
         region: tables.location.region,
+        pdfStored: baselinePdfStored,
       })
       .from(tables.reportRequest)
       .innerJoin(

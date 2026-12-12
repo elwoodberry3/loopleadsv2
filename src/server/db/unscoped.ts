@@ -1,6 +1,7 @@
 import "server-only";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
+import { LOCALES, type Locale } from "@/contracts/locale";
 import { getDb } from "./client";
 
 /**
@@ -231,4 +232,52 @@ export async function resolveAccount(subject: string) {
     email: r.email,
     locale: r.locale,
   };
+}
+
+const claimedFileRow = z.object({
+  id: z.uuid(),
+  organization_id: z.uuid(),
+  report_request_id: z.uuid(),
+  report_snapshot_id: z.uuid(),
+  locale: z.enum(LOCALES),
+  template_version: z.number().int(),
+  attempts: z.number().int(),
+});
+
+export type ClaimedReportFile = {
+  id: string;
+  organizationId: string;
+  reportRequestId: string;
+  reportSnapshotId: string;
+  locale: Locale;
+  templateVersion: number;
+  attempts: number;
+};
+
+/** Leases report files to render across organizations (SKIP LOCKED), see app.claim_report_files. */
+export async function claimReportFiles(
+  limit: number,
+  leaseSeconds: number,
+  maxAttempts: number,
+  ids?: string[],
+): Promise<ClaimedReportFile[]> {
+  const idList =
+    ids && ids.length
+      ? sql`${`{${ids.map((i) => z.uuid().parse(i)).join(",")}}`}::uuid[]`
+      : sql`null`;
+  const rows = await getDb().execute(
+    sql`select * from app.claim_report_files(${limit}, ${leaseSeconds}, ${maxAttempts}, ${idList})`,
+  );
+  return rows.map((row) => {
+    const r = claimedFileRow.parse(row);
+    return {
+      id: r.id,
+      organizationId: r.organization_id,
+      reportRequestId: r.report_request_id,
+      reportSnapshotId: r.report_snapshot_id,
+      locale: r.locale,
+      templateVersion: r.template_version,
+      attempts: r.attempts,
+    };
+  });
 }

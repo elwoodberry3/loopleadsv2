@@ -24,7 +24,8 @@ export async function ReportBody({
 }: {
   locale: Locale;
   report: ReportBodyState;
-  checkout: CheckoutView;
+  /** Null when printing the PDF. */
+  checkout: CheckoutView | null;
 }) {
   if (report.state === "failed") return <BaselineFailed locale={locale} />;
   if (report.state !== "ready")

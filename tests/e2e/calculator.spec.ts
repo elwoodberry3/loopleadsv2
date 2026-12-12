@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import postgres from "postgres";
@@ -274,6 +275,8 @@ test.describe("calculator", () => {
   });
 
   test("a report is visible only to its own account", async ({ page }) => {
+    // Includes printing the PDF with a real headless browser.
+    test.setTimeout(150_000);
     await startCalculator(page);
     await fillBusiness(page);
     await next(page).click();
@@ -285,10 +288,36 @@ test.describe("calculator", () => {
     await expectReport(page);
     const reportUrl = page.url();
 
-    // The account page lists it.
+    // The PDF is printed in the background; the download appears once it is stored.
+    await expect(async () => {
+      await page.reload();
+      await expect(
+        page.getByRole("link", { name: "Download PDF" }),
+      ).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 90_000, intervals: [2_000] });
+    const pdfHref = await page
+      .getByRole("link", { name: "Download PDF" })
+      .getAttribute("href");
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("link", { name: "Download PDF" }).click(),
+    ]);
+    expect(download.suggestedFilename()).toMatch(
+      /^LoopLeads-report-\d{4}-\d{2}-\d{2}\.pdf$/,
+    );
+    const bytes = await readFile((await download.path())!);
+    expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
+    // Tagged for screen readers, in the report's language.
+    expect(bytes.includes("/StructTreeRoot")).toBe(true);
+    expect(bytes.includes("/Lang (en)")).toBe(true);
+
+    // The account page lists it, with the download.
     await page.goto("/account");
     await expect(
-      page.getByRole("link", { name: /Example Heating & Air/ }),
+      page.getByRole("link", { name: /^Example Heating & Air/ }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Download PDF: Example Heating & Air" }),
     ).toBeVisible();
 
     // Someone else signs in: the same address is "not found".
@@ -307,6 +336,9 @@ test.describe("calculator", () => {
       page.getByRole("heading", { name: "Page not found" }),
     ).toBeVisible();
     await expect(page.getByText("Example Heating & Air")).toHaveCount(0);
+    // Nor can they download its PDF.
+    const res = await page.request.get(pdfHref!, { maxRedirects: 0 });
+    expect(res.status()).toBe(404);
   });
 
   test("works in Spanish", async ({ page }) => {

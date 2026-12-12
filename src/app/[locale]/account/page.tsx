@@ -62,28 +62,41 @@ export default async function AccountPage({
           </h2>
           {reports.length ? (
             <ul className="mt-3 flex flex-col gap-3">
-              {reports.map((r) => (
-                <li key={r.id}>
-                  <Link
-                    href={reportPath(r.id)}
-                    className="block rounded-xl border border-neutral-200 p-4 hover:border-slate-500"
+              {reports.map((r) => {
+                const status =
+                  r.status === "ready" && !r.pdfStored ? "preparing" : r.status;
+                return (
+                  <li
+                    key={r.id}
+                    className="rounded-xl border border-neutral-200 p-4 hover:border-slate-500"
                   >
-                    <span className="block font-semibold text-navy-900">
-                      {r.businessName}
-                    </span>
-                    <span className="mt-1 block text-sm text-slate-500">
-                      {t("reportMeta", {
-                        city: r.city,
-                        region: r.region,
-                        date: format.dateTime(r.createdAt, {
-                          dateStyle: "medium",
-                        }),
-                        status: t(`reportStatus.${r.status}`),
-                      })}
-                    </span>
-                  </Link>
-                </li>
-              ))}
+                    <Link href={reportPath(r.id)} className="block rounded-md">
+                      <span className="block font-semibold text-navy-900">
+                        {r.businessName}
+                      </span>
+                      <span className="mt-1 block text-sm text-slate-500">
+                        {t("reportMeta", {
+                          city: r.city,
+                          region: r.region,
+                          date: format.dateTime(r.createdAt, {
+                            dateStyle: "medium",
+                          }),
+                          status: t(`reportStatus.${status}`),
+                        })}
+                      </span>
+                    </Link>
+                    {r.status === "ready" && r.pdfStored ? (
+                      <a
+                        href={`/api/reports/${r.id}/pdf?locale=${locale}`}
+                        className="mt-2 inline-block text-sm font-semibold text-navy-900 underline underline-offset-4"
+                        aria-label={`${t("download")}: ${r.businessName}`}
+                      >
+                        {t("download")}
+                      </a>
+                    ) : null}
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <p className="mt-2 text-slate-500">{t("noReports")}</p>

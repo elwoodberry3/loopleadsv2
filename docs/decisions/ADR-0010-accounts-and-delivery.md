@@ -41,6 +41,11 @@ customer account and is viewed and downloaded there; email notifies, it does not
 7. **File storage:** PDFs in a private Supabase Storage bucket, downloaded through
    short-lived signed links issued after an ownership check. A report is ready only once its
    PDF is stored.
+8. **PDF method (owner decision, 2026-12-12, slice S3):** headless Chromium prints the
+   report's own page from the immutable snapshot, so the PDF matches the site and is tagged
+   for screen readers. The results show on the report page as soon as the scan finishes; the
+   "Ready" label and the report-ready email wait until the PDF is stored. Download links last
+   60 seconds.
 
 ## Kept from earlier decisions
 

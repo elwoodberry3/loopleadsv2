@@ -20,10 +20,14 @@ paid analysis and help. Read `docs/build-plan.md` for the phase you are working 
   (https://claude.ai/artifact/XCTksp295MHsqfaWP6cMYH).
 - S1 accounts merged 2026-12-12 (PR #23, migration 0006): sign-in with Supabase one-time email
   codes, httpOnly session cookies, `/account`, welcome email via Resend outbox. Owner-tested.
-- S2 free report in the account (branch `claude/s2-free-report-account`, migration 0007): sign-up
-  after the calculator (code to the landing-form email), `/account/reports/[id]` behind sign-in
-  with server ownership checks, report-ready email, one free report per business per month
-  (name + ZIP key, across accounts), checkout from the signed-in report page.
+- S2 free report in the account merged 2026-12-12 (PR #24, migration 0007): sign-up after the
+  calculator (code to the landing-form email), `/account/reports/[id]` behind sign-in with
+  server ownership checks, report-ready email, one free report per business per month (name +
+  ZIP key, across accounts), checkout from the signed-in report page. Owner-tested.
+- S3 report PDFs (branch `claude/s3-report-pdfs`, migration 0008): headless Chromium prints the
+  report's own page (token-gated `/print/report-files/[id]`) in the `/api/jobs/report-pdf`
+  function; `report_file` job queue; private `reports` bucket; `/api/reports/[id]/pdf` signs a
+  60-second link after sign-in + ownership. Ready label and report-ready email wait for the PDF.
 - Merged 2026-12-11: Slice C free baseline report (PR #20, migration 0004) and Stripe test-mode
   checkout + webhook (PR #21, migration 0005). Staging has both migrations.
 - **Product model changed 2026-12-10 (ADR-0009):** free baseline report + paid deep report run
@@ -82,6 +86,7 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | Data retention | Periods in `docs/decisions/ADR-0003-retention.md` | PROPOSED |
 | Consent and privacy wording | Draft text in `src/content/messages/{en,es}.json` | PROPOSED (owner/legal to approve) |
 | File storage | Private Supabase Storage bucket, short-lived signed links after an ownership check; ready only once the PDF is stored | APPROVED (2026-12-11, ADR-0010) |
+| PDF method (S3) | Headless Chromium prints the real report page (tagged PDF); results show at once, Ready label and email wait for the stored PDF | APPROVED (2026-12-12) |
 | Background jobs | Postgres job table (`scan_run` leases, `app.claim_scan_runs`) | APPROVED (2026-12-10; replaces the Inngest/Trigger.dev proposal) |
 | n8n | Not in the core scan pipeline | OPEN |
 | Free product name | "Free Local Visibility Report" suggested | OPEN |
