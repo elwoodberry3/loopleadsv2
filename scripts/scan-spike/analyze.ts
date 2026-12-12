@@ -76,6 +76,17 @@ export function searchFee(surface: Surface, answer: Answer): number {
     : answer.usage.searchCalls * LIST_PRICES.geminiGroundingPerQuery;
 }
 
+/** ESTIMATED cost of one answer at list prices: search fees plus input and output tokens. */
+export function answerCost(surface: Surface, answer: Answer): number {
+  const open = surface === "openai";
+  const tokens =
+    (answer.usage.inputTokens ?? 0) *
+      (open ? LIST_PRICES.openaiInputToken : LIST_PRICES.geminiInputToken) +
+    (answer.usage.outputTokens ?? 0) *
+      (open ? LIST_PRICES.openaiOutputToken : LIST_PRICES.geminiOutputToken);
+  return searchFee(surface, answer) + tokens;
+}
+
 export type Row = {
   surface: Surface;
   category: string;
@@ -120,19 +131,25 @@ export function summarize(
   );
   out.push(
     ``,
-    `Costs marked ESTIMATED use list search fees only (no token costs). Compare with each provider's billing dashboard.`,
+    `Costs marked ESTIMATED use list prices: search fees plus tokens (Gemini thinking tokens counted as output). Compare with each provider's billing dashboard. Gemini's first 5,000 grounding requests a month are free; the estimate charges them anyway.`,
     ``,
   );
 
   out.push(`## Per surface`, ``);
   out.push(
-    `| Surface | Answers | Failed | Answers naming ≥1 local business | Avg businesses named | Avg search calls | Avg input / output tokens | Avg seconds | ESTIMATED search fees per answer |`,
-    `| --- | --- | --- | --- | --- | --- | --- | --- | --- |`,
+    `| Surface | Answers | Failed | Answers naming ≥1 local business | Avg businesses named | Avg search calls | Avg input / output tokens | Avg seconds | ESTIMATED search fees per answer | ESTIMATED total per answer | ESTIMATED total |`,
+    `| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |`,
   );
   for (const g of groupBy(rows, (r) => r.surface)) {
     const ok = g.rows.filter((r) => r.answer.ok);
     out.push(
-      `| ${g.key} | ${g.rows.length} | ${g.rows.length - ok.length} | ${pct(ok.filter((r) => r.matched.length).length, ok.length)} | ${fmt(avg(ok.map((r) => r.matched.length)), 1)} | ${fmt(avg(ok.map((r) => r.answer.usage.searchCalls)), 1)} | ${fmt(avg(ok.flatMap((r) => (r.answer.usage.inputTokens === null ? [] : [r.answer.usage.inputTokens]))), 0)} / ${fmt(avg(ok.flatMap((r) => (r.answer.usage.outputTokens === null ? [] : [r.answer.usage.outputTokens]))), 0)} | ${fmt(avg(g.rows.map((r) => r.answer.ms / 1000)), 1)} | $${fmt(avg(ok.map((r) => searchFee(r.surface as Surface, r.answer))), 4)} |`,
+      `| ${g.key} | ${g.rows.length} | ${g.rows.length - ok.length} | ${pct(ok.filter((r) => r.matched.length).length, ok.length)} | ${fmt(avg(ok.map((r) => r.matched.length)), 1)} | ${fmt(avg(ok.map((r) => r.answer.usage.searchCalls)), 1)} | ${fmt(avg(ok.flatMap((r) => (r.answer.usage.inputTokens === null ? [] : [r.answer.usage.inputTokens]))), 0)} / ${fmt(avg(ok.flatMap((r) => (r.answer.usage.outputTokens === null ? [] : [r.answer.usage.outputTokens]))), 0)} | ${fmt(avg(g.rows.map((r) => r.answer.ms / 1000)), 1)} | $${fmt(avg(ok.map((r) => searchFee(r.surface as Surface, r.answer))), 4)} | $${fmt(avg(ok.map((r) => answerCost(r.surface as Surface, r.answer))), 4)} | $${fmt(
+        g.rows.reduce(
+          (t, r) => t + answerCost(r.surface as Surface, r.answer),
+          0,
+        ),
+        2,
+      )} |`,
     );
   }
 
