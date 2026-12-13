@@ -28,12 +28,16 @@ paid analysis and help. Read `docs/build-plan.md` for the phase you are working 
   report's own page (token-gated `/print/report-files/[id]`) in the `/api/jobs/report-pdf`
   function; `report_file` job queue; private `reports` bucket; `/api/reports/[id]/pdf` signs a
   60-second link after sign-in + ownership. Ready label and report-ready email wait for the PDF.
-- S4 deep report engine (branch `claude/s4-deep-report`, migration 0009): spec approved 2026-12-12
+- S4 deep report engine merged 2026-12-12 (PR #26, migration 0009): spec approved 2026-12-12
   (Claude Doc "LoopLeads Deep Report Specification (S4)",
   https://claude.ai/artifact/GazuCLf7wcmz2bQ4oZTJnt). About 40 questions x 3 runs x 3 assistants,
   answers in `scan_answer`, claims of 24 answers run back to back inside one `/api/jobs/deep-scan` call, $15
-  ceiling enforced per call, immutable deep snapshot + PDF. Started by hand on staging ("Deep scan
-  (staging)" workflow, paid purchases only); S5 wires the Stripe webhook.
+  ceiling enforced per call, immutable deep snapshot + PDF. First live run: 342 answers, $11.02
+  ESTIMATED, about 14 minutes. Owner-tested.
+- S5 paid delivery (branch `claude/s5-paid-delivery`, migration 0010): the verified webhook starts
+  the deep scan ($15 ceiling) and queues a "we're building it" email; "full report ready" email once
+  the deep PDF is stored (= delivered); hourly `/api/cron/deep-watchdog` restarts stalled runs and,
+  24 hours after payment, refunds undelivered reports through the outbox (Stripe idempotency key).
 - Merged 2026-12-11: Slice C free baseline report (PR #20, migration 0004) and Stripe test-mode
   checkout + webhook (PR #21, migration 0005). Staging has both migrations.
 - **Product model changed 2026-12-10 (ADR-0009):** free baseline report + paid deep report run
@@ -79,7 +83,8 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | Intake session | httpOnly cookie holding a random token; only its hash is stored; never in a URL | APPROVED (2026-11-28) |
 | Bot protection | Honeypot + minimum fill time + Postgres rate limits; no Turnstile (keeps no-JS posts) | APPROVED (2026-11-28) |
 | Outbox runner | `after()` on submit + Vercel Cron sweep (daily; Cron runs on production deployments only) | APPROVED (2026-11-28) |
-| Vercel plan | Pro (Hobby is non-commercial only) | PROPOSED |
+| Paid delivery (S5) | Webhook starts the deep scan; delivered = deep snapshot + stored PDF; hourly check restarts, refunds at 24 h; listings form moved to S6 | APPROVED (2026-12-12) |
+| Vercel plan | Pro (Hobby is non-commercial only); hourly cron for the paid-delivery check | APPROVED (2026-12-12, with the S5 hourly check) |
 | Calculator (Slice B) | 4 steps: business name + website; street (optional), city, state, ZIP; confirm category + up to 5 service cities/ZIPs; review. Manual entry today; Google Places matching to be added | APPROVED (2026-12-05) |
 | Google Places API | Business matching and profile data, for the business and its competitors | APPROVED (2026-12-10) |
 | HubSpot business fields | `ll_business_name`, `ll_city`, `ll_state` sent after the calculator | APPROVED (2026-12-05) |

@@ -30,10 +30,30 @@ export function reportReadyEmail(
   reportRequestId: string,
   businessName: string,
 ) {
+  return reportEmail(
+    "reportReady",
+    locale,
+    origin,
+    reportRequestId,
+    businessName,
+  );
+}
+
+/**
+ * Report emails (free ready; paid started, ready, refunded). Each links to the report page,
+ * which asks for sign-in and checks ownership; none carries the report itself.
+ */
+export function reportEmail(
+  kind: "reportReady" | "deepStarted" | "deepReady" | "deepRefunded",
+  locale: "en" | "es",
+  origin: string,
+  reportRequestId: string,
+  businessName: string,
+) {
   const t = createTranslator({
     locale,
     messages: MESSAGES[locale],
-    namespace: "email.reportReady",
+    namespace: `email.${kind}`,
   });
   const path = `${locale === "en" ? "" : `/${locale}`}/account/reports/${reportRequestId}`;
   const { html, text } = renderSimpleEmail({

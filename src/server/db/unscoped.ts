@@ -282,3 +282,60 @@ export async function claimReportFiles(
     };
   });
 }
+
+const undeliveredRow = z.object({
+  purchase_id: z.uuid(),
+  organization_id: z.uuid(),
+  report_request_id: z.uuid(),
+  paid_at: z.coerce.date(),
+  scan_run_id: z.uuid().nullable(),
+  run_status: z
+    .enum(["queued", "running", "partial", "complete", "failed"])
+    .nullable(),
+  locked_until: z.coerce.date().nullable(),
+  has_snapshot: z.boolean(),
+});
+
+export type UndeliveredPaidReport = {
+  purchaseId: string;
+  organizationId: string;
+  reportRequestId: string;
+  paidAt: Date;
+  scanRunId: string | null;
+  runStatus: "queued" | "running" | "partial" | "complete" | "failed" | null;
+  lockedUntil: Date | null;
+  hasSnapshot: boolean;
+};
+
+/** Paid deep reports not delivered yet, across organizations (S5 hourly check). */
+export async function undeliveredPaidReports(
+  limit = 100,
+): Promise<UndeliveredPaidReport[]> {
+  const rows = await getDb().execute(
+    sql`select * from app.undelivered_paid_reports(${limit})`,
+  );
+  return rows.map((row) => {
+    const r = undeliveredRow.parse(row);
+    return {
+      purchaseId: r.purchase_id,
+      organizationId: r.organization_id,
+      reportRequestId: r.report_request_id,
+      paidAt: r.paid_at,
+      scanRunId: r.scan_run_id,
+      runStatus: r.run_status,
+      lockedUntil: r.locked_until,
+      hasSnapshot: r.has_snapshot,
+    };
+  });
+}
+
+/** (Re)starts the deep scan of a paid report (app.start_deep_scan refuses unpaid ones). */
+export async function startDeepScanRun(
+  reportRequestId: string,
+  budgetUsd = 15,
+): Promise<string> {
+  const rows = await getDb().execute(
+    sql`select app.start_deep_scan(${z.uuid().parse(reportRequestId)}::uuid, ${budgetUsd}) as id`,
+  );
+  return z.object({ id: z.uuid() }).parse(rows[0]).id;
+}

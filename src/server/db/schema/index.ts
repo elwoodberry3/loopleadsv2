@@ -582,6 +582,9 @@ export const purchase = app.table(
     deepScanRunId: uuid("deep_scan_run_id"),
     paidAt: timestamp("paid_at", { withTimezone: true }),
     refundedAt: timestamp("refunded_at", { withTimezone: true }),
+    /** Set once when the 24-hour delivery promise was missed and a refund was asked of Stripe (S5). */
+    refundRequestedAt: timestamp("refund_requested_at", { withTimezone: true }),
+    stripeRefundId: text("stripe_refund_id").unique(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

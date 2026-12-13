@@ -2,6 +2,8 @@ export { withOrg, type ScopedTx } from "./scoped";
 export {
   claimIntegrationEvents,
   claimReportFiles,
+  startDeepScanRun,
+  undeliveredPaidReports,
   claimScanRuns,
   recordStripeEvent,
   ensureAccount,
@@ -11,6 +13,7 @@ export {
   upsertLead,
   type ClaimedEvent,
   type ClaimedReportFile,
+  type UndeliveredPaidReport,
   type ClaimedScan,
   type IntakeSessionRef,
   type UpsertLeadResult,

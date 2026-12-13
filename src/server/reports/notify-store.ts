@@ -125,3 +125,41 @@ export async function listAccountReports(organizationId: string) {
       .limit(50),
   );
 }
+
+/**
+ * Queues the paid "full report is ready" email once the deep report's PDF is stored
+ * (delivered, S5), one per report. Returns the new event ids to deliver now.
+ */
+export async function queueDeepReadyEmails(
+  organizationId: string,
+  origin: string,
+): Promise<string[]> {
+  return withOrg(organizationId, async (tx) => {
+    const ready = await tx
+      .select({ id: tables.reportRequest.id })
+      .from(tables.reportRequest)
+      .where(
+        sql`exists (
+          select 1 from app.report_file f
+          join app.report_snapshot s on s.id = f.report_snapshot_id
+          join app.scan_run r on r.id = s.scan_run_id
+          where f.report_request_id = ${tables.reportRequest.id}
+            and f.status = 'stored' and r.kind = 'deep')`,
+      );
+    if (!ready.length) return [];
+    const inserted = await tx
+      .insert(tables.integrationEvent)
+      .values(
+        ready.map((r) => ({
+          organizationId,
+          provider: "resend",
+          kind: "resend.email.deep_ready",
+          dedupeKey: `resend.deep_ready:${r.id}`,
+          payload: { reportRequestId: r.id, origin },
+        })),
+      )
+      .onConflictDoNothing({ target: tables.integrationEvent.dedupeKey })
+      .returning({ id: tables.integrationEvent.id });
+    return inserted.map((e) => e.id);
+  });
+}

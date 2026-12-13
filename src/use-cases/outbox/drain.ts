@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { decideRetry } from "@/domain/outbox/retry-policy";
-import { reportReadyEmail, welcomeEmail } from "@/use-cases/accounts/emails";
+import { reportEmail, welcomeEmail } from "@/use-cases/accounts/emails";
 import {
   loadOwnerForEmail,
   loadReportBusinessName,
@@ -19,7 +19,19 @@ import {
   createResendClient,
   type ResendClient,
 } from "@/integrations/resend/client";
-import { hubspotAccessToken, resendConfig } from "@/server/config";
+import {
+  createStripeClient,
+  type StripeCheckoutClient,
+} from "@/integrations/stripe/client";
+import {
+  loadPurchaseForRefund,
+  saveStripeRefundId,
+} from "@/server/checkout/store";
+import {
+  hubspotAccessToken,
+  resendConfig,
+  stripeConfig,
+} from "@/server/config";
 import { log } from "@/server/log";
 import {
   claimIntegrationEvents,
@@ -45,6 +57,18 @@ function defaultResend(): { client: ResendClient; from: string } | null {
   const cfg = resendConfig();
   return cfg
     ? { client: createResendClient({ apiKey: cfg.apiKey }), from: cfg.from }
+    : null;
+}
+
+type Refunds = Pick<StripeCheckoutClient, "refundPayment">;
+
+function defaultStripe(): Refunds | null {
+  const cfg = stripeConfig();
+  return cfg
+    ? createStripeClient({
+        secretKey: cfg.secretKey,
+        webhookSecret: cfg.webhookSecret,
+      })
     : null;
 }
 
@@ -93,6 +117,7 @@ export async function drainOutbox(
   options: {
     hubspot?: HubSpotClient | null;
     resend?: { client: ResendClient; from: string } | null;
+    stripe?: Refunds | null;
     limit?: number;
     ids?: string[];
     now?: () => Date;
@@ -105,6 +130,10 @@ export async function drainOutbox(
       options.hubspot === undefined ? defaultHubSpot() : options.hubspot;
     const resend =
       options.resend === undefined ? defaultResend() : options.resend;
+    const stripe =
+      options.stripe === undefined ? defaultStripe() : options.stripe;
+    // Unchanged from S1: with neither HubSpot nor Resend set up (local and test runs),
+    // events wait untouched instead of using up their retries.
     if (!hubspot && !resend) {
       log.warn("outbox.skipped", { reason: "hubspot_not_configured" });
       return { ...summary, skipped: "hubspot_not_configured" };
@@ -141,6 +170,18 @@ export async function drainOutbox(
         });
       };
 
+      if (event.provider === "stripe") {
+        if (!stripe) {
+          await fail({ retryable: true, code: "stripe_not_configured" });
+          continue;
+        }
+        const result = await deliverRefund(event, stripe);
+        if (result.ok) {
+          await markEventDone(event.organizationId, event.id, now());
+          summary.done += 1;
+        } else await fail(result);
+        continue;
+      }
       if (event.provider === "resend") {
         if (!resend) {
           await fail({ retryable: true, code: "resend_not_configured" });
@@ -186,6 +227,47 @@ export async function drainOutbox(
 }
 
 const welcomePayloadSchema = z.object({ userId: z.uuid(), origin: z.url() });
+const refundPayloadSchema = z.object({ purchaseId: z.uuid() });
+
+/** The 24-hour refund (S5). Stripe's idempotency key makes a retry safe. */
+async function deliverRefund(
+  event: ClaimedEvent,
+  stripe: Refunds,
+): Promise<{ ok: true } | { ok: false; retryable: boolean; code: string }> {
+  if (event.kind !== "stripe.refund.create")
+    return { ok: false, retryable: false, code: "unknown_kind" };
+  const p = refundPayloadSchema.safeParse(event.payload);
+  if (!p.success)
+    return { ok: false, retryable: false, code: "invalid_payload" };
+  const purchase = await loadPurchaseForRefund(
+    event.organizationId,
+    p.data.purchaseId,
+  );
+  if (!purchase?.refundRequestedAt)
+    return { ok: false, retryable: false, code: "refund_not_requested" };
+  if (purchase.status === "refunded" || purchase.stripeRefundId)
+    return { ok: true };
+  if (!purchase.paymentIntentId)
+    return { ok: false, retryable: false, code: "no_payment_intent" };
+  const r = await stripe.refundPayment({
+    paymentIntentId: purchase.paymentIntentId,
+    purchaseId: purchase.id,
+    organizationId: event.organizationId,
+    reportRequestId: purchase.reportRequestId,
+  });
+  if (!r.ok) return r;
+  await saveStripeRefundId(event.organizationId, purchase.id, r.refundId);
+  log.info("refund.requested", { purchaseId: purchase.id });
+  return { ok: true };
+}
+
+const REPORT_EMAILS = {
+  "resend.email.report_ready": "reportReady",
+  "resend.email.deep_started": "deepStarted",
+  "resend.email.deep_ready": "deepReady",
+  "resend.email.deep_refunded": "deepRefunded",
+} as const;
+
 const reportReadyPayloadSchema = z.object({
   reportRequestId: z.uuid(),
   origin: z.url(),
@@ -199,7 +281,9 @@ async function deliverEmail(
   | { ok: true }
   | { ok: false; retryable: boolean; code: string; detail?: string }
 > {
-  if (event.kind === "resend.email.report_ready") {
+  const reportKind =
+    REPORT_EMAILS[event.kind as keyof typeof REPORT_EMAILS] ?? null;
+  if (reportKind) {
     const p = reportReadyPayloadSchema.safeParse(event.payload);
     if (!p.success)
       return { ok: false, retryable: false, code: "invalid_payload" };
@@ -211,7 +295,8 @@ async function deliverEmail(
     );
     if (!business)
       return { ok: false, retryable: false, code: "report_missing" };
-    const mail = reportReadyEmail(
+    const mail = reportEmail(
+      reportKind,
       owner.locale,
       p.data.origin,
       p.data.reportRequestId,
@@ -221,7 +306,11 @@ async function deliverEmail(
       from: resend.from,
       to: owner.email,
       ...mail,
-      idempotencyKey: `report-ready-${p.data.reportRequestId}`,
+      // The free email keeps its S2 key; each paid email has its own.
+      idempotencyKey:
+        reportKind === "reportReady"
+          ? `report-ready-${p.data.reportRequestId}`
+          : `${reportKind}-${event.id}`,
     });
     return r.ok ? { ok: true } : r;
   }

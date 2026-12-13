@@ -72,6 +72,49 @@ export function createStripeClient(opts: {
       return { id: session.id, url: session.url };
     },
 
+    /**
+     * Full refund of a paid report (S5: not delivered within 24 hours). The idempotency
+     * key makes a retried call return the same refund instead of refunding twice.
+     */
+    async refundPayment(args: {
+      paymentIntentId: string;
+      purchaseId: string;
+      organizationId: string;
+      reportRequestId: string;
+    }): Promise<
+      | { ok: true; refundId: string }
+      | { ok: false; retryable: boolean; code: string }
+    > {
+      try {
+        const refund = await stripe.refunds.create(
+          {
+            payment_intent: args.paymentIntentId,
+            reason: "requested_by_customer",
+            metadata: {
+              purchase_id: args.purchaseId,
+              organization_id: args.organizationId,
+              report_request_id: args.reportRequestId,
+              cause: "not_delivered_24h",
+            },
+          },
+          { idempotencyKey: `refund:${args.purchaseId}` },
+        );
+        return { ok: true, refundId: z.string().parse(refund.id) };
+      } catch (error) {
+        const e = error as {
+          statusCode?: number;
+          code?: string;
+          type?: string;
+        };
+        const status = e.statusCode ?? 0;
+        return {
+          ok: false,
+          retryable: status === 0 || status === 429 || status >= 500,
+          code: (e.code ?? e.type ?? `stripe_${status}`).slice(0, 60),
+        };
+      }
+    },
+
     /** Throws unless the body was signed by Stripe with our endpoint secret. */
     verifyEvent(rawBody: string, signature: string | null): Stripe.Event {
       if (!signature) throw new Error("signature_missing");

@@ -13,12 +13,16 @@ import {
   attachCheckoutSession,
   createPendingPurchase,
   loadCheckoutContext,
+  paidDeepRun,
   recordIgnoredEvent,
   type ApplyResult,
   type PurchaseState,
 } from "@/server/checkout/store";
 import { stripeConfig } from "@/server/config";
 import { log } from "@/server/log";
+import { drainOutbox } from "@/use-cases/outbox/drain";
+import { requestDeepJobs } from "@/use-cases/scan/deep-request";
+import { siteOriginFromEnv } from "./urls";
 
 export function checkoutClient(): StripeCheckoutClient | null {
   const cfg = stripeConfig();
@@ -119,6 +123,10 @@ export const HANDLED_EVENTS = [
  */
 export async function handleStripeEvent(
   event: Stripe.Event,
+  hooks: {
+    /** Called once per newly paid purchase, so the caller can start its deep scan. */
+    onPaid?: (paid: { organizationId: string; purchaseId: string }) => void;
+  } = {},
 ): Promise<ApplyResult> {
   const ref = { eventId: event.id, eventType: event.type };
   let result: ApplyResult;
@@ -142,13 +150,20 @@ export async function handleStripeEvent(
       };
       if (event.type === "checkout.session.async_payment_failed")
         result = await applyFailed(common);
-      else if (s.payment_status === "paid")
+      else if (s.payment_status === "paid") {
         result = await applyPaid({
           ...common,
           paymentIntentId: s.payment_intent,
           amountCents: s.amount_total,
           currency: s.currency,
+          origin: siteOriginFromEnv(),
         });
+        if (result === "applied")
+          hooks.onPaid?.({
+            organizationId: common.organizationId,
+            purchaseId: common.purchaseId,
+          });
+      }
       // Completed but not yet paid (delayed methods): wait for async_payment_succeeded.
       else
         result = (await recordIgnoredEvent(event.id, event.type))
@@ -196,7 +211,12 @@ export async function receiveStripeWebhook(
   rawBody: string,
   signature: string | null,
   client: StripeCheckoutClient | null = checkoutClient(),
-): Promise<{ status: number; body: unknown }> {
+): Promise<{
+  status: number;
+  body: unknown;
+  /** Newly paid purchases: start their deep scans after the response (S5). */
+  paid?: { organizationId: string; purchaseId: string }[];
+}> {
   if (!client)
     return { status: 503, body: { error: "checkout_not_configured" } };
   let event: Stripe.Event;
@@ -207,10 +227,11 @@ export async function receiveStripeWebhook(
     return { status: 400, body: { error: "invalid_signature" } };
   }
   try {
-    return {
-      status: 200,
-      body: { received: true, result: await handleStripeEvent(event) },
-    };
+    const paid: { organizationId: string; purchaseId: string }[] = [];
+    const result = await handleStripeEvent(event, {
+      onPaid: (p) => paid.push(p),
+    });
+    return { status: 200, body: { received: true, result }, paid };
   } catch (error) {
     log.error("stripe.event_failed", {
       eventId: event.id,
@@ -219,4 +240,22 @@ export async function receiveStripeWebhook(
     });
     return { status: 500, body: { error: "event_failed" } };
   }
+}
+
+/**
+ * After a verified payment (S5): hands the new deep scan to the deep job route and sends
+ * the "we're building your report" email. Never throws; the hourly check catches a miss.
+ */
+export async function startPaidDelivery(
+  paid: { organizationId: string; purchaseId: string }[],
+): Promise<void> {
+  for (const p of paid) {
+    try {
+      const run = await paidDeepRun(p.organizationId, p.purchaseId);
+      if (run) await requestDeepJobs([run]);
+    } catch (error) {
+      log.error("deep.start_failed", { purchaseId: p.purchaseId, error });
+    }
+  }
+  if (paid.length) await drainOutbox().catch(() => undefined);
 }
