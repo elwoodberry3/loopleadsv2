@@ -27,26 +27,60 @@ export type Candidate = {
   reviews: number | null;
   website: string | null;
   rank: number;
+  /** Street and city from Google, to tell same-name listings apart (absent in old plans). */
+  area?: string | null;
 };
 
-/** Which candidates an answer names, one per business name (Google lists some twice). */
+/**
+ * Which candidates an answer names, one per business name. Google sometimes lists two
+ * businesses with the same name; the one whose website the answer carries gets the credit,
+ * otherwise the higher-ranked one.
+ */
 export function namedCandidates(
   answer: { text: string; citations: readonly string[] },
   candidates: readonly Candidate[],
   self: { name: string; website: string | null },
+  places: readonly string[] = [],
 ): string[] {
   const selfName = normalizeName(self.name);
-  const seen = new Set<string>();
-  const ids: string[] = [];
+  const byName = new Map<string, Candidate[]>();
   for (const c of candidates) {
     const key = normalizeName(c.name);
-    if (!key || key === selfName || seen.has(key)) continue;
-    if (answerNamesBusiness(answer, { name: c.name, website: c.website })) {
-      seen.add(key);
-      ids.push(c.placeId);
-    }
+    if (!key || key === selfName) continue;
+    byName.set(key, [...(byName.get(key) ?? []), c]);
+  }
+  const ids: string[] = [];
+  for (const group of byName.values()) {
+    const named = group.filter((c) =>
+      answerNamesBusiness(answer, { name: c.name, website: c.website }, places),
+    );
+    if (!named.length) continue;
+    const bySite = named.find((c) => carriesSite(answer, c.website));
+    ids.push((bySite ?? named[0]!).placeId);
   }
   return ids;
+}
+
+/** The answer mentions or cites the business's website. */
+function carriesSite(
+  answer: { text: string; citations: readonly string[] },
+  website: string | null,
+): boolean {
+  const host = siteHost(website);
+  if (!host) return false;
+  return (
+    answer.text.toLowerCase().includes(host) ||
+    answer.citations.some((c) => siteHost(c) === host)
+  );
+}
+
+function siteHost(url: string | null): string | null {
+  if (!url) return null;
+  try {
+    return new URL(url).hostname.replace(/^www\./, "").toLowerCase();
+  } catch {
+    return null;
+  }
 }
 
 export type AnswerRow = {
@@ -235,9 +269,10 @@ export function deepActions(
     add(
       "add_service_pages",
       "core_services_named",
+      // The same services the website check lists as missing (an action names up to 5).
       services.expected
         .filter((s) => !(services.found ?? []).includes(s))
-        .slice(0, 3),
+        .slice(0, 5),
     );
   const cities = cc("service_cities_named");
   if (
@@ -324,6 +359,7 @@ export function buildDeepReport(input: DeepBuildInput): DeepReport {
         rating: c.rating,
         reviews: c.reviews,
         googleRank: c.rank,
+        area: c.area ?? null,
         named: bySurface.reduce((t, s) => t + s.named, 0),
         answered: ok.length,
         bySurface,
@@ -352,6 +388,7 @@ export function buildDeepReport(input: DeepBuildInput): DeepReport {
               rating: c.rating,
               reviews: c.reviews,
               rank: c.rank,
+              area: c.area ?? null,
             })),
           source: "google_places",
           observedAt: at,

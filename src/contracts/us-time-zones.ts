@@ -59,3 +59,19 @@ export const STATE_TIME_ZONES: Record<string, string> = {
 export function stateTimeZone(code: string): string {
   return STATE_TIME_ZONES[code] ?? "America/New_York";
 }
+
+/**
+ * How a report shows when it was built: the business's local time with its zone
+ * ("December 12, 2026 at 7:18 PM EST"), so a reader elsewhere isn't misled.
+ */
+export function reportTimeFormat(code: string) {
+  return {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+    timeZone: stateTimeZone(code),
+  } as const;
+}

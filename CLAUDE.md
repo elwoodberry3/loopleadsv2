@@ -34,10 +34,17 @@ paid analysis and help. Read `docs/build-plan.md` for the phase you are working 
   answers in `scan_answer`, claims of 24 answers run back to back inside one `/api/jobs/deep-scan` call, $15
   ceiling enforced per call, immutable deep snapshot + PDF. First live run: 342 answers, $11.02
   ESTIMATED, about 14 minutes. Owner-tested.
-- S5 paid delivery (branch `claude/s5-paid-delivery`, migration 0010): the verified webhook starts
-  the deep scan ($15 ceiling) and queues a "we're building it" email; "full report ready" email once
+- S5 paid delivery merged 2026-12-12 (PR #27, migration 0010): the verified webhook starts the
+  deep scan ($15 ceiling) and queues a "we're building it" email; "full report ready" email once
   the deep PDF is stored (= delivered); hourly `/api/cron/deep-watchdog` restarts stalled runs and,
   24 hours after payment, refunds undelivered reports through the outbox (Stripe idempotency key).
+  Owner-tested on staging (paid 6:08 PM, delivered 6:18 PM, one charge).
+- Report fixes (branch `claude/report-fixes`): questions use trade words (`deep-2026-12-v2`,
+  "electricians" not "electrical companies"), same-name Google listings told apart, Gemini sources
+  show the real site, report times name the time zone, generic-name guard on matching.
+- Next: S6 signed-in app (approved 2026-12-12): overview, My Reports, report page, settings,
+  listings card ("you told us", used in later full reports), straight-to-calculator new report,
+  support contact support@loopleads.app.
 - Merged 2026-12-11: Slice C free baseline report (PR #20, migration 0004) and Stripe test-mode
   checkout + webhook (PR #21, migration 0005). Staging has both migrations.
 - **Product model changed 2026-12-10 (ADR-0009):** free baseline report + paid deep report run

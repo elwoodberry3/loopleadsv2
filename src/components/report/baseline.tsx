@@ -8,7 +8,7 @@ import {
 } from "@/contracts/baseline-report";
 import { LOCALE_FIELD, type Locale } from "@/contracts/locale";
 import { US_STATES } from "@/contracts/us-states";
-import { stateTimeZone } from "@/contracts/us-time-zones";
+import { reportTimeFormat } from "@/contracts/us-time-zones";
 import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
@@ -132,11 +132,10 @@ export async function BaselineResults({
             category: categoryLabel,
             city: business.city,
             region: regionName,
-            date: format.dateTime(new Date(report.generatedAt), {
-              dateStyle: "long",
-              timeStyle: "short",
-              timeZone: stateTimeZone(business.region),
-            }),
+            date: format.dateTime(
+              new Date(report.generatedAt),
+              reportTimeFormat(business.region),
+            ),
           })}
         </p>
         <p className="mt-5 text-lg font-semibold text-navy-900">

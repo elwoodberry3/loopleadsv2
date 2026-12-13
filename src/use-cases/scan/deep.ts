@@ -1,4 +1,5 @@
 import "server-only";
+import { tradeNoun } from "@/domain/report/trade";
 import type { UnavailableReason } from "@/contracts/baseline-report";
 import { DEEP_SURFACES, type DeepSurface } from "@/contracts/deep-report";
 import { US_STATES } from "@/contracts/us-states";
@@ -113,7 +114,19 @@ type Plan = {
   emergencyCategory: boolean;
   baseline: unknown;
   self: { name: string; website: string | null };
+  /** City, state and service cities, for the generic-name guard (absent in old plans). */
+  places?: string[];
 };
+
+/** "1234 Main St, Hilliard, OH 43026, USA" → "1234 Main St, Hilliard". */
+function shortArea(address: string | null | undefined): string | null {
+  if (!address) return null;
+  const parts = address
+    .split(",")
+    .map((p) => p.trim())
+    .filter(Boolean);
+  return parts.slice(0, 2).join(", ").slice(0, 120) || null;
+}
 
 const hostOf = (url: string | null | undefined) => {
   try {
@@ -140,7 +153,9 @@ export async function planDeepScan(
     BASELINE_COST_CAP_USD.chatgpt +
     BASELINE_COST_CAP_USD.gemini;
   const service = serviceTerm(target.categorySlug);
-  const query = `${service} in ${target.city}, ${target.region}`;
+  // Search for the trade ("electricians"), not the category ("electrical"), so a power
+  // utility doesn't come back as a competitor.
+  const query = `${tradeNoun(target.categorySlug, service).many} in ${target.city}, ${target.region}`;
   let candidates: Candidate[] = [];
   let standing: StandingPlan = {
     status: "unavailable",
@@ -158,6 +173,7 @@ export async function planDeepScan(
         reviews: p.reviews,
         website: p.website,
         rank: i + 1,
+        area: shortArea(p.address),
       }));
       const host = hostOf(target.website);
       const name = normalizeName(target.businessName);
@@ -209,6 +225,7 @@ export async function planDeepScan(
     expectedServices: coreServices(target.categorySlug, service),
     serviceCities,
     emergencyCategory: EMERGENCY.has(target.categorySlug),
+    places: [target.city, target.region, ...serviceCities],
     baseline: scan.report,
     self: {
       name: target.businessName,
@@ -284,8 +301,8 @@ async function askOne(
   }
   await recordAnswer(orgId, runId, slot.id, {
     status: "ok",
-    namedSelf: answerNamesBusiness(r, plan.self),
-    named: namedCandidates(r, plan.candidates, plan.self),
+    namedSelf: answerNamesBusiness(r, plan.self, plan.places ?? []),
+    named: namedCandidates(r, plan.candidates, plan.self, plan.places ?? []),
     citations: r.citations,
     model: r.model,
     ms,

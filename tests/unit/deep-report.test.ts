@@ -19,6 +19,10 @@ import {
   WORST_CASE_PER_ANSWER,
 } from "@/domain/deep/cost";
 import { buildDeepQuestions, coreServices } from "@/domain/deep/questions";
+import { isGenericName } from "@/domain/report/generic-name";
+import { tradeNoun } from "@/domain/report/trade";
+import { reportTimeFormat } from "@/contracts/us-time-zones";
+import { geminiWebSource } from "@/integrations/ai-surfaces/clients";
 import { watchdogAction } from "@/use-cases/scan/deep-watchdog";
 
 const NOW = new Date("2026-12-12T18:00:00Z");
@@ -112,6 +116,149 @@ const candidates: Candidate[] = [
   },
 ];
 const self = { name: "Acme Heating & Air", website: "https://acme.example" };
+
+describe("trade words in questions (deep-2026-12-v2)", () => {
+  it("asks about electricians, not electrical companies", () => {
+    const qs = buildDeepQuestions({
+      categorySlug: "electrical",
+      service: "electrical",
+      city: "Columbus",
+      region: "OH",
+      serviceCities: [],
+    });
+    const text = qs.map((q) => q.text).join(" ");
+    expect(text).not.toMatch(/electrical compan/i);
+    expect(text).toContain("Who is the best electrician in Columbus, OH?");
+    expect(text).toContain("Which electricians serve Columbus, OH?");
+  });
+
+  it("falls back to '<service> companies' without a trade word", () => {
+    expect(tradeNoun("septic", "septic services")).toEqual({
+      one: "septic services company",
+      many: "septic services companies",
+    });
+    expect(tradeNoun("plumbing", "plumbing").many).toBe("plumbers");
+  });
+});
+
+describe("generic business names", () => {
+  it("treats service-plus-place names as generic, real brands as names", () => {
+    expect(
+      isGenericName("water heater repair brooklyn nyc", ["Brooklyn", "NY"]),
+    ).toBe(true);
+    expect(isGenericName("columbus electric solutions", ["Columbus"])).toBe(
+      true,
+    );
+    expect(isGenericName("electrical repair")).toBe(true);
+    expect(isGenericName("quality electric", ["Columbus"])).toBe(false);
+    expect(isGenericName("safe electric and plumbing")).toBe(false);
+    expect(isGenericName("bradley electric", ["Columbus"])).toBe(false);
+  });
+
+  it("counts a generic name only when the answer carries its website", () => {
+    const generic: Candidate = {
+      placeId: "g1",
+      name: "Frisco AC Repair",
+      rating: 4.5,
+      reviews: 10,
+      website: "https://friscoacrepair.example",
+      rank: 3,
+    };
+    const places = ["Frisco", "TX"];
+    expect(
+      namedCandidates(
+        { text: "Search for Frisco AC repair near you.", citations: [] },
+        [generic],
+        self,
+        places,
+      ),
+    ).toEqual([]);
+    expect(
+      namedCandidates(
+        {
+          text: "Frisco AC Repair is well reviewed.",
+          citations: ["https://friscoacrepair.example/about"],
+        },
+        [generic],
+        self,
+        places,
+      ),
+    ).toEqual(["g1"]);
+  });
+});
+
+describe("same-name Google listings", () => {
+  const twins: Candidate[] = [
+    {
+      placeId: "b1",
+      name: "Buckeye Electric",
+      rating: 4.6,
+      reviews: 338,
+      website: "https://buckeye-ua.example",
+      rank: 3,
+      area: "1 Main St, Upper Arlington",
+    },
+    {
+      placeId: "b2",
+      name: "Buckeye Electric",
+      rating: 4.3,
+      reviews: 41,
+      website: "https://buckeye-hilliard.example",
+      rank: 4,
+      area: "9 Elm St, Hilliard",
+    },
+  ];
+
+  it("credits the listing whose website the answer cites, else the higher-ranked one", () => {
+    expect(
+      namedCandidates(
+        {
+          text: "Buckeye Electric is a good pick.",
+          citations: ["https://buckeye-hilliard.example/"],
+        },
+        twins,
+        self,
+      ),
+    ).toEqual(["b2"]);
+    expect(
+      namedCandidates(
+        { text: "Buckeye Electric is a good pick.", citations: [] },
+        twins,
+        self,
+      ),
+    ).toEqual(["b1"]);
+  });
+});
+
+describe("Gemini sources and report times", () => {
+  it("shows the real site instead of Google's redirect", () => {
+    expect(
+      geminiWebSource({
+        uri: "https://vertexaisearch.cloud.google.com/grounding-api-redirect/abc",
+        title: "angi.com",
+      }),
+    ).toBe("https://angi.com");
+    expect(
+      geminiWebSource({
+        uri: "https://vertexaisearch.cloud.google.com/grounding-api-redirect/abc",
+        title: "Best electricians in Columbus",
+      }),
+    ).toBe(
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/abc",
+    );
+    expect(geminiWebSource({ uri: "https://bbb.org/x", title: "x.com" })).toBe(
+      "https://bbb.org/x",
+    );
+  });
+
+  it("names the business's time zone", () => {
+    const text = new Intl.DateTimeFormat(
+      "en-US",
+      reportTimeFormat("OH"),
+    ).format(new Date("2026-12-13T00:18:00Z"));
+    expect(text).toBe("December 12, 2026 at 7:18 PM EST");
+  });
+});
 
 describe("matching named businesses", () => {
   it("counts each business once and never counts the business itself as a competitor", () => {
@@ -275,6 +422,17 @@ describe("deep report assembly", () => {
     ).toBe("budget_reached");
   });
 
+  it("still reads reports saved with the v1 question set (snapshots never change)", () => {
+    const r = buildDeepReport(input());
+    expect(r.questionVersion).toBe("deep-2026-12-v2");
+    const old = {
+      ...r,
+      questionVersion: "deep-2026-12-v1",
+      competitors: r.competitors.map(({ area: _area, ...c }) => c),
+    };
+    expect(deepReportSchema.safeParse(old).success).toBe(true);
+  });
+
   it("checks the category on the home page, or marks it not checked with the reason", () => {
     const checks = categoryChecks(input());
     expect(checks.find((c) => c.id === "core_services_named")).toMatchObject({
@@ -309,7 +467,7 @@ describe("deep report assembly", () => {
     expect(ids).toContain("get_more_reviews");
     expect(ids).toContain("add_emergency_page");
     expect(r.actions.find((a) => a.id === "add_service_pages")?.detail).toEqual(
-      ["AC repair", "furnace repair", "AC installation"],
+      ["AC repair", "furnace repair", "AC installation", "duct cleaning"],
     );
     expect(r.actions.every((a) => a.basis.length > 0)).toBe(true);
   });
