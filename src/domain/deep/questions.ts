@@ -2,9 +2,11 @@ import {
   DEEP_QUESTION_VERSION,
   type QuestionStyle,
 } from "@/contracts/deep-report";
+import { tradeNoun } from "@/domain/report/trade";
 
 /**
- * The deep report's question library (S4 spec), version `deep-2026-12-v1`. Plausible
+ * The deep report's question library (S4 spec), version `deep-2026-12-v2` (v2 asks about "electricians",
+ * "plumbers" and so on instead of "electrical companies"). Plausible
  * customer questions, not measured search volume. Each question appears word for word in
  * the report's appendix. Bump DEEP_QUESTION_VERSION when any wording changes.
  */
@@ -126,20 +128,18 @@ export function buildDeepQuestions(input: {
     .slice(0, 3);
   const areas = nearby.length ? nearby : [city];
 
+  const { one, many } = tradeNoun(input.categorySlug, service);
   const q: [QuestionStyle, string][] = [
-    ["best", `Who is the best ${service} company in ${at}?`],
-    ["best", `What are the top-rated ${service} companies in ${at}?`],
-    ["best", `Recommend a reliable ${service} company near ${at}.`],
-    ["best", `Which ${service} company do locals trust most in ${at}?`],
-    ["best", `I'm new to ${at}. Which ${service} company should I use?`],
-    ["best", `List the best local ${service} businesses in ${at}.`],
+    ["best", `Who is the best ${one} in ${at}?`],
+    ["best", `What are the top-rated ${many} in ${at}?`],
+    ["best", `Recommend a reliable ${one} near ${at}.`],
+    ["best", `Which ${one} do locals trust most in ${at}?`],
+    ["best", `I'm new to ${at}. Which ${one} should I use?`],
+    ["best", `List the best local ${many} in ${at}.`],
     ["emergency", `Who should I call for emergency ${urgent} in ${at}?`],
-    ["emergency", `Which ${service} companies in ${at} offer 24/7 service?`],
+    ["emergency", `Which ${many} in ${at} offer 24/7 service?`],
     ["emergency", `I need ${urgent} today in ${at}. Who can come out fast?`],
-    [
-      "emergency",
-      `Which ${service} company in ${at} answers the phone on weekends?`,
-    ],
+    ["emergency", `Which ${one} in ${at} answers the phone on weekends?`],
     ["emergency", `Who does same-day ${urgent} in ${at}?`],
     ...services.map((s): [QuestionStyle, string] => [
       "service",
@@ -153,51 +153,36 @@ export function buildDeepQuestions(input: {
     ["service", `Who should I hire for ${services[2]} in ${at}?`],
     ...areas.map((a): [QuestionStyle, string] => [
       "area",
-      `Which ${service} companies serve ${a}, ${region}?`,
+      `Which ${many} serve ${a}, ${region}?`,
     ]),
-    [
-      "area",
-      `Which ${service} companies serve the neighborhoods around ${at}?`,
-    ],
-    ["area", `Is there a good ${service} company near me in ${at}?`],
-    ["area", `Which ${service} companies cover the ${city} area of ${region}?`],
-    [
-      "value",
-      `Which ${service} companies in ${at} offer fair prices and good value?`,
-    ],
-    ["value", `Who is an affordable but reliable ${service} company in ${at}?`],
-    ["value", `Which ${service} company in ${at} gives free estimates?`],
-    ["value", `Who has upfront pricing for ${service} in ${at}?`],
-    [
-      "value",
-      `Which ${service} companies in ${at} offer financing or discounts?`,
-    ],
-    ["reviews", `Which ${service} companies in ${at} have the best reviews?`],
-    [
-      "reviews",
-      `Which ${service} company in ${at} has the most five-star reviews?`,
-    ],
-    ["reviews", `Who has the best Google reviews for ${service} in ${at}?`],
-    ["reviews", `Which ${service} companies in ${at} do customers recommend?`],
-    ["reviews", `Which ${service} company in ${at} has the fewest complaints?`],
-    ["reviews", `What do reviews say about ${service} companies in ${at}?`],
+    ["area", `Which ${many} serve the neighborhoods around ${at}?`],
+    ["area", `Is there a good ${one} near me in ${at}?`],
+    ["area", `Which ${many} cover the ${city} area of ${region}?`],
+    ["value", `Which ${many} in ${at} offer fair prices and good value?`],
+    ["value", `Who is an affordable but reliable ${one} in ${at}?`],
+    ["value", `Which ${one} in ${at} gives free estimates?`],
+    ["value", `Which ${many} in ${at} have upfront pricing?`],
+    ["value", `Which ${many} in ${at} offer financing or discounts?`],
+    ["reviews", `Which ${many} in ${at} have the best reviews?`],
+    ["reviews", `Which ${one} in ${at} has the most five-star reviews?`],
+    ["reviews", `Which ${many} in ${at} have the best Google reviews?`],
+    ["reviews", `Which ${many} in ${at} do customers recommend?`],
+    ["reviews", `Which ${one} in ${at} has the fewest complaints?`],
+    ["reviews", `What do reviews say about ${many} in ${at}?`],
     [
       "compare",
-      `Compare the top ${service} companies in ${at}. Which would you pick and why?`,
+      `Compare the top ${many} in ${at}. Which would you pick and why?`,
+    ],
+    ["compare", `What are the pros and cons of the main ${many} in ${at}?`],
+    [
+      "compare",
+      `How do the biggest ${many} in ${at} compare on price and quality?`,
     ],
     [
       "compare",
-      `What are the pros and cons of the main ${service} companies in ${at}?`,
+      `Which ${one} in ${at} is best for a homeowner on a budget, and which for premium service?`,
     ],
-    [
-      "compare",
-      `How do the biggest ${service} companies in ${at} compare on price and quality?`,
-    ],
-    [
-      "compare",
-      `Which ${service} company in ${at} is best for a homeowner on a budget, and which for premium service?`,
-    ],
-    ["compare", `Rank the ${service} companies in ${at} from best to worst.`],
+    ["compare", `Rank the ${many} in ${at} from best to worst.`],
   ];
   const counters: Partial<Record<QuestionStyle, number>> = {};
   return q.map(([style, text]) => {

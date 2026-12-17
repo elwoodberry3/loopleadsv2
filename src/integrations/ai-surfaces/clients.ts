@@ -196,7 +196,12 @@ const geminiResponseSchema = z.object({
             groundingChunks: z
               .array(
                 z.looseObject({
-                  web: z.looseObject({ uri: z.string().optional() }).optional(),
+                  web: z
+                    .looseObject({
+                      uri: z.string().optional(),
+                      title: z.string().optional(),
+                    })
+                    .optional(),
                   maps: z
                     .looseObject({
                       uri: z.string().optional(),
@@ -264,7 +269,7 @@ export function createGeminiClient(opts: {
       if (!text) return { ok: false, code: "empty" };
       const grounding = candidate?.groundingMetadata;
       const citations = (grounding?.groundingChunks ?? [])
-        .map((c) => c.web?.uri ?? c.maps?.uri)
+        .map((c) => (c.web ? geminiWebSource(c.web) : c.maps?.uri))
         .filter((u): u is string => Boolean(u));
       const usage = parsed.data.usageMetadata;
       return {
@@ -297,3 +302,31 @@ export type AiClient = {
     location: { city: string; regionName: string },
   ) => Promise<AiCallResult>;
 };
+
+/**
+ * Gemini's Search grounding gives each source as a vertexaisearch.cloud.google.com redirect
+ * and puts the real site's domain in the title ("angi.com"). Keep the site, not the
+ * redirect: the report only ever shows a source's domain. Anything that isn't a plain
+ * domain keeps the original link.
+ */
+export function geminiWebSource(web: {
+  uri?: string;
+  title?: string;
+}): string | undefined {
+  const title = web.title?.trim().toLowerCase();
+  let redirect = false;
+  try {
+    redirect = web.uri
+      ? new URL(web.uri).hostname === "vertexaisearch.cloud.google.com"
+      : false;
+  } catch {
+    redirect = false;
+  }
+  if (
+    redirect &&
+    title &&
+    /^(?!-)[a-z0-9-]{1,63}(\.[a-z0-9-]{1,63})+$/.test(title)
+  )
+    return `https://${title}`;
+  return web.uri;
+}

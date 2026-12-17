@@ -13,7 +13,12 @@ import { dataModeSchema } from "./report-snapshot";
  */
 export const DEEP_SCHEMA_VERSION = 1 as const;
 export const DEEP_METHODOLOGY = "deep-2026-12-v1" as const;
-export const DEEP_QUESTION_VERSION = "deep-2026-12-v1" as const;
+export const DEEP_QUESTION_VERSION = "deep-2026-12-v2" as const;
+/** Every question set a stored snapshot may carry; snapshots are never rewritten. */
+export const DEEP_QUESTION_VERSIONS = [
+  "deep-2026-12-v1",
+  DEEP_QUESTION_VERSION,
+] as const;
 
 /** The three AI surfaces of the deep report, each reported separately (owner, 2026-12-12). */
 export const DEEP_SURFACES = [
@@ -100,6 +105,8 @@ export const competitorSchema = z.object({
   reviews: count.nullable(),
   /** Position in the Google results for the service and city (1 = first), or null. */
   googleRank: z.number().int().min(1).nullable(),
+  /** Street and city from Google, shown when two listings share a name (v2 snapshots). */
+  area: z.string().max(120).nullable().optional(),
   named: count,
   answered: count,
   bySurface: z.array(shareSchema.and(z.object({ surface: deepSurfaceSchema }))),
@@ -124,6 +131,7 @@ export const googleStandingSchema = z.discriminatedUnion("status", [
           rating: z.number().min(0).max(5).nullable(),
           reviews: count.nullable(),
           rank: z.number().int().min(1),
+          area: z.string().max(120).nullable().optional(),
         }),
       )
       .max(10),
@@ -172,7 +180,7 @@ export const deepReportSchema = z.object({
   kind: z.literal("deep"),
   dataMode: dataModeSchema,
   methodologyVersion: z.literal(DEEP_METHODOLOGY),
-  questionVersion: z.literal(DEEP_QUESTION_VERSION),
+  questionVersion: z.enum(DEEP_QUESTION_VERSIONS),
   generatedAt: timestamp,
   business: z.object({
     name: z.string().min(1).max(200),

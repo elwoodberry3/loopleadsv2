@@ -1,4 +1,5 @@
 import "server-only";
+import { tradeNoun } from "@/domain/report/trade";
 import {
   BASELINE_STEPS,
   type AiSurface,
@@ -185,7 +186,7 @@ export async function runBaselineScan(
   const regionName =
     US_STATES.find((s) => s.code === target.region)?.name ?? target.region;
   const question = baselineQuestion(
-    serviceTerm(target.categorySlug),
+    tradeNoun(target.categorySlug, serviceTerm(target.categorySlug)).many,
     target.city,
     target.region,
   );

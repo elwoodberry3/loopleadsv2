@@ -1,3 +1,5 @@
+import { normalizeName } from "@/contracts/business-name";
+import { isGenericName } from "@/domain/report/generic-name";
 import {
   GUIDANCE,
   BASELINE_METHODOLOGY,
@@ -50,29 +52,7 @@ export type AiAnswer = {
   | { ok: false; reason: UnavailableReason }
 );
 
-const SUFFIXES = new Set([
-  "llc",
-  "inc",
-  "co",
-  "company",
-  "corp",
-  "ltd",
-  "the",
-  "and",
-  "of",
-]);
-
-export function normalizeName(name: string): string {
-  return name
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, " ")
-    .split(" ")
-    .filter((w) => w && !SUFFIXES.has(w))
-    .join(" ");
-}
+export { normalizeName };
 
 const digits = (s: string) => s.replace(/\D/g, "");
 const lastTen = (s: string) => digits(s).slice(-10);
@@ -94,10 +74,17 @@ function hostOf(url: string | null): string | null {
 export function answerNamesBusiness(
   answer: { text: string; citations: readonly string[] },
   business: { name: string; website: string | null },
+  /** Cities and state of the report: a generic name ("Plumbing Repair Austin TX") needs
+   * its website in the answer to count (isGenericName). */
+  places: readonly string[] = [],
 ): boolean {
   const name = normalizeName(business.name);
   const text = ` ${normalizeName(answer.text)} `;
-  if ((name.includes(" ") || name.length >= 6) && text.includes(` ${name} `))
+  if (
+    (name.includes(" ") || name.length >= 6) &&
+    !isGenericName(name, places) &&
+    text.includes(` ${name} `)
+  )
     return true;
   const host = hostOf(business.website);
   if (!host) return false;
@@ -288,10 +275,14 @@ export function buildBaselineReport(input: {
           surface: a.surface,
           question: a.question,
           model: a.model,
-          named: answerNamesBusiness(a, {
-            name: input.business.name,
-            website: input.business.website ?? place?.website ?? null,
-          }),
+          named: answerNamesBusiness(
+            a,
+            {
+              name: input.business.name,
+              website: input.business.website ?? place?.website ?? null,
+            },
+            [input.business.city, input.business.region],
+          ),
           evidence: "OBSERVED",
           observedAt: at,
         }
@@ -324,10 +315,11 @@ export function buildBaselineReport(input: {
 }
 
 /** The question asked on each surface, per category, in the customer's words. */
+/** `trade` is the plural trade word, such as "electricians" (see domain/report/trade). */
 export function baselineQuestion(
-  serviceLabel: string,
+  trade: string,
   city: string,
   region: string,
 ): string {
-  return `Who are the best ${serviceLabel} companies in ${city}, ${region}? Please name specific local businesses.`;
+  return `Who are the best ${trade} in ${city}, ${region}? Please name specific local businesses.`;
 }

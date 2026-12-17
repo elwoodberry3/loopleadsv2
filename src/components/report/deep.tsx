@@ -1,10 +1,11 @@
+import { normalizeName } from "@/contracts/business-name";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { DeepReport } from "@/contracts/deep-report";
 import type { Locale } from "@/contracts/locale";
 import { US_STATES } from "@/contracts/us-states";
-import { stateTimeZone } from "@/contracts/us-time-zones";
+import { reportTimeFormat } from "@/contracts/us-time-zones";
 import { BaselineChecklist } from "./baseline";
 
 const h1 =
@@ -66,11 +67,10 @@ export async function DeepReportBody({
             city: business.city,
             region: regionName,
             answered: report.overall.answered,
-            date: format.dateTime(new Date(report.generatedAt), {
-              dateStyle: "long",
-              timeStyle: "short",
-              timeZone: stateTimeZone(business.region),
-            }),
+            date: format.dateTime(
+              new Date(report.generatedAt),
+              reportTimeFormat(business.region),
+            ),
           })}
         </p>
         <h2 className={`mt-6 ${h2}`}>{t("summaryTitle")}</h2>
@@ -192,7 +192,11 @@ export async function DeepReportBody({
                 {report.competitors.map((c) => (
                   <tr key={c.placeId} className="border-b border-neutral-200">
                     <th scope="row" className={`${td} text-left font-semibold`}>
-                      {c.name}
+                      <BusinessName
+                        name={c.name}
+                        area={c.area}
+                        shared={sharedNames(report.competitors).has(c.name)}
+                      />
                     </th>
                     <td className={td}>
                       {t("share", { named: c.named, answered: c.answered })}
@@ -250,7 +254,15 @@ export async function DeepReportBody({
                         scope="row"
                         className={`${td} text-left font-semibold`}
                       >
-                        {c.name}
+                        <BusinessName
+                          name={c.name}
+                          area={c.area}
+                          shared={sharedNames(
+                            report.googleStanding.status === "ok"
+                              ? report.googleStanding.top
+                              : [],
+                          ).has(c.name)}
+                        />
                       </th>
                       <td className={td}>{num(c.rating, 1)}</td>
                       <td className={td}>{num(c.reviews)}</td>
@@ -449,5 +461,42 @@ export async function DeepStatus({
         </a>
       ) : null}
     </Card>
+  );
+}
+
+/**
+ * Names in a table that another row shares once "LLC", "Inc" and punctuation are set aside
+ * ("Supreme Electric" and "Supreme Electric LLC"): the same key matching uses.
+ */
+function sharedNames(rows: readonly { name: string }[]): Set<string> {
+  const count = new Map<string, number>();
+  for (const r of rows) {
+    const key = normalizeName(r.name);
+    count.set(key, (count.get(key) ?? 0) + 1);
+  }
+  return new Set(
+    rows
+      .filter((r) => (count.get(normalizeName(r.name)) ?? 0) > 1)
+      .map((r) => r.name),
+  );
+}
+
+/** A business name, with its street and city underneath when another row has the same name. */
+function BusinessName({
+  name,
+  area,
+  shared,
+}: {
+  name: string;
+  area: string | null | undefined;
+  shared: boolean;
+}) {
+  return (
+    <>
+      {name}
+      {shared && area ? (
+        <span className="block text-sm font-normal text-slate-500">{area}</span>
+      ) : null}
+    </>
   );
 }
