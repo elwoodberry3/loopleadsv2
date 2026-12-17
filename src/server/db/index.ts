@@ -8,6 +8,7 @@ export {
   recordStripeEvent,
   ensureAccount,
   resolveAccount,
+  setAccountLocale,
   findIntakeSession,
   hitRateLimit,
   upsertLead,

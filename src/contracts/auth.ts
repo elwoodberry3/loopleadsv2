@@ -1,7 +1,12 @@
 import { z } from "zod";
 
 /** Pages a visitor may be sent back to after sign-in. Anything else goes to the account. */
-export const RETURN_PATHS = ["/account", "/check"] as const;
+export const RETURN_PATHS = [
+  "/account",
+  "/account/reports",
+  "/account/settings",
+  "/check",
+] as const;
 const REPORT_PATH =
   /^\/account\/reports\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export type ReturnPath =

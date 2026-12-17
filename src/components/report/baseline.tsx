@@ -83,7 +83,8 @@ const STATUS_CLASS: Record<BaselineCheck["status"], string> = {
 export type CheckoutView = {
   enabled: boolean;
   purchase: "none" | "pending" | "paid" | "failed" | "refunded";
-  returned: "success" | "cancelled" | "error" | null;
+  /** "slow": back from Stripe, but its confirmation hasn't arrived after a few minutes. */
+  returned: "success" | "slow" | "cancelled" | "error" | null;
   action: (formData: FormData) => Promise<void>;
   /** The report request the purchase is for (posted with the form). */
   reportRequestId: string;
@@ -196,7 +197,10 @@ export async function BaselineResults({
         </ul>
       </Card>
 
-      <Card className="border-orange-500 p-6 sm:p-10">
+      <Card
+        id="full-report"
+        className="scroll-mt-6 border-orange-500 p-6 sm:p-10"
+      >
         <h2 className="font-display text-xl font-extrabold text-navy-900">
           {t("fullTitle")}
         </h2>
@@ -325,6 +329,13 @@ async function FullReportAction({
     );
   if (purchase === "refunded")
     return <p className="mt-5 text-slate-500">{t("refunded")}</p>;
+  if (returned === "slow")
+    return (
+      <div className="mt-5 rounded-xl bg-neutral-100 p-4" role="status">
+        <p className="font-semibold text-navy-900">{t("slowTitle")}</p>
+        <p className="mt-1 text-slate-500">{t("slowBody")}</p>
+      </div>
+    );
   if (returned === "success")
     return (
       <div

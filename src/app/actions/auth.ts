@@ -140,7 +140,9 @@ export async function sendFunnelCodeAction(formData: FormData): Promise<void> {
 export async function signOutAction(formData: FormData): Promise<void> {
   const locale = parseLocale(formData.get(LOCALE_FIELD));
   const jar = await cookies();
-  await signOut(jar.get(COOKIES.authAccess)?.value);
+  // Settings offers "sign out on all devices" (S6): every session of this user ends.
+  const scope = formData.get("scope") === "global" ? "global" : "local";
+  await signOut(jar.get(COOKIES.authAccess)?.value, undefined, scope);
   clearAuthCookies(jar);
   redirect(page(locale, "/sign-in", { signedOut: "1" }));
 }

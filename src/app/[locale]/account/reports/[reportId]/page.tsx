@@ -1,18 +1,23 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import { cookies } from "next/headers";
-import { notFound, redirect } from "next/navigation";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
 import { after, connection } from "next/server";
+import { saveListingsAction } from "@/app/actions/account";
 import { startCheckoutAction } from "@/app/actions/checkout";
+import { AccountNav } from "@/components/account/account-nav";
+import { ListingsCard } from "@/components/account/listings-card";
+import { StatusBadge } from "@/components/account/status-badge";
 import { DeepReportBody, DeepStatus } from "@/components/report/deep";
 import { PdfDownload } from "@/components/report/pdf-download";
 import { ReportBody } from "@/components/report/report-body";
 import { SiteHeader } from "@/components/ui/site-header";
 import { reportPath } from "@/contracts/auth";
-import { COOKIES } from "@/contracts/cookies";
+import { LISTING_SITES } from "@/contracts/deep-report";
 import type { Locale } from "@/contracts/locale";
-import { getPathname } from "@/i18n/navigation";
-import { currentAccount } from "@/use-cases/accounts/auth";
+import { SUPPORT_EMAIL } from "@/contracts/support";
+import { Link } from "@/i18n/navigation";
+import { getLibraryItem, getListings } from "@/use-cases/accounts/library";
+import { requireAccount } from "@/use-cases/accounts/require-account";
 import { getPurchaseState } from "@/use-cases/checkout/checkout";
 import { parseCheckoutReturn } from "@/use-cases/checkout/urls";
 import { isFunnelEnabled } from "@/use-cases/funnel";
@@ -48,18 +53,8 @@ export default async function ReportPage({
   if (!isFunnelEnabled() || !isLocaleAvailable(locale)) notFound();
   await connection();
   const path = reportPath(reportId);
-  const jar = await cookies();
-  const state = await currentAccount({
-    access: jar.get(COOKIES.authAccess)?.value,
-    refresh: jar.get(COOKIES.authRefresh)?.value,
-  });
-  if (state.state !== "signed_in")
-    redirect(
-      state.state === "refresh"
-        ? `/api/auth/refresh?next=${encodeURIComponent(path)}&locale=${locale}`
-        : `${getPathname({ href: "/sign-in", locale })}?next=${encodeURIComponent(path)}`,
-    );
-  const view = await getAccountReport(state.account, reportId);
+  const account = await requireAccount(locale, path);
+  const view = await getAccountReport(account, reportId);
   if (!view || view.report.state === "none") notFound();
   const kick = view.kickScanRunId;
   if (kick)
@@ -75,11 +70,102 @@ export default async function ReportPage({
   const deep = view.deep.state;
   const tCategory = await getTranslations({ locale, namespace: "categories" });
   const tDeep = await getTranslations({ locale, namespace: "deep" });
-  const purchase = await getPurchaseState(state.account, reportId);
+  const [purchase, item, listings, format, tPage] = await Promise.all([
+    getPurchaseState(account, reportId),
+    getLibraryItem(account, reportId),
+    getListings(account, reportId),
+    getFormatter({ locale }),
+    getTranslations({ locale, namespace: "reportPage" }),
+  ]);
+  const query = await searchParams;
+  const returned = parseCheckoutReturn(query.checkout);
+  // Stop reloading after a couple of minutes: Stripe's confirmation can lag (S6).
+  const slow =
+    returned === "success" &&
+    purchase.purchase === "pending" &&
+    item?.confirmingTooLong === true;
+  const listingsNotice =
+    query.listings === "saved" ||
+    query.listings === "invalid" ||
+    query.listings === "error"
+      ? query.listings
+      : null;
+  const invalidSites =
+    typeof query.sites === "string"
+      ? LISTING_SITES.filter((s) =>
+          query.sites!.toString().split(",").includes(s),
+        )
+      : [];
+  const support = (key: "supportFailed" | "supportRefunded") =>
+    tPage.rich(key, {
+      email: SUPPORT_EMAIL,
+      link: (chunks) => (
+        <a
+          href={`mailto:${SUPPORT_EMAIL}`}
+          className="font-semibold text-navy-900 underline underline-offset-4"
+        >
+          {chunks}
+        </a>
+      ),
+    });
   return (
     <>
       <SiteHeader path={path} locales={availableLocales()} />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-20 sm:px-6">
+        <AccountNav locale={locale} current={null} />
+        {item ? (
+          <section
+            aria-label={tPage("summaryLabel")}
+            className="mb-6 rounded-2xl border border-neutral-200 bg-neutral-0 p-5"
+          >
+            <p className="font-semibold text-navy-900">{item.businessName}</p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <span className="text-sm text-slate-500">
+                {tPage("freeLabel")}
+              </span>
+              <StatusBadge locale={locale} status={item.free} />
+              {item.full ? (
+                <>
+                  <span className="ml-2 text-sm text-slate-500">
+                    {tPage("fullLabel")}
+                  </span>
+                  <StatusBadge locale={locale} status={item.full} />
+                </>
+              ) : null}
+            </div>
+            {item.payment?.paidAt ? (
+              <p className="mt-2 text-sm text-slate-500">
+                {tPage("paidLine", {
+                  date: format.dateTime(item.payment.paidAt, {
+                    dateStyle: "medium",
+                  }),
+                  amount:
+                    item.payment.amountCents !== null && item.payment.currency
+                      ? format.number(item.payment.amountCents / 100, {
+                          style: "currency",
+                          currency: item.payment.currency.toUpperCase(),
+                        })
+                      : "",
+                })}
+              </p>
+            ) : null}
+            {item.full === "failed" ? (
+              <p className="mt-2 text-sm text-slate-500">
+                {support("supportFailed")}
+              </p>
+            ) : item.full === "refunded" ? (
+              <p className="mt-2 text-sm text-slate-500">
+                {support("supportRefunded")}
+              </p>
+            ) : null}
+            <Link
+              href="/account/reports"
+              className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-navy-900 underline underline-offset-4"
+            >
+              {tPage("back")}
+            </Link>
+          </section>
+        ) : null}
         {deep.state === "ready" ? (
           <>
             <PdfDownload
@@ -114,11 +200,22 @@ export default async function ReportPage({
           report={view.report}
           checkout={{
             ...purchase,
-            returned: parseCheckoutReturn((await searchParams).checkout),
+            returned: slow ? "slow" : returned,
             action: startCheckoutAction,
             reportRequestId: reportId,
           }}
         />
+        {listings && item ? (
+          <ListingsCard
+            locale={locale}
+            reportRequestId={reportId}
+            businessName={item.businessName}
+            entries={listings}
+            action={saveListingsAction}
+            notice={listingsNotice}
+            invalid={invalidSites}
+          />
+        ) : null}
       </main>
     </>
   );

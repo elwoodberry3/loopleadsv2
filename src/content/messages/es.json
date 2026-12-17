@@ -393,7 +393,9 @@
       "cancelled": "El pago se canceló. No se le cobró nada.",
       "failed": "Su pago no se completó. No se le cobró nada. Puede intentarlo de nuevo.",
       "error": "No pudimos abrir la página de pago. No se le cobró nada. Inténtelo de nuevo.",
-      "refunded": "Esta compra fue reembolsada."
+      "refunded": "Esta compra fue reembolsada.",
+      "slowTitle": "Aún confirmando su pago",
+      "slowBody": "Está tardando más de lo normal. No necesita pagar de nuevo: cuando Stripe lo confirme, su informe completo comenzará y le escribiremos cuando esté listo."
     }
   },
   "auth": {
@@ -427,21 +429,66 @@
   },
   "account": {
     "metaTitle": "Su cuenta — LoopLeads",
-    "eyebrow": "Su cuenta de LoopLeads",
-    "title": "Sesión iniciada",
-    "signedInAs": "Sesión iniciada como",
-    "signOut": "Cerrar sesión",
-    "reportsTitle": "Sus informes",
-    "noReports": "Aún no tiene informes. Empiece un informe gratuito desde la página de inicio.",
-    "reportMeta": "{city}, {region} · {date} · {status}",
-    "reportStatus": {
-      "pending": "En espera",
-      "scanning": "En preparación",
-      "ready": "Listo",
-      "failed": "No se pudo terminar",
-      "preparing": "Preparando PDF"
+    "nav": {
+      "label": "Cuenta",
+      "overview": "Resumen",
+      "reports": "Mis informes",
+      "settings": "Configuración"
     },
-    "download": "Descargar PDF"
+    "status": {
+      "awaiting_payment": "Complete su compra",
+      "queued": "Comienza pronto",
+      "generating": "En preparación",
+      "preparing": "Preparando PDF",
+      "ready": "Listo",
+      "failed": "Aún no se pudo terminar",
+      "refunded": "Reembolsado"
+    },
+    "overview": {
+      "title": "Su cuenta",
+      "signedInAs": "Sesión iniciada como {email}",
+      "readyLabel": "Informes listos",
+      "movingLabel": "En preparación ahora",
+      "latest": "Su informe más reciente",
+      "none": "Aún no tiene informes.",
+      "allReports": "Ver todos los informes",
+      "newReport": "Empezar un informe nuevo",
+      "newReportHint": "Revise otro negocio u otra ubicación. Irá directo al formulario corto, sin volver a escribir su correo.",
+      "upgradeTitle": "Obtenga el informe completo de {business}",
+      "upgradeBody": "Unas 40 preguntas hechas tres veces cada una en ChatGPT y Gemini, los negocios que la IA nombra en su lugar, su posición en Google y un plan de acción. Pago único de {price}.",
+      "upgradeCta": "Ver qué incluye"
+    },
+    "library": {
+      "metaTitle": "Mis informes — LoopLeads",
+      "title": "Mis informes",
+      "intro": "Todos los informes de esta cuenta. Los informes se quedan aquí; los correos solo avisan cuando uno está listo.",
+      "empty": "Aún no tiene informes.",
+      "free": "Informe gratuito",
+      "full": "Informe completo",
+      "meta": "{city}, {region} · {date}",
+      "view": "Ver",
+      "pdf": "Descargar PDF",
+      "pay": "Completar compra",
+      "updating": "Esta página se actualiza sola mientras se prepara un informe.",
+      "refresh": "Actualizar"
+    },
+    "settings": {
+      "metaTitle": "Configuración — LoopLeads",
+      "title": "Configuración",
+      "emailLabel": "Correo electrónico",
+      "emailHint": "Inicia sesión con este correo. Para usar otro, escriba a {email}.",
+      "languageLabel": "Idioma de los correos",
+      "languageHint": "El idioma de los correos sobre sus informes.",
+      "save": "Guardar",
+      "saved": "Guardado.",
+      "notSaved": "No se pudo guardar. Inténtelo de nuevo.",
+      "signOutTitle": "Cerrar sesión",
+      "signOutHere": "Cerrar sesión",
+      "signOutAll": "Cerrar sesión en todos los dispositivos",
+      "signOutAllHint": "Termina todas las sesiones abiertas, también en teléfonos y otras computadoras.",
+      "closeTitle": "Cerrar su cuenta",
+      "closeBody": "Para cerrar su cuenta o borrar sus datos, escriba a <link>{email}</link>. Le confirmaremos por correo."
+    }
   },
   "email": {
     "welcome": {
@@ -494,6 +541,28 @@
       "refresh": "Actualizar",
       "failed": "No pudimos crear el PDF de este informe. Su informe sigue aquí y hemos registrado el problema.",
       "downloadDeep": "Descargar el informe completo en PDF"
+    },
+    "summaryLabel": "Resumen del informe",
+    "freeLabel": "Informe gratuito",
+    "fullLabel": "Informe completo",
+    "paidLine": "Pago recibido el {date}: {amount}.",
+    "supportFailed": "Seguiremos intentándolo automáticamente, y recibirá un reembolso completo si no se entrega dentro de las 24 horas posteriores al pago. ¿Preguntas? Escriba a <link>{email}</link>.",
+    "supportRefunded": "¿Preguntas sobre su reembolso? Escriba a <link>{email}</link>.",
+    "back": "Todos los informes",
+    "listings": {
+      "title": "Sus otras fichas",
+      "intro": "Díganos dónde más aparece {business}. No las verificamos: los informes completos las muestran como \"usted nos indicó\", y todos los informes completos que obtenga desde ahora las usan.",
+      "status": {
+        "listed": "Aparece",
+        "not_listed": "No aparece",
+        "unsure": "No estoy seguro"
+      },
+      "url": "Enlace (opcional)",
+      "urlHint": "La dirección https:// de su ficha, si la tiene.",
+      "save": "Guardar fichas",
+      "saved": "Guardado. Su próximo informe completo las usará.",
+      "invalid": "Revise los enlaces de {sites}. Un enlace debe empezar con https://.",
+      "error": "No pudimos guardarlas para este informe."
     }
   },
   "pdf": {
@@ -574,7 +643,7 @@
       }
     },
     "listingsTitle": "Coherencia de sus fichas",
-    "listingsIntro": "Su perfil de Google y su sitio web se comparan en la lista de abajo. Las demás fichas se agregan cuando nos las indique.",
+    "listingsIntro": "Su perfil de Google y su sitio web se comparan en la lista de abajo. Para las demás fichas, esto muestra lo que usted nos indicó; no las verificamos.",
     "listingSites": {
       "bing": "Bing Places",
       "apple": "Apple Maps",
@@ -633,6 +702,10 @@
       "show_license": {
         "title": "Muestre su número de licencia",
         "body": "Ponga su número de licencia en su página de inicio si su oficio requiere licencia."
+      },
+      "claim_listings": {
+        "title": "Reclame las fichas que le faltan",
+        "body": "Nos indicó que no aparece en {detail}. Una ficha gratuita ahí ayuda a que los clientes y los asistentes de IA lo encuentren."
       }
     },
     "appendixTitle": "Todas las preguntas que hicimos",
@@ -654,6 +727,12 @@
     "freeBelow": "Su informe gratuito",
     "pdfName": "informe completo",
     "appendixRuns": "lo nombró en {named} de {answered} respuestas.",
-    "appendixMissing": "{count, plural, one {falta # respuesta} other {faltan # respuestas}}: {reason}."
+    "appendixMissing": "{count, plural, one {falta # respuesta} other {faltan # respuestas}}: {reason}.",
+    "youToldUs": "Usted nos indicó: {status}",
+    "listingStatus": {
+      "listed": "aparece",
+      "not_listed": "no aparece",
+      "unsure": "no está seguro"
+    }
   }
 }

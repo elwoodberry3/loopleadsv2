@@ -78,6 +78,13 @@
       "when": 1797116454032,
       "tag": "0010_paid_delivery",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797509112842,
+      "tag": "0011_listings_settings",
+      "breakpoints": true
     }
   ]
 }

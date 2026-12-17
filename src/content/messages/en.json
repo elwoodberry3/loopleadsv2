@@ -393,7 +393,9 @@
       "cancelled": "Checkout was cancelled. You weren't charged.",
       "failed": "Your payment didn't go through. You weren't charged. You can try again.",
       "error": "We couldn't open checkout just now. You weren't charged. Please try again.",
-      "refunded": "This purchase was refunded."
+      "refunded": "This purchase was refunded.",
+      "slowTitle": "Still confirming your payment",
+      "slowBody": "This is taking longer than usual. You don't need to pay again: once Stripe confirms, your full report starts and we'll email you when it's ready."
     }
   },
   "auth": {
@@ -427,21 +429,66 @@
   },
   "account": {
     "metaTitle": "Your account — LoopLeads",
-    "eyebrow": "Your LoopLeads account",
-    "title": "You're signed in",
-    "signedInAs": "Signed in as",
-    "signOut": "Sign out",
-    "reportsTitle": "Your reports",
-    "noReports": "No reports yet. Start a free report from the home page.",
-    "reportMeta": "{city}, {region} · {date} · {status}",
-    "reportStatus": {
-      "pending": "Waiting",
-      "scanning": "Being prepared",
-      "ready": "Ready",
-      "failed": "Couldn't finish",
-      "preparing": "Preparing PDF"
+    "nav": {
+      "label": "Account",
+      "overview": "Overview",
+      "reports": "My reports",
+      "settings": "Settings"
     },
-    "download": "Download PDF"
+    "status": {
+      "awaiting_payment": "Complete your purchase",
+      "queued": "Starting soon",
+      "generating": "Being built",
+      "preparing": "Preparing PDF",
+      "ready": "Ready",
+      "failed": "Couldn't finish yet",
+      "refunded": "Refunded"
+    },
+    "overview": {
+      "title": "Your account",
+      "signedInAs": "Signed in as {email}",
+      "readyLabel": "Reports ready",
+      "movingLabel": "Being built now",
+      "latest": "Your latest report",
+      "none": "You don't have a report yet.",
+      "allReports": "See all reports",
+      "newReport": "Start a new report",
+      "newReportHint": "Check another business or location. You go straight to the short form; no need to enter your email again.",
+      "upgradeTitle": "Get the full report for {business}",
+      "upgradeBody": "About 40 questions asked three times each on ChatGPT and Gemini, the businesses AI names instead, how you stand on Google, and an action plan. One-time {price}.",
+      "upgradeCta": "See what's included"
+    },
+    "library": {
+      "metaTitle": "My reports — LoopLeads",
+      "title": "My reports",
+      "intro": "Every report for this account. Reports stay here; emails only tell you when one is ready.",
+      "empty": "No reports yet.",
+      "free": "Free report",
+      "full": "Full report",
+      "meta": "{city}, {region} · {date}",
+      "view": "View",
+      "pdf": "Download PDF",
+      "pay": "Complete purchase",
+      "updating": "This page updates by itself while a report is being built.",
+      "refresh": "Refresh"
+    },
+    "settings": {
+      "metaTitle": "Settings — LoopLeads",
+      "title": "Settings",
+      "emailLabel": "Email",
+      "emailHint": "You sign in with this email. To use a different one, email {email}.",
+      "languageLabel": "Email language",
+      "languageHint": "The language of emails about your reports.",
+      "save": "Save",
+      "saved": "Saved.",
+      "notSaved": "That didn't save. Please try again.",
+      "signOutTitle": "Sign out",
+      "signOutHere": "Sign out",
+      "signOutAll": "Sign out on all devices",
+      "signOutAllHint": "Ends every signed-in session, including on phones and other computers.",
+      "closeTitle": "Close your account",
+      "closeBody": "To close your account or delete your data, email <link>{email}</link>. We'll confirm by email."
+    }
   },
   "email": {
     "welcome": {
@@ -494,6 +541,28 @@
       "refresh": "Refresh",
       "failed": "We couldn't create the PDF for this report. Your report is still here, and we've logged the problem.",
       "downloadDeep": "Download full report PDF"
+    },
+    "summaryLabel": "Report summary",
+    "freeLabel": "Free report",
+    "fullLabel": "Full report",
+    "paidLine": "Payment received {date}: {amount}.",
+    "supportFailed": "We'll keep retrying automatically, and you'll get a full refund if it isn't delivered within 24 hours of payment. Questions? Email <link>{email}</link>.",
+    "supportRefunded": "Questions about your refund? Email <link>{email}</link>.",
+    "back": "All reports",
+    "listings": {
+      "title": "Your other listings",
+      "intro": "Tell us where else {business} is listed. We don't check these: full reports show them as \"you told us\", and every full report you get from now on uses them.",
+      "status": {
+        "listed": "Listed",
+        "not_listed": "Not listed",
+        "unsure": "Not sure"
+      },
+      "url": "Link (optional)",
+      "urlHint": "The https:// address of your listing, if you have it.",
+      "save": "Save listings",
+      "saved": "Saved. Your next full report will use these.",
+      "invalid": "Check the links for {sites}. A link must start with https://.",
+      "error": "We couldn't save these for this report."
     }
   },
   "pdf": {
@@ -574,7 +643,7 @@
       }
     },
     "listingsTitle": "Listing consistency",
-    "listingsIntro": "Your Google profile and website are compared in the checklist below. Other listings are added once you tell us about them.",
+    "listingsIntro": "Your Google profile and website are compared in the checklist below. For other listings, this shows what you told us; we don't check them.",
     "listingSites": {
       "bing": "Bing Places",
       "apple": "Apple Maps",
@@ -633,6 +702,10 @@
       "show_license": {
         "title": "Show your license number",
         "body": "Put your license number on your home page if your trade is licensed."
+      },
+      "claim_listings": {
+        "title": "Claim your missing listings",
+        "body": "You told us you aren't listed on {detail}. A free listing there helps customers and AI assistants find you."
       }
     },
     "appendixTitle": "Every question we asked",
@@ -654,6 +727,12 @@
     "freeBelow": "Your free report",
     "pdfName": "full report",
     "appendixRuns": "named you in {named} of {answered} answers.",
-    "appendixMissing": "{count, plural, one {# answer} other {# answers}} missing: {reason}."
+    "appendixMissing": "{count, plural, one {# answer} other {# answers}} missing: {reason}.",
+    "youToldUs": "You told us: {status}",
+    "listingStatus": {
+      "listed": "listed",
+      "not_listed": "not listed",
+      "unsure": "not sure"
+    }
   }
 }

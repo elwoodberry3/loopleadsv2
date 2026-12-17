@@ -43,7 +43,7 @@ test.describe("sign-in (ADR-0010)", () => {
     await page.getByLabel("6-digit code").fill("000000");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(
-      page.getByRole("heading", { name: "You're signed in" }),
+      page.getByRole("heading", { level: 1, name: "Your account" }),
     ).toBeVisible();
     await expect(page.getByText(address)).toBeVisible();
     await expectNoSeriousA11yViolations(page);
@@ -58,7 +58,9 @@ test.describe("sign-in (ADR-0010)", () => {
       /ll_at|ll_rt/,
     );
 
-    await page.getByRole("button", { name: "Sign out" }).click();
+    // Signing out lives in Settings (S6).
+    await page.getByRole("link", { name: "Settings" }).click();
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
     await expect(page.getByText("You're signed out.")).toBeVisible();
     await page.goto("/account");
     await expect(
@@ -74,12 +76,12 @@ test.describe("sign-in (ADR-0010)", () => {
     await page.getByLabel("6-digit code").fill("000000");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(
-      page.getByRole("heading", { name: "You're signed in" }),
+      page.getByRole("heading", { level: 1, name: "Your account" }),
     ).toBeVisible();
     await page.context().clearCookies({ name: "ll_at" });
     await page.goto("/account");
     await expect(
-      page.getByRole("heading", { name: "You're signed in" }),
+      page.getByRole("heading", { level: 1, name: "Your account" }),
     ).toBeVisible();
   });
 
@@ -95,7 +97,7 @@ test.describe("sign-in (ADR-0010)", () => {
       await page.getByLabel("Código de 6 dígitos").fill("000000");
       await page.getByRole("button", { name: "Iniciar sesión" }).click();
       await expect(
-        page.getByRole("heading", { name: "Sesión iniciada" }),
+        page.getByRole("heading", { level: 1, name: "Su cuenta" }),
       ).toBeVisible();
       await expect(page).toHaveURL(/\/es\/account$/);
     });

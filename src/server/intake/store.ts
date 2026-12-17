@@ -132,3 +132,30 @@ export {
   upsertLead,
   type IntakeSessionRef,
 } from "@/server/db";
+
+/**
+ * Opens a new calculator session for a signed-in account (S6 "Start a new report"): the
+ * account's own lead, no landing form. Null when the organization has no lead (an account
+ * that signed up without one).
+ */
+export async function openAccountIntake(s: {
+  organizationId: string;
+  sessionTokenHash: string;
+  sessionExpiresAt: Date;
+}): Promise<boolean> {
+  return withOrg(s.organizationId, async (tx) => {
+    const [lead] = await tx
+      .select({ id: tables.lead.id })
+      .from(tables.lead)
+      .limit(1);
+    if (!lead) return false;
+    await tx.insert(tables.intakeSession).values({
+      organizationId: s.organizationId,
+      leadId: lead.id,
+      tokenHash: s.sessionTokenHash,
+      expiresAt: s.sessionExpiresAt,
+      data: { categorySlug: null },
+    });
+    return true;
+  });
+}

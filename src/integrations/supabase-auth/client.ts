@@ -41,7 +41,8 @@ export type AuthProvider = {
   ): Promise<
     { ok: true; session: AuthSession } | { ok: false; code: AuthFailure }
   >;
-  signOut(accessToken: string): Promise<void>;
+  /** "global" ends every session of the user (all devices), "local" only this one. */
+  signOut(accessToken: string, scope?: "local" | "global"): Promise<void>;
 };
 
 const userSchema = z.object({
@@ -165,8 +166,11 @@ export function createSupabaseAuth(opts: {
         ? { ok: true, session }
         : { ok: false, code: "provider_error" };
     },
-    async signOut(accessToken) {
-      await call("/logout?scope=local", { method: "POST", token: accessToken });
+    async signOut(accessToken, scope = "local") {
+      await call(`/logout?scope=${scope}`, {
+        method: "POST",
+        token: accessToken,
+      });
     },
   };
 }

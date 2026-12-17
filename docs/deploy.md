@@ -184,3 +184,19 @@ approval.
   check stops the scan, asks Stripe for a full refund (idempotency key `refund:<purchase id>`)
   and emails the customer; Stripe's `charge.refunded` then marks the purchase refunded.
 
+
+## Signed-in app (S6)
+
+- Migration 0011 (`business_listing` with row-level security, `app_user.locale_chosen_at`,
+  `app.set_account_locale`, `app.ensure_account` keeps a chosen email language): run
+  **DB migrate (staging)** from the PR branch first. Rollback: `pnpm db:rollback 1` drops the
+  listing answers and chosen languages.
+- No new keys. "Sign out on all devices" calls Supabase Auth `logout?scope=global`; access
+  tokens already issued stay valid until they expire (about an hour), refresh tokens end at once.
+- `support@loopleads.app` appears on failed and refunded reports and in Settings: the mailbox
+  must exist before go-live (S8).
+- Stripe webhook on previews: set the general Preview `STRIPE_WEBHOOK_SECRET` to the test
+  endpoint's secret, keep one active endpoint, and point its URL (with the Vercel bypass
+  parameter) at the branch being tested.
+- Logs: `account.new_report`, `account.new_report_no_lead`, `account.listings_saved`,
+  `account.locale_chosen`, `auth.signed_out` (with `scope`).

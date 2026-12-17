@@ -14,3 +14,17 @@ export async function resetSignInLimits(): Promise<void> {
     await sql.end();
   }
 }
+
+/**
+ * The landing form allows 20 submits per address in 10 minutes. The signed-in app tests
+ * (account.spec) each start from the landing form, so they give the address its budget back
+ * afterwards; the landing tests keep their own limit checks.
+ */
+export async function resetLandingLimits(): Promise<void> {
+  const sql = postgres(e2eAdminUrl(), { max: 1, onnotice: () => {} });
+  try {
+    await sql`delete from app.rate_limit_bucket where key_hash like 'ip:%'`;
+  } finally {
+    await sql.end();
+  }
+}

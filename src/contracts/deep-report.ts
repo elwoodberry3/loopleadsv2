@@ -70,6 +70,7 @@ export const ACTION_IDS = [
   "add_sitemap",
   "show_license",
   "build_ai_visibility",
+  "claim_listings",
 ] as const;
 export type ActionId = (typeof ACTION_IDS)[number];
 
@@ -202,10 +203,15 @@ export const deepReportSchema = z.object({
     .array(categoryCheckSchema)
     .length(CATEGORY_CHECK_IDS.length),
   listings: z.object({
+    /**
+     * What the customer told us about each other listing (S6), labelled "you told us":
+     * never checked by us. "not_provided" when they haven't said.
+     */
     others: z.array(
       z.object({
         site: z.enum(LISTING_SITES),
-        status: z.literal("not_provided"),
+        status: z.enum(["not_provided", "listed", "not_listed", "unsure"]),
+        url: z.string().max(300).nullable().optional(),
       }),
     ),
   }),
