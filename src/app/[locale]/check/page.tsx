@@ -349,7 +349,7 @@ async function ClaimPage({
           <p className="mt-4 text-sm text-slate-500">{t("noPassword")}</p>
           <p className="mt-2 text-sm">
             <Link
-              href="/"
+              href="/free-report"
               className="text-slate-500 underline underline-offset-4"
             >
               {t("startOver")}
@@ -397,7 +397,7 @@ async function StatusPage({
               <p className="mt-4 text-lg text-slate-500">
                 {t("startAgainBody")}
               </p>
-              <Link href="/" className={`${buttonClass()} mt-6`}>
+              <Link href="/register" className={`${buttonClass()} mt-6`}>
                 {t("startAgain")}
               </Link>
             </>

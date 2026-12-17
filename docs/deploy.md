@@ -200,3 +200,19 @@ approval.
   parameter) at the branch being tested.
 - Logs: `account.new_report`, `account.new_report_no_lead`, `account.listings_saved`,
   `account.locale_chosen`, `auth.signed_out` (with `scope`).
+
+## Public website (S7)
+
+- Migration 0012 (`intake_session.channel`, `report_request.acquisition_channel` and
+  `report_request.acquisition`, with checks): run **DB migrate (staging)** from the PR branch
+  first. Rollback: `pnpm db:rollback 1` drops the per-report acquisition data only.
+- **Ad links change:** the landing page moved from `/` to `/free-report`. Point campaign URLs
+  (and any QR codes) at `/free-report?utm_…`. `/` is now the company home.
+- Campaign cookies are now set on every public page, so UTM tags on links to `/pricing` or
+  `/about` are kept too. Nothing personal is stored in them.
+- Social proof (design partners, beta figures, backers) comes only from
+  `src/content/proof.ts`; empty lists hide the section. Add an entry only with the partner's
+  permission and a real, dated number.
+- Legal pages (`/legal/*`) and `/privacy` carry a "draft, under legal review" notice until
+  counsel approves them (S8).
+- Still preview-only: production `/` keeps the holding page until go-live.

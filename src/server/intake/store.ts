@@ -19,6 +19,8 @@ export type LeadSubmission = {
   sessionTokenHash: string;
   sessionExpiresAt: Date;
   now: Date;
+  /** The landing page or the website's register page (S7). */
+  channel: "campaign_landing" | "website";
 };
 
 function attributionRow(
@@ -75,7 +77,7 @@ export async function recordLeadSubmission(
         purpose: "transactional_report",
         granted: true,
         textVersion: s.consentTextVersion,
-        source: "landing_form",
+        source: s.channel === "website" ? "website_register" : "landing_form",
         capturedAt: s.now,
       },
       {
@@ -84,7 +86,7 @@ export async function recordLeadSubmission(
         purpose: "marketing_email",
         granted: s.marketingConsent,
         textVersion: s.consentTextVersion,
-        source: "landing_form",
+        source: s.channel === "website" ? "website_register" : "landing_form",
         capturedAt: s.now,
       },
     ]);
@@ -121,6 +123,7 @@ export async function recordLeadSubmission(
       tokenHash: s.sessionTokenHash,
       expiresAt: s.sessionExpiresAt,
       data: { categorySlug: s.categorySlug ?? null },
+      channel: s.channel,
     });
 
     return { outboxEventId: event!.id };
@@ -155,6 +158,7 @@ export async function openAccountIntake(s: {
       tokenHash: s.sessionTokenHash,
       expiresAt: s.sessionExpiresAt,
       data: { categorySlug: null },
+      channel: "account",
     });
     return true;
   });

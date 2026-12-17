@@ -35,6 +35,7 @@ export function submit(
     locale: ctx.locale ?? "en",
     cookies: { formIssuedAt: issuedAgo(5_000), ...ctx.cookies },
     ...(ctx.now ? { now: ctx.now } : {}),
+    ...(ctx.channel ? { channel: ctx.channel } : {}),
   });
 }
 

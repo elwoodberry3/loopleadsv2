@@ -1,201 +1,243 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import Script from "next/script";
-import { LeadForm } from "@/components/landing/lead-form";
-import { Vsl } from "@/components/landing/vsl";
+import { DEEP_REPORT_PRICE_CENTS } from "@/components/report/report-body";
+import { Section, SitePage } from "@/components/site/site-page";
 import { Badge } from "@/components/ui/badge";
+import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { SiteHeader } from "@/components/ui/site-header";
-import { INTERIM_CATEGORIES } from "@/contracts/categories";
+import { BACKERS, BETA_FIGURES, DESIGN_PARTNERS } from "@/content/proof";
 import type { Locale } from "@/contracts/locale";
 import { localeAlternates } from "@/i18n/metadata";
-import { getPathname } from "@/i18n/navigation";
-import { getGtmId, getLandingVideo, isFunnelEnabled } from "@/use-cases/funnel";
+import { Link } from "@/i18n/navigation";
+import { isFunnelEnabled } from "@/use-cases/funnel";
 import { availableLocales, isLocaleAvailable } from "@/use-cases/locale";
-import { submitLeadAction } from "../actions/submit-lead";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]">): Promise<Metadata> {
   const locale = (await params).locale as Locale;
-  const t = await getTranslations("meta");
+  const t = await getTranslations("site.home");
   return {
-    title: t("landingTitle"),
+    title: t("metaTitle"),
+    description: t("metaDescription"),
     alternates: localeAlternates("/", locale, availableLocales()),
   };
 }
 
+/** Company home (S7). Production keeps the holding page until go-live (S8). */
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const locale = (await params).locale as Locale;
   if (!isLocaleAvailable(locale)) notFound();
   return isFunnelEnabled() ? (
-    <Landing locale={locale} />
+    <SiteHome locale={locale} />
   ) : (
     <MinimalHome locale={locale} />
   );
 }
 
-const WHAT_YOU_GET = ["where", "who", "gaps"] as const;
-const HOW_IT_WORKS = ["step1", "step2", "step3"] as const;
+const OUTCOMES = ["visibility", "competitors", "plan"] as const;
+const STEPS = ["step1", "step2", "step3"] as const;
+const TIERS = [
+  { key: "free", href: "/register", primary: true },
+  { key: "full", href: "/product/full-report", primary: false },
+  { key: "enterprise", href: "/enterprise", primary: false },
+] as const;
 
-async function Landing({ locale }: { locale: Locale }) {
-  const [t, tForm, tConsent, tVideo, tCategory, tProduct] = await Promise.all([
-    getTranslations("landing"),
-    getTranslations("leadForm"),
-    getTranslations("consent"),
-    getTranslations("video"),
-    getTranslations("categories"),
-    getTranslations("product"),
+async function SiteHome({ locale }: { locale: Locale }) {
+  const [t, format] = await Promise.all([
+    getTranslations({ locale, namespace: "site.home" }),
+    getFormatter({ locale }),
   ]);
-  const product = tProduct("freeName");
-  const video = getLandingVideo(locale);
-  const gtmId = getGtmId();
-  const videoTitle = t("videoTitle");
-  const categories = INTERIM_CATEGORIES.map((c) => ({
-    slug: c.slug,
-    label: tCategory(c.slug),
-  }));
+  const price = format.number(DEEP_REPORT_PRICE_CENTS / 100, {
+    style: "currency",
+    currency: "USD",
+  });
+  const hasProof =
+    DESIGN_PARTNERS.length > 0 || BETA_FIGURES.length > 0 || BACKERS.length > 0;
   return (
-    <>
-      {gtmId ? <GoogleTagManager id={gtmId} /> : null}
+    <SitePage locale={locale} path="/" locales={availableLocales()}>
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[640px] bg-[radial-gradient(ellipse_at_top,color-mix(in_srgb,var(--color-orange-500)_16%,transparent),transparent_65%)]"
       />
-      <SiteHeader path="/" locales={availableLocales()} />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-20 sm:px-6">
-        <section
-          aria-labelledby="hero-title"
-          className="motion-rise pt-6 text-center sm:pt-10"
+      <section
+        aria-labelledby="hero-title"
+        className="motion-rise pt-6 sm:pt-12"
+      >
+        <Badge>{t("eyebrow")}</Badge>
+        <h1
+          id="hero-title"
+          className="mt-5 max-w-4xl font-display text-4xl font-extrabold tracking-tight text-balance text-navy-900 sm:text-6xl"
         >
-          <Badge>{product}</Badge>
-          <h1
-            id="hero-title"
-            className="mx-auto mt-5 max-w-4xl font-display text-3xl font-extrabold tracking-tight text-balance text-navy-900 sm:text-5xl"
-          >
-            {t("headline")}
-          </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-pretty text-slate-500">
-            {t("subhead")}
-          </p>
-        </section>
-
-        {/* Form first in reading order; on wide screens the video sits to its left. */}
-        <div className="mt-10 grid items-start gap-8 lg:grid-cols-12">
-          <Card
-            className="p-5 sm:p-7 lg:col-span-5 lg:col-start-8 lg:row-start-1"
-            id="get-report"
-          >
-            <LeadForm
-              action={submitLeadAction}
-              categories={categories}
-              locale={locale}
-              privacyHref={getPathname({ href: "/privacy", locale })}
-              copy={{
-                title: t("formTitle", { product }),
-                submitLabel: t("submitLabel"),
-                sending: tForm("sending"),
-                transactional: tConsent("transactional"),
-                marketing: tConsent("marketing"),
-                emailLabel: tForm("emailLabel"),
-                emailPlaceholder: tForm("emailPlaceholder"),
-                categoryLabel: tForm("categoryLabel"),
-                categoryHint: tForm("categoryHint"),
-                optional: tForm("optional"),
-                honeypotLabel: tForm("honeypotLabel"),
-                privacyLink: tForm("privacyLink"),
-                picker: {
-                  choose: tForm("categoryChoose"),
-                  searchPlaceholder: tForm("categorySearchPlaceholder"),
-                  listLabel: tForm("categoryListLabel"),
-                  noMatch: tForm("categoryNoMatch"),
-                },
-              }}
-            />
-          </Card>
-          <div
-            className="lg:col-span-7 lg:col-start-1 lg:row-start-1"
-            data-testid="vsl-region"
-          >
-            <Vsl
-              title={videoTitle}
-              {...video}
-              copy={{
-                comingSoon: tVideo("comingSoon"),
-                comingSoonLabel: tVideo("comingSoonLabel", {
-                  title: videoTitle,
-                }),
-                play: tVideo("play"),
-              }}
-            />
-          </div>
-        </div>
-
-        <section aria-labelledby="what-title" className="reveal mt-20">
-          <h2
-            id="what-title"
-            className="font-display text-2xl font-bold tracking-tight text-navy-900 sm:text-3xl"
-          >
-            {t("whatTitle")}
-          </h2>
-          <ul className="mt-6 grid gap-4 sm:grid-cols-3">
-            {WHAT_YOU_GET.map((key) => (
-              <li key={key}>
-                <Card className="h-full p-6 transition-shadow duration-200 hover:shadow-lift">
-                  <h3 className="font-display text-lg font-bold text-navy-900">
-                    {t(`whatYouGet.${key}.title`)}
-                  </h3>
-                  <p className="mt-2 text-slate-500">
-                    {t(`whatYouGet.${key}.body`)}
-                  </p>
-                </Card>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section aria-labelledby="how-title" className="reveal mt-16">
-          <h2
-            id="how-title"
-            className="font-display text-2xl font-bold tracking-tight text-navy-900 sm:text-3xl"
-          >
-            {t("howTitle")}
-          </h2>
-          <ol className="mt-6 grid gap-4 sm:grid-cols-3">
-            {HOW_IT_WORKS.map((key, i) => (
-              <li
-                key={key}
-                className="flex gap-4 rounded-2xl bg-navy-900 p-6 text-neutral-0"
-              >
-                <span
-                  aria-hidden="true"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-500 font-display font-bold text-navy-900"
-                >
-                  {i + 1}
-                </span>
-                <span>{t(`howItWorks.${key}`)}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <p className="mt-16 max-w-3xl text-sm text-slate-500">
-          {t("finePrint")}
+          {t("title")}
+        </h1>
+        <p className="mt-5 max-w-2xl text-lg text-pretty text-slate-500">
+          {t("subtitle")}
         </p>
-      </main>
-    </>
-  );
-}
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href="/register" className={buttonClass("primary")}>
+            {t("ctaPrimary")}
+          </Link>
+          <Link href="/product" className={buttonClass("secondary")}>
+            {t("ctaSecondary")}
+          </Link>
+        </div>
+        <p className="mt-4 text-sm text-slate-500">{t("trustLine")}</p>
+      </section>
 
-/** Loaded only on the landing page. Events never carry personal data (see components/landing/analytics). */
-function GoogleTagManager({ id }: { id: string }) {
-  if (!/^GTM-[A-Z0-9]+$/.test(id)) return null;
-  return (
-    <Script id="gtm" strategy="afterInteractive">
-      {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${id}');`}
-    </Script>
+      {hasProof ? (
+        <section aria-labelledby="proof-title" className="reveal mt-16">
+          <h2
+            id="proof-title"
+            className="text-sm font-semibold tracking-wide text-slate-500 uppercase"
+          >
+            {t("proofTitle")}
+          </h2>
+          {BETA_FIGURES.length ? (
+            <dl className="mt-4 grid gap-4 sm:grid-cols-3">
+              {BETA_FIGURES.map((f) => (
+                <Card key={f.key} className="p-5">
+                  <dt className="text-sm text-slate-500">
+                    {t(`figures.${f.key}`, {
+                      date: format.dateTime(new Date(f.asOf), {
+                        dateStyle: "medium",
+                      }),
+                    })}
+                  </dt>
+                  <dd className="mt-1 font-display text-3xl font-extrabold text-navy-900">
+                    {format.number(f.value)}
+                  </dd>
+                </Card>
+              ))}
+            </dl>
+          ) : null}
+          {DESIGN_PARTNERS.length ? (
+            <ul className="mt-6 flex flex-wrap items-center gap-8">
+              {DESIGN_PARTNERS.map((p) => (
+                <li key={p.name}>
+                  <Image
+                    src={p.logo}
+                    alt={p.name}
+                    width={140}
+                    height={40}
+                    unoptimized
+                    className="h-10 w-auto"
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {BACKERS.length ? (
+            <p className="mt-6 text-slate-500">
+              {t("backedBy", {
+                names: format.list(BACKERS.map((b) => b.name)),
+              })}
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+
+      <Section id="outcomes" title={t("outcomesTitle")}>
+        <ul className="mt-6 grid gap-4 sm:grid-cols-3">
+          {OUTCOMES.map((key) => (
+            <li key={key}>
+              <Card className="h-full p-6 transition-shadow duration-200 hover:shadow-lift">
+                <h3 className="font-display text-lg font-bold text-navy-900">
+                  {t(`outcomes.${key}.title`)}
+                </h3>
+                <p className="mt-2 text-slate-500">
+                  {t(`outcomes.${key}.body`)}
+                </p>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section id="how" title={t("howTitle")}>
+        <ol className="mt-6 grid gap-4 sm:grid-cols-3">
+          {STEPS.map((key, i) => (
+            <li
+              key={key}
+              className="flex gap-4 rounded-2xl bg-navy-900 p-6 text-neutral-0"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-500 font-display font-bold text-navy-900"
+              >
+                {i + 1}
+              </span>
+              <span>{t(`how.${key}`)}</span>
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      <Section
+        id="evidence"
+        title={t("evidenceTitle")}
+        intro={t("evidenceBody")}
+      >
+        <ul className="mt-6 grid gap-4 sm:grid-cols-3">
+          {(["api", "runs", "noScore"] as const).map((key) => (
+            <li key={key}>
+              <Card className="h-full p-6">
+                <p className="text-navy-900">{t(`evidence.${key}`)}</p>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section id="tiers" title={t("tiersTitle")}>
+        <ul className="mt-6 grid gap-4 lg:grid-cols-3">
+          {TIERS.map((tier) => (
+            <li key={tier.key}>
+              <Card
+                className={`flex h-full flex-col p-6 ${tier.primary ? "border-orange-500" : ""}`}
+              >
+                <h3 className="font-display text-xl font-bold text-navy-900">
+                  {t(`tiers.${tier.key}.name`)}
+                </h3>
+                <p className="mt-1 font-display text-2xl font-extrabold text-navy-900">
+                  {t(`tiers.${tier.key}.price`, { price })}
+                </p>
+                <p className="mt-3 flex-1 text-slate-500">
+                  {t(`tiers.${tier.key}.body`)}
+                </p>
+                <Link
+                  href={tier.href}
+                  className={`${buttonClass(tier.primary ? "primary" : "secondary")} mt-5`}
+                >
+                  {t(`tiers.${tier.key}.cta`)}
+                </Link>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <section
+        aria-labelledby="final-title"
+        className="reveal mt-20 rounded-hero bg-navy-900 p-8 text-neutral-0 sm:p-12"
+      >
+        <h2
+          id="final-title"
+          className="font-display text-3xl font-extrabold tracking-tight"
+        >
+          {t("finalTitle")}
+        </h2>
+        <p className="mt-3 max-w-2xl text-neutral-200">{t("finalBody")}</p>
+        <Link href="/register" className={`${buttonClass("primary")} mt-6`}>
+          {t("ctaPrimary")}
+        </Link>
+      </section>
+      <p className="mt-10 max-w-3xl text-sm text-slate-500">
+        {t("noGuarantee")}
+      </p>
+    </SitePage>
   );
 }
 

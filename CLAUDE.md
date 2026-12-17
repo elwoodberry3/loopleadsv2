@@ -43,12 +43,15 @@ paid analysis and help. Read `docs/build-plan.md` for the phase you are working 
   "electricians" not "electrical companies"), same-name Google listings told apart (LLC/Inc
   ignored), Gemini sources show the real site, report times name the time zone, generic-name
   guard on matching. Owner-tested (Raven Electric, Anchorage).
-- S6 signed-in app (branch `claude/s6-signed-in-app`, migration 0011): `/account` overview,
-  `/account/reports` library (free and full rows, CR §9.2 statuses, self-refresh while building),
-  report page summary (payment line, support link, stops waiting on Stripe after 2 minutes),
-  `/account/settings` (email language kept over later sign-ins, sign out on all devices, close
-  account via support@loopleads.app), listings card ("you told us", per business key, used by
-  later full reports, `claim_listings` action), "Start a new report" straight to the calculator.
+- S6 signed-in app merged 2026-12-17 (PR #29, migration 0011): `/account` overview,
+  `/account/reports` library (CR §9.2 statuses), settings, listings card ("you told us"),
+  "Start a new report" straight to the calculator. Owner-tested.
+- S7 public website (branch `claude/s7-public-website`, migration 0012): company site at `/`
+  (home, product suite, pricing, done-for-you, about, media kit, contact, legal drafts), ad
+  landing moved to `/free-report`, website sign-up at `/register` (account before report),
+  campaign data recorded on every public page, each report tagged `campaign_landing` /
+  `website` / `account` with the lead's first and last touch (FR-ACQ-001 to 004). Social proof
+  only from `src/content/proof.ts` (empty = hidden; never invented). Preview-only until S8.
 - Merged 2026-12-11: Slice C free baseline report (PR #20, migration 0004) and Stripe test-mode
   checkout + webhook (PR #21, migration 0005). Staging has both migrations.
 - **Product model changed 2026-12-10 (ADR-0009):** free baseline report + paid deep report run
@@ -78,7 +81,7 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | Next.js mode | App Router, strict TypeScript | PROPOSED |
 | ORM and migrations | Drizzle + drizzle-kit, hand-written down migrations | APPROVED (2026-11-28) |
 | Tenant model | One prospect organization per lead; RLS via `withOrg` | APPROVED (2026-11-28) |
-| Funnel: landing | Short VSL + form; GTM and campaign attribution; email required, category optional; landing at `/` | APPROVED (2026-11-28) |
+| Funnel: landing | Short VSL + form; GTM and campaign attribution; email required, category optional; landing at `/free-report` (company site at `/`) | APPROVED (2026-11-28; moved 2026-12-17) |
 | Funnel: CRM | HubSpot contact upsert on submit, through the outbox (never blocks the visitor) | APPROVED (2026-11-28) |
 | Funnel: calculator | Stepped calculator after the landing form; no payment step | APPROVED (2026-11-28) |
 | Funnel: results | Honest calculating screen (real progress only), then free baseline results with a "what the full report adds" section (no locked real data) | APPROVED (2026-11-28; adjusted 2026-12-10) |
@@ -111,7 +114,7 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | PDF method (S3) | Headless Chromium prints the real report page (tagged PDF); results show at once, Ready label and email wait for the stored PDF | APPROVED (2026-12-12) |
 | Background jobs | Postgres job table (`scan_run` leases, `app.claim_scan_runs`) | APPROVED (2026-12-10; replaces the Inngest/Trigger.dev proposal) |
 | n8n | Not in the core scan pipeline | OPEN |
-| Free product name | "Free Local Visibility Report" suggested | OPEN |
+| Free product name | "Free Local Visibility Report" | APPROVED (2026-12-17) |
 | Paid deep report price | $79.99, one product | APPROVED (2026-12-10) |
 | Other tiers (monthly service etc.) | Prototype $297 / $149 mo / $497 mo | OPEN (draft only) |
 | Failed paid scan | Automatic retry, then a full refund if not delivered within 24 hours | APPROVED (2026-12-10) |
@@ -120,6 +123,7 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | AI surfaces measured (D7) | OpenAI Responses API + web search; Gemini with Google Search grounding; Places API for review data. Deep report adds Gemini with Maps grounding as a separate third assistant. No AI Overviews (no official API). Label as API, never "what customers see" | APPROVED (2026-12-05; Maps added 2026-12-12) |
 | Deep report spec (S4) | 7 question styles, ~40 questions x 3 runs; "named in X of N", no overall score; competitors matched against Google's top 20; rule-based action plan (max 8); other listings entered by the customer (form in S5); free checklist rerun | APPROVED (2026-12-12) |
 | Signed-in app (S6) | Overview, My reports, Settings; listings saved per business and shown as "you told us" in later full reports; new report skips the landing form; support email support@loopleads.app; account deletion through support until S8 | APPROVED (2026-12-12) |
+| Public website (S7) | Site at `/`, landing at `/free-report`, sign-up at `/register`; pricing shows free and $79.99, done-for-you priced on request; legal pages are drafts pending counsel; proof shown only from real, approved data | APPROVED (2026-12-17) |
 | Cost ceiling per report (D11) | $1 per free report, $15 per paid report, enforced per scan | APPROVED (2026-12-10) |
 
 ## Commands

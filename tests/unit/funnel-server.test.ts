@@ -180,6 +180,33 @@ describe("landing cookies (set by the proxy)", () => {
       "attributionLast",
     ]);
   });
+
+  it("records campaign data on website pages without starting a form timer (S7)", () => {
+    vi.stubEnv("FUNNEL_ENABLED", "true");
+    const site = landingCookies({
+      url: new URL("https://x.test/pricing?utm_source=newsletter"),
+      referrer: null,
+      hasFirstTouch: false,
+      form: false,
+      now,
+    });
+    expect(site.map((c) => c.name)).toEqual([
+      "attributionLast",
+      "attributionFirst",
+    ]);
+    expect(verifySignedValue(site[0]!.value)).toMatchObject({
+      landingPath: "/pricing",
+    });
+    expect(
+      landingCookies({
+        url: new URL("https://x.test/about"),
+        referrer: null,
+        hasFirstTouch: false,
+        form: false,
+        now,
+      }),
+    ).toEqual([]);
+  });
 });
 
 describe("HubSpot contact mapping", () => {

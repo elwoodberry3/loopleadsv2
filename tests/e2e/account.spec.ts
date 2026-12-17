@@ -12,7 +12,7 @@ const BUSINESS = "Example Heating & Air";
 async function customerWithReport(page: Page) {
   const email = `e2e-s6-${randomUUID()}@example.test`;
   await resetLandingLimits();
-  await page.goto("/");
+  await page.goto("/free-report");
   await page.getByLabel("Email").fill(email);
   await page.waitForTimeout(HUMAN_DELAY_MS);
   await page.getByRole("button", { name: "Request my free report" }).click();

@@ -85,6 +85,13 @@
       "when": 1797509112842,
       "tag": "0011_listings_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797526280230,
+      "tag": "0012_acquisition",
+      "breakpoints": true
     }
   ]
 }

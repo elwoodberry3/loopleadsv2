@@ -22,7 +22,7 @@ test.describe("landing layout", () => {
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto("/");
+      await page.goto("/free-report");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(form(page)).toBeVisible();
 
@@ -72,7 +72,7 @@ test.describe("landing form", () => {
       };
     });
 
-    await page.goto("/?utm_source=e2e&utm_campaign=launch");
+    await page.goto("/free-report?utm_source=e2e&utm_campaign=launch");
     await categoryCombobox(page, /Type of business/).fill("hvac");
     await page.getByRole("option", { name: /HVAC/ }).click();
     await fillAndSubmit(page, email);
@@ -106,7 +106,7 @@ test.describe("landing form", () => {
   test("shows a server error for an invalid email and keeps what was typed", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/free-report");
     await fillAndSubmit(page, "not-an-email");
     const input = page.getByLabel("Email");
     await expect(page.getByText(/Enter a valid email address/)).toBeVisible();
@@ -117,7 +117,7 @@ test.describe("landing form", () => {
   test("marketing consent is unticked by default and there is no phone field", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/free-report");
     await expect(page.getByRole("checkbox")).not.toBeChecked();
     await expect(
       page.locator('input[type="tel"], input[name*="phone" i]'),
@@ -129,7 +129,7 @@ test.describe("landing form with JavaScript off", () => {
   test.use({ javaScriptEnabled: false });
 
   test("posts as a plain form and reaches /check", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/free-report");
     await page.getByLabel(/Type of business/).selectOption("plumbing");
     await fillAndSubmit(page, uniqueEmail());
     await expect(page).toHaveURL(/\/check$/);
@@ -139,7 +139,7 @@ test.describe("landing form with JavaScript off", () => {
   });
 
   test("shows server-side validation errors", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/free-report");
     await fillAndSubmit(page, "nope");
     await expect(page.getByText(/Enter a valid email address/)).toBeVisible();
   });
@@ -149,7 +149,7 @@ test.describe("category picker", () => {
   test("is a searchable combobox that works with the keyboard alone", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/free-report");
     const combo = categoryCombobox(page, /Type of business/);
     await expect(combo).toBeVisible();
     await page.getByLabel("Email").focus();
@@ -187,7 +187,7 @@ test.describe("video", () => {
       mediaRequests.push(route.request().url());
       return route.fulfill({ status: 200, body: "" });
     });
-    await page.goto("/");
+    await page.goto("/free-report");
     await page.waitForLoadState("networkidle");
     expect(mediaRequests).toEqual([]);
     await expect(page.locator("video")).toHaveCount(0);
@@ -206,14 +206,14 @@ test.describe("accessibility", () => {
   test("landing has no serious or critical axe violations", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/free-report");
     await expectNoSeriousA11yViolations(page);
   });
 
   test("landing with an error state has no serious or critical axe violations", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/free-report");
     await fillAndSubmit(page, "nope");
     await expect(page.getByText(/Enter a valid email address/)).toBeVisible();
     await expectNoSeriousA11yViolations(page);
@@ -228,7 +228,7 @@ test.describe("accessibility", () => {
     ).toBeVisible();
     await expectNoSeriousA11yViolations(page);
 
-    await page.goto("/");
+    await page.goto("/free-report");
     await fillAndSubmit(page, uniqueEmail());
     await expect(
       page.getByRole("heading", { name: "Tell us about your business" }),
@@ -244,7 +244,7 @@ test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
   test("turns off decorative animation", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/free-report");
     for (const selector of [".reveal", ".motion-rise"]) {
       const names = await page
         .locator(selector)

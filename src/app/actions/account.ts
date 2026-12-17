@@ -23,8 +23,10 @@ export async function startReportAction(formData: FormData): Promise<void> {
   if (!isFunnelEnabled()) redirect(getPathname({ href: "/", locale }));
   const account = await requireAccount(locale, "/account");
   const started = await startAccountReport(account);
-  // An account without a lead (signed up elsewhere) starts from the landing form instead.
-  if (!started) redirect(getPathname({ href: "/", locale }));
+  // An account without a lead (signed in without ever requesting a report) fills in the
+  // website's short form first, which creates it.
+  if (!started)
+    redirect(`${getPathname({ href: "/register", locale })}?form=1`);
   (await cookies()).set(COOKIES.session, started.token, {
     httpOnly: true,
     sameSite: "lax",

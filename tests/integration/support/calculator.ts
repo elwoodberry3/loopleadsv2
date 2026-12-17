@@ -3,16 +3,27 @@ import {
   saveCalculatorStep,
   submitCalculator,
 } from "@/use-cases/intake/calculator";
+import type { SubmitLeadContext } from "@/use-cases/intake/submit-lead";
 import { submit, uniqueEmail, uniqueZip } from "./funnel";
 
 /** Fills the calculator for a new funnel session and submits it; returns the raw result. */
 export async function fillAndSubmit(
-  opts: { email?: string; businessName?: string; zip?: string } = {},
+  opts: {
+    email?: string;
+    businessName?: string;
+    zip?: string;
+    /** Use this calculator session instead of a new landing submission. */
+    token?: string;
+    lead?: Partial<SubmitLeadContext>;
+  } = {},
 ) {
   const email = opts.email ?? uniqueEmail("Scan");
-  const lead = await submit({ email, category: "hvac" });
-  if (lead.kind !== "accepted") throw new Error(lead.kind);
-  const token = lead.sessionToken;
+  let token = opts.token;
+  if (!token) {
+    const lead = await submit({ email, category: "hvac" }, opts.lead);
+    if (lead.kind !== "accepted") throw new Error(lead.kind);
+    token = lead.sessionToken;
+  }
   for (const form of [
     {
       step: "business",

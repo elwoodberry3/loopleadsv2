@@ -2,6 +2,7 @@ import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIES } from "@/contracts/cookies";
 import { LOCALES } from "@/contracts/locale";
+import { FORM_PAGES, SITE_PAGES } from "@/contracts/site";
 import { routing } from "@/i18n/routing";
 import { secureCookies } from "@/use-cases/funnel";
 import { landingCookies } from "@/use-cases/intake/landing-cookies";
@@ -12,13 +13,24 @@ const withDetection = createMiddleware(routing);
 /** Prefix only: never redirects, so form posts are never bounced. */
 const prefixOnly = createMiddleware({ ...routing, localeDetection: false });
 
-const LANDING_PATHS = new Set(["/", ...LOCALES.map((locale) => `/${locale}`)]);
+/** Every language version of a path: "/about" → "/about", "/en/about", "/es/about". */
+const withPrefixes = (paths: readonly string[]) =>
+  new Set(
+    paths.flatMap((p) => [
+      p,
+      ...LOCALES.map((locale) => (p === "/" ? `/${locale}` : `/${locale}${p}`)),
+    ]),
+  );
+const FORM_PATHS = withPrefixes(FORM_PAGES);
+const ENTRY_PATHS = withPrefixes([...SITE_PAGES, ...FORM_PAGES]);
 
 /**
  * 1. Language routing: maps `/` and `/es/...` to the `[locale]` routes and remembers an
  *    explicit choice. Unreviewed languages are never auto-detected in production.
- * 2. On landing-page views only: sets the signed form timestamp (bot timing check) and the
- *    first- and last-touch attribution cookies, so the landing page itself stays static.
+ * 2. On public page views (website and landing pages, S7): sets the first- and last-touch
+ *    attribution cookies, so campaign data survives wherever a visitor arrives; pages with
+ *    the free-report form also get the signed form timestamp (bot timing check). The pages
+ *    themselves stay static.
  */
 export function proxy(request: NextRequest) {
   const isRead = request.method === "GET" || request.method === "HEAD";
@@ -28,7 +40,7 @@ export function proxy(request: NextRequest) {
   if (
     request.method !== "GET" ||
     response.headers.has("location") ||
-    !LANDING_PATHS.has(request.nextUrl.pathname)
+    !ENTRY_PATHS.has(request.nextUrl.pathname)
   ) {
     return response;
   }
@@ -36,6 +48,7 @@ export function proxy(request: NextRequest) {
     url: request.nextUrl,
     referrer: request.headers.get("referer"),
     hasFirstTouch: request.cookies.has(COOKIES.attributionFirst),
+    form: FORM_PATHS.has(request.nextUrl.pathname),
   });
   for (const cookie of cookies) {
     response.cookies.set(COOKIES[cookie.name], cookie.value, {
