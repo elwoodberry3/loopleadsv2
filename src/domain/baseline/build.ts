@@ -1,3 +1,4 @@
+import { normalizeName } from "@/contracts/business-name";
 import { isGenericName } from "@/domain/report/generic-name";
 import {
   GUIDANCE,
@@ -51,29 +52,7 @@ export type AiAnswer = {
   | { ok: false; reason: UnavailableReason }
 );
 
-const SUFFIXES = new Set([
-  "llc",
-  "inc",
-  "co",
-  "company",
-  "corp",
-  "ltd",
-  "the",
-  "and",
-  "of",
-]);
-
-export function normalizeName(name: string): string {
-  return name
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, " ")
-    .split(" ")
-    .filter((w) => w && !SUFFIXES.has(w))
-    .join(" ");
-}
+export { normalizeName };
 
 const digits = (s: string) => s.replace(/\D/g, "");
 const lastTen = (s: string) => digits(s).slice(-10);

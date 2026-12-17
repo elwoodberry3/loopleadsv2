@@ -428,7 +428,7 @@ describe("deep report assembly", () => {
     const old = {
       ...r,
       questionVersion: "deep-2026-12-v1",
-      competitors: r.competitors.map(({ area: _area, ...c }) => c),
+      competitors: r.competitors.map((c) => ({ ...c, area: undefined })),
     };
     expect(deepReportSchema.safeParse(old).success).toBe(true);
   });

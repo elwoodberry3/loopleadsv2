@@ -1,3 +1,4 @@
+import { normalizeName } from "@/contracts/business-name";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -463,12 +464,21 @@ export async function DeepStatus({
   );
 }
 
-/** Names that appear more than once in a table (two Google listings, one name). */
+/**
+ * Names in a table that another row shares once "LLC", "Inc" and punctuation are set aside
+ * ("Supreme Electric" and "Supreme Electric LLC"): the same key matching uses.
+ */
 function sharedNames(rows: readonly { name: string }[]): Set<string> {
-  const seen = new Set<string>();
-  const shared = new Set<string>();
-  for (const r of rows) (seen.has(r.name) ? shared : seen).add(r.name);
-  return shared;
+  const count = new Map<string, number>();
+  for (const r of rows) {
+    const key = normalizeName(r.name);
+    count.set(key, (count.get(key) ?? 0) + 1);
+  }
+  return new Set(
+    rows
+      .filter((r) => (count.get(normalizeName(r.name)) ?? 0) > 1)
+      .map((r) => r.name),
+  );
 }
 
 /** A business name, with its street and city underneath when another row has the same name. */
