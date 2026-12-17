@@ -422,6 +422,33 @@ describe("deep report assembly", () => {
     ).toBe("budget_reached");
   });
 
+  it("shows what the customer told us about listings and asks them to claim missing ones", () => {
+    const r = buildDeepReport(
+      input({
+        listings: [
+          { site: "bing", status: "not_listed", url: null },
+          { site: "facebook", status: "listed", url: "https://facebook.com/x" },
+          { site: "angi", status: "not_listed", url: null },
+        ],
+      }),
+    );
+    expect(r.listings.others).toEqual([
+      { site: "bing", status: "not_listed", url: null },
+      { site: "apple", status: "not_provided", url: null },
+      { site: "facebook", status: "listed", url: "https://facebook.com/x" },
+      { site: "bbb", status: "not_provided", url: null },
+      { site: "angi", status: "not_listed", url: null },
+    ]);
+    expect(r.actions.find((a) => a.id === "claim_listings")).toEqual({
+      id: "claim_listings",
+      basis: "listings",
+      detail: ["bing", "angi"],
+    });
+    expect(
+      buildDeepReport(input()).actions.some((a) => a.id === "claim_listings"),
+    ).toBe(false);
+  });
+
   it("still reads reports saved with the v1 question set (snapshots never change)", () => {
     const r = buildDeepReport(input());
     expect(r.questionVersion).toBe("deep-2026-12-v2");

@@ -339,3 +339,10 @@ export async function startDeepScanRun(
   );
   return z.object({ id: z.uuid() }).parse(rows[0]).id;
 }
+
+/** Saves the email language chosen in Settings (S6) for a user resolved from a verified sign-in. */
+export async function setAccountLocale(userId: string, locale: "en" | "es") {
+  await getDb().execute(
+    sql`select app.set_account_locale(${userId}::uuid, ${locale}::app.locale)`,
+  );
+}

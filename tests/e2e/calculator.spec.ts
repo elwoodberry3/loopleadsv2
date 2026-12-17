@@ -313,17 +313,18 @@ test.describe("calculator", () => {
     expect(bytes.includes("/StructTreeRoot")).toBe(true);
     expect(bytes.includes("/Lang (en)")).toBe(true);
 
-    // The account page lists it, with the download.
-    await page.goto("/account");
+    // My reports lists it, with the download.
+    await page.goto("/account/reports");
     await expect(
-      page.getByRole("link", { name: /^Example Heating & Air/ }),
+      page.getByRole("link", { name: "View: Example Heating & Air" }),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Download PDF: Example Heating & Air" }),
     ).toBeVisible();
 
-    // Someone else signs in: the same address is "not found".
-    await page.getByRole("button", { name: "Sign out" }).click();
+    // Someone else signs in: the same address is "not found" (AC-017).
+    await page.goto("/account/settings");
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
     await page
       .getByLabel("Email")
       .fill(`e2e-other-${randomUUID()}@example.test`);
@@ -332,7 +333,7 @@ test.describe("calculator", () => {
     await page.getByLabel("6-digit code").fill("000000");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(
-      page.getByRole("heading", { name: "You're signed in" }),
+      page.getByRole("heading", { level: 1, name: "Your account" }),
     ).toBeVisible();
     await page.goto(reportUrl);
     await expect(

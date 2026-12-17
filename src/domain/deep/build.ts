@@ -130,6 +130,12 @@ export type DeepBuildInput = {
   serviceCities: string[];
   emergencyCategory: boolean;
   answers: AnswerRow[];
+  /** What the customer told us about other listings (S6); absent sites are "not provided". */
+  listings?: {
+    site: (typeof LISTING_SITES)[number];
+    status: "listed" | "not_listed" | "unsure";
+    url: string | null;
+  }[];
 };
 
 const has = (text: string, phrase: string) =>
@@ -294,6 +300,10 @@ export function deepActions(
     add("add_sitemap", "website_sitemap");
   if (cc("license_shown").status === "needs_work")
     add("show_license", "license_shown");
+  const missing = report.listings.others
+    .filter((l) => l.status === "not_listed")
+    .map((l) => l.site);
+  if (missing.length) add("claim_listings", "listings", missing);
   return out.slice(0, 8);
 }
 
@@ -443,10 +453,12 @@ export function buildDeepReport(input: DeepBuildInput): DeepReport {
     googleStanding,
     categoryChecks: categoryChecks(input),
     listings: {
-      others: LISTING_SITES.map((site) => ({
-        site,
-        status: "not_provided" as const,
-      })),
+      others: LISTING_SITES.map((site) => {
+        const told = input.listings?.find((l) => l.site === site);
+        return told
+          ? { site, status: told.status, url: told.url }
+          : { site, status: "not_provided" as const, url: null };
+      }),
     },
     baseline: input.baseline,
     appendix,

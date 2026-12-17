@@ -120,7 +120,17 @@ export async function DeepReportBody({
                 {t(`actions.${a.id}.title`)}
               </span>
               <p className="text-slate-500">
-                {t(`actions.${a.id}.body`, { detail: list(a.detail) })}
+                {t(`actions.${a.id}.body`, {
+                  detail: list(
+                    a.id === "claim_listings"
+                      ? a.detail.map((site) =>
+                          t.has(`listingSites.${site}`)
+                            ? t(`listingSites.${site}`)
+                            : site,
+                        )
+                      : a.detail,
+                  ),
+                })}
               </p>
             </li>
           ))}
@@ -328,7 +338,13 @@ export async function DeepReportBody({
               className="flex justify-between gap-3 text-navy-900"
             >
               <span>{t(`listingSites.${l.site}`)}</span>
-              <span className="text-slate-500">{t("notProvided")}</span>
+              <span className="text-right text-slate-500">
+                {l.status === "not_provided"
+                  ? t("notProvided")
+                  : t("youToldUs", {
+                      status: t(`listingStatus.${l.status}`),
+                    })}
+              </span>
             </li>
           ))}
         </ul>

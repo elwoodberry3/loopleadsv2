@@ -1,3 +1,3 @@
 import "server-only";
 
-export { ensureAccount, resolveAccount } from "@/server/db";
+export { ensureAccount, resolveAccount, setAccountLocale } from "@/server/db";

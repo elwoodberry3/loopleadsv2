@@ -95,6 +95,19 @@ export const reportFileStatus = app.enum("report_file_status", [
   "failed",
 ]);
 export const reportFileKind = app.enum("report_file_kind", ["pdf"]);
+/** Other listing sites the customer tells us about (S6); never checked by us. */
+export const listingSite = app.enum("listing_site", [
+  "bing",
+  "apple",
+  "facebook",
+  "bbb",
+  "angi",
+]);
+export const listingStatus = app.enum("listing_status", [
+  "listed",
+  "not_listed",
+  "unsure",
+]);
 export const outboxStatus = app.enum("outbox_status", [
   "pending",
   "processing",
@@ -131,8 +144,10 @@ export const appUser = app.table("app_user", {
   authSubject: text("auth_subject").unique(),
   email: text("email").notNull(),
   emailNormalized: text("email_normalized").notNull().unique(),
-  /** Language of the latest sign-in; account emails use it. */
+  /** Language of account emails: the latest sign-in's, unless chosen in Settings (S6). */
   locale: locale("locale").notNull().default("en"),
+  /** Set when the customer chose the email language in Settings; sign-in then keeps it. */
+  localeChosenAt: timestamp("locale_chosen_at", { withTimezone: true }),
   lastSignInAt: timestamp("last_sign_in_at", { withTimezone: true }),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
@@ -624,5 +639,31 @@ export const rateLimitBucket = app.table(
       name: "rate_limit_bucket_pk",
       columns: [t.keyHash, t.windowStart],
     }),
+  ],
+);
+
+/**
+ * What the customer told us about their other listings (S6), per business: keyed by the
+ * report's business key (normalized name + ZIP), so every later report of the same
+ * business uses it. Shown as "you told us", never as something we checked.
+ */
+export const businessListing = app.table(
+  "business_listing",
+  {
+    id: id(),
+    organizationId: orgId().references(() => organization.id),
+    businessKey: text("business_key").notNull(),
+    site: listingSite("site").notNull(),
+    status: listingStatus("status").notNull(),
+    url: text("url"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    unique("business_listing_site_key").on(
+      t.organizationId,
+      t.businessKey,
+      t.site,
+    ),
   ],
 );

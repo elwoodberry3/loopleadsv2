@@ -222,8 +222,9 @@ export async function refreshSession(
 export async function signOut(
   accessToken: string | undefined,
   provider: AuthProvider | null = authProvider(),
+  scope: "local" | "global" = "local",
 ): Promise<void> {
   if (accessToken && provider)
-    await provider.signOut(accessToken).catch(() => undefined);
-  log.info("auth.signed_out", {});
+    await provider.signOut(accessToken, scope).catch(() => undefined);
+  log.info("auth.signed_out", { scope });
 }

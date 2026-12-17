@@ -1,5 +1,6 @@
 import "server-only";
 import { tradeNoun } from "@/domain/report/trade";
+import { loadListings } from "@/server/reports/listings-store";
 import type { UnavailableReason } from "@/contracts/baseline-report";
 import { DEEP_SURFACES, type DeepSurface } from "@/contracts/deep-report";
 import { US_STATES } from "@/contracts/us-states";
@@ -402,6 +403,9 @@ async function processOne(
     }
 
     const answers = await loadAnswers(job.organizationId, job.id);
+    // The customer's latest listing answers for this business ("you told us", S6).
+    const listings =
+      (await loadListings(job.organizationId, job.reportRequestId)) ?? [];
     const report = buildDeepReport({
       business: {
         name: target.businessName,
@@ -422,6 +426,7 @@ async function processOne(
       serviceCities: plan.serviceCities,
       emergencyCategory: plan.emergencyCategory,
       answers,
+      listings,
     });
     const partial = answers.some((a) => a.status !== "ok");
     const { reportFileId } = await completeDeepScan({

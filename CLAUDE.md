@@ -39,12 +39,16 @@ paid analysis and help. Read `docs/build-plan.md` for the phase you are working 
   the deep PDF is stored (= delivered); hourly `/api/cron/deep-watchdog` restarts stalled runs and,
   24 hours after payment, refunds undelivered reports through the outbox (Stripe idempotency key).
   Owner-tested on staging (paid 6:08 PM, delivered 6:18 PM, one charge).
-- Report fixes (branch `claude/report-fixes`): questions use trade words (`deep-2026-12-v2`,
-  "electricians" not "electrical companies"), same-name Google listings told apart, Gemini sources
-  show the real site, report times name the time zone, generic-name guard on matching.
-- Next: S6 signed-in app (approved 2026-12-12): overview, My Reports, report page, settings,
-  listings card ("you told us", used in later full reports), straight-to-calculator new report,
-  support contact support@loopleads.app.
+- Report fixes merged 2026-12-17 (PR #28): questions use trade words (`deep-2026-12-v2`,
+  "electricians" not "electrical companies"), same-name Google listings told apart (LLC/Inc
+  ignored), Gemini sources show the real site, report times name the time zone, generic-name
+  guard on matching. Owner-tested (Raven Electric, Anchorage).
+- S6 signed-in app (branch `claude/s6-signed-in-app`, migration 0011): `/account` overview,
+  `/account/reports` library (free and full rows, CR §9.2 statuses, self-refresh while building),
+  report page summary (payment line, support link, stops waiting on Stripe after 2 minutes),
+  `/account/settings` (email language kept over later sign-ins, sign out on all devices, close
+  account via support@loopleads.app), listings card ("you told us", per business key, used by
+  later full reports, `claim_listings` action), "Start a new report" straight to the calculator.
 - Merged 2026-12-11: Slice C free baseline report (PR #20, migration 0004) and Stripe test-mode
   checkout + webhook (PR #21, migration 0005). Staging has both migrations.
 - **Product model changed 2026-12-10 (ADR-0009):** free baseline report + paid deep report run
@@ -115,6 +119,7 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | Scoring formula | None approved | OPEN |
 | AI surfaces measured (D7) | OpenAI Responses API + web search; Gemini with Google Search grounding; Places API for review data. Deep report adds Gemini with Maps grounding as a separate third assistant. No AI Overviews (no official API). Label as API, never "what customers see" | APPROVED (2026-12-05; Maps added 2026-12-12) |
 | Deep report spec (S4) | 7 question styles, ~40 questions x 3 runs; "named in X of N", no overall score; competitors matched against Google's top 20; rule-based action plan (max 8); other listings entered by the customer (form in S5); free checklist rerun | APPROVED (2026-12-12) |
+| Signed-in app (S6) | Overview, My reports, Settings; listings saved per business and shown as "you told us" in later full reports; new report skips the landing form; support email support@loopleads.app; account deletion through support until S8 | APPROVED (2026-12-12) |
 | Cost ceiling per report (D11) | $1 per free report, $15 per paid report, enforced per scan | APPROVED (2026-12-10) |
 
 ## Commands

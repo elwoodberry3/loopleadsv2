@@ -9,7 +9,7 @@ import {
 } from "@/components/report/baseline";
 
 /** Paid deep report price (ADR-0009). Display only; Stripe holds the charged price. */
-const DEEP_REPORT_PRICE_CENTS = 7999;
+export const DEEP_REPORT_PRICE_CENTS = 7999;
 
 export type ReportBodyState =
   | { state: "queued" | "running"; steps: StepState[] }
