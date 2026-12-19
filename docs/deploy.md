@@ -216,3 +216,16 @@ approval.
 - Legal pages (`/legal/*`) and `/privacy` carry a "draft, under legal review" notice until
   counsel approves them (S8).
 - Still preview-only: production `/` keeps the holding page until go-live.
+
+## Production hardening (S8a)
+
+- Migration 0013 (`app_event` with RLS; `app.event_measures`, `app.generation_latency`,
+  `app.late_reports`, `app.retention_sweep`): run **DB migrate (staging)** from the PR branch.
+- New settings (names only, values in Vercel): `ALERT_EMAIL`, `OWNER_EMAILS`, `RETENTION_ENABLED`
+  (leave empty for a dry run), `LAUNCH_APPROVED` (production only, after release approval).
+- New cron: `/api/cron/retention` daily at 07:30 UTC (production only, like the others).
+- Production with `LAUNCH_APPROVED=true` refuses to start when a required setting is missing, a
+  secret is short, a test switch is on, or live Stripe keys aren't approved; the error lists the
+  setting names only. List: `LAUNCH_REQUIRED` in `src/server/config.ts`.
+- Security headers (CSP and others) apply to every route; Vercel's preview toolbar is allowed.
+- Runbooks and the release checklist: `docs/runbooks/`.

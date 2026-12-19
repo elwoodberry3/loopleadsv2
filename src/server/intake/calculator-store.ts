@@ -9,6 +9,7 @@ import {
   type CalculatorSubmission,
 } from "@/contracts/calculator";
 import { tables, withOrg, type ScopedTx } from "@/server/db";
+import { recordEvent } from "@/server/events/store";
 
 export type CalculatorSession = {
   sessionId: string;
@@ -218,6 +219,19 @@ export async function submitCalculatorSession(
         kind: "baseline",
       })
       .returning({ id: tables.scanRun.id });
+
+    // §17 events, committed with the request they describe.
+    const tracked = { reportRequestId: request!.id, kind: "free" as const };
+    await recordEvent(tx, ref.organizationId, "report.free.requested", {
+      ...tracked,
+      data: { channel: session.channel },
+    });
+    await recordEvent(
+      tx,
+      ref.organizationId,
+      "report.generation.queued",
+      tracked,
+    );
 
     await tx
       .update(tables.intakeSession)

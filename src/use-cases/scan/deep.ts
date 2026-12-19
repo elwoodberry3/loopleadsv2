@@ -1,4 +1,6 @@
 import "server-only";
+import { queueAlert } from "@/server/alerts/store";
+import { trackEvent } from "@/server/events/store";
 import { tradeNoun } from "@/domain/report/trade";
 import { loadListings } from "@/server/reports/listings-store";
 import type { UnavailableReason } from "@/contracts/baseline-report";
@@ -335,6 +337,10 @@ async function processOne(
     let spent = run.costUsd;
 
     if (!run.plan) {
+      await trackEvent(job.organizationId, "report.generation.started", {
+        reportRequestId: job.reportRequestId,
+        kind: "full",
+      });
       const { plan, slots, spentUsd } = await planDeepScan(target, providers);
       await saveDeepPlan(job.organizationId, job.id, plan, slots, spentUsd);
       spent += spentUsd;
@@ -456,6 +462,17 @@ async function processOne(
     }).catch((e: unknown) =>
       log.error("deep.release_failed", { ...ref, error: e }),
     );
+    if (final) {
+      await trackEvent(job.organizationId, "report.generation.failed", {
+        reportRequestId: job.reportRequestId,
+        kind: "full",
+        data: { stage: "scan" },
+      });
+      await queueAlert(job.organizationId, "scan_failed", job.id, {
+        reportRequestId: job.reportRequestId,
+        detail: `full:${error instanceof Error ? error.message.slice(0, 60) : "unknown"}`,
+      });
+    }
     // A retry waits for the next start (report page or a later call), never a hot loop.
     return "done";
   }

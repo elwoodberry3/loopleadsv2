@@ -1,4 +1,5 @@
 import "server-only";
+import { trackEvent } from "@/server/events/store";
 import type Stripe from "stripe";
 import {
   chargeSchema,
@@ -71,6 +72,11 @@ export async function startCheckout(
   );
   if (!ctx || !ctx.baselineReady) return { kind: "not_ready" };
   if (ctx.purchase === "paid") return { kind: "already_paid" };
+  const tracked = {
+    reportRequestId: ctx.reportRequestId,
+    kind: "full" as const,
+  };
+  await trackEvent(account.organizationId, "report.upgrade.selected", tracked);
   try {
     const price = await client.getPrice(cfg.priceId);
     const purchaseId = await createPendingPurchase({
@@ -91,6 +97,10 @@ export async function startCheckout(
       cancelUrl: urls.cancel,
     });
     await attachCheckoutSession(account.organizationId, purchaseId, session.id);
+    await trackEvent(account.organizationId, "payment.checkout.started", {
+      ...tracked,
+      data: { purchaseId },
+    });
     log.info("checkout.started", { purchaseId });
     return { kind: "redirect", url: session.url };
   } catch (error) {

@@ -1,4 +1,6 @@
 import "server-only";
+import { queueAlert } from "@/server/alerts/store";
+import { trackEvent } from "@/server/events/store";
 import { tradeNoun } from "@/domain/report/trade";
 import {
   BASELINE_STEPS,
@@ -284,6 +286,12 @@ async function processOne(
   providersFor: (target: ScanTarget) => BaselineProviders,
 ) {
   const final = job.attempts >= SCAN_QUEUE.maxAttempts;
+  const tracked = {
+    reportRequestId: job.reportRequestId,
+    kind: "free" as const,
+  };
+  if (job.attempts === 1)
+    await trackEvent(job.organizationId, "report.generation.started", tracked);
   try {
     if (job.kind !== "baseline") throw new Error("unsupported_kind");
     const target = await loadScanTarget(job.organizationId, job.id);
@@ -334,6 +342,16 @@ async function processOne(
     }).catch((e: unknown) =>
       log.error("scan.release_failed", { scanRunId: job.id, error: e }),
     );
+    if (final) {
+      await trackEvent(job.organizationId, "report.generation.failed", {
+        ...tracked,
+        data: { stage: "scan" },
+      });
+      await queueAlert(job.organizationId, "scan_failed", job.id, {
+        reportRequestId: job.reportRequestId,
+        detail: `free:${error instanceof Error ? error.message.slice(0, 60) : "unknown"}`,
+      });
+    }
     return final ? ("failed" as const) : ("retry" as const);
   }
 }

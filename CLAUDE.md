@@ -46,12 +46,15 @@ paid analysis and help. Read `docs/build-plan.md` for the phase you are working 
 - S6 signed-in app merged 2026-12-17 (PR #29, migration 0011): `/account` overview,
   `/account/reports` library (CR §9.2 statuses), settings, listings card ("you told us"),
   "Start a new report" straight to the calculator. Owner-tested.
-- S7 public website (branch `claude/s7-public-website`, migration 0012): company site at `/`
-  (home, product suite, pricing, done-for-you, about, media kit, contact, legal drafts), ad
-  landing moved to `/free-report`, website sign-up at `/register` (account before report),
-  campaign data recorded on every public page, each report tagged `campaign_landing` /
-  `website` / `account` with the lead's first and last touch (FR-ACQ-001 to 004). Social proof
-  only from `src/content/proof.ts` (empty = hidden; never invented). Preview-only until S8.
+- S7 public website merged 2026-12-19 (PR #30, migration 0012): company site at `/`, landing at
+  `/free-report`, sign-up at `/register`, per-report acquisition (FR-ACQ-001 to 004). Owner-tested.
+- S8a production hardening (branch `claude/s8a-hardening`, migration 0013): §17 events in
+  `app_event` (ids only) and the owner's `/admin/measures` (OWNER_EMAILS); alerts to `ALERT_EMAIL`
+  through the outbox (dead events, final scan failures, late reports, refunds); daily
+  `/api/cron/retention` (dry run until `RETENTION_ENABLED=true`); security headers (CSP),
+  dependency overrides; sitemap/robots only for launched production; go-live switch
+  `LAUNCH_APPROVED` (production refuses to start if `launchProblems()` finds anything);
+  runbooks in `docs/runbooks/`. Phase 2b gate passed 2026-12-19; release approver: Steve Berry.
 - Merged 2026-12-11: Slice C free baseline report (PR #20, migration 0004) and Stripe test-mode
   checkout + webhook (PR #21, migration 0005). Staging has both migrations.
 - **Product model changed 2026-12-10 (ADR-0009):** free baseline report + paid deep report run
@@ -93,7 +96,7 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | Payment and paid delivery | Signed-in customers only; Stripe Checkout; paid report generated after the verified webhook and shown in the account | APPROVED (2026-12-11; replaces 2026-11-28 "account setup after payment") |
 | Funnel: generation | **Two-tier** (ADR-0009): free baseline report after the calculator; paid deep report generated only after verified payment. Two separate immutable snapshots | APPROVED (2026-12-10; replaces 2026-11-28 "generate once") |
 | Funnel: look | Premium Tailwind look with CSS-only animation; reduced motion respected | APPROVED (2026-11-28) |
-| Funnel exposure | Preview deploys only until the Phase 2b gate (`FUNNEL_ENABLED`) | APPROVED (2026-11-28) |
+| Funnel exposure | Previews: `FUNNEL_ENABLED`. Production also needs `LAUNCH_APPROVED=true`, set only after the owner's release approval. Phase 2b gate passed 2026-12-19 | APPROVED (2026-11-28; switch 2026-12-19) |
 | Intake session | httpOnly cookie holding a random token; only its hash is stored; never in a URL | APPROVED (2026-11-28) |
 | Bot protection | Honeypot + minimum fill time + Postgres rate limits; no Turnstile (keeps no-JS posts) | APPROVED (2026-11-28) |
 | Outbox runner | `after()` on submit + Vercel Cron sweep (daily; Cron runs on production deployments only) | APPROVED (2026-11-28) |
@@ -108,7 +111,7 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | Languages | English at `/`, Spanish at `/es` (next-intl). Spanish copy is DRAFT: preview-only until a named reviewer approves | APPROVED (2026-12-03); Spanish copy PROPOSED |
 | CR decisions DEC-001, DEC-002, DEC-005 | Resolved by ADR-0004 and ADR-0006 (campaign registry owner still to be named) | APPROVED (2026-12-03) |
 | LL-CR-2026-001 decisions DEC-003, DEC-004, DEC-006 to DEC-018 | Listed in `docs/cr/LL-CR-2026-001.md` §25 (a different CR from LL-CR-2026-1211-001) | OPEN |
-| Data retention | Periods in `docs/decisions/ADR-0003-retention.md` | PROPOSED |
+| Data retention (DEC-009) | Periods in `docs/decisions/ADR-0003-retention.md`; daily job, dry run until enabled; stale leads reviewed by hand (HubSpot too) | APPROVED (2026-12-19) |
 | Consent and privacy wording | Draft text in `src/content/messages/{en,es}.json` | PROPOSED (owner/legal to approve) |
 | File storage | Private Supabase Storage bucket, short-lived signed links after an ownership check; ready only once the PDF is stored | APPROVED (2026-12-11, ADR-0010) |
 | PDF method (S3) | Headless Chromium prints the real report page (tagged PDF); results show at once, Ready label and email wait for the stored PDF | APPROVED (2026-12-12) |
@@ -124,6 +127,8 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | Deep report spec (S4) | 7 question styles, ~40 questions x 3 runs; "named in X of N", no overall score; competitors matched against Google's top 20; rule-based action plan (max 8); other listings entered by the customer (form in S5); free checklist rerun | APPROVED (2026-12-12) |
 | Signed-in app (S6) | Overview, My reports, Settings; listings saved per business and shown as "you told us" in later full reports; new report skips the landing form; support email support@loopleads.app; account deletion through support until S8 | APPROVED (2026-12-12) |
 | Public website (S7) | Site at `/`, landing at `/free-report`, sign-up at `/register`; pricing shows free and $79.99, done-for-you priced on request; legal pages are drafts pending counsel; proof shown only from real, approved data | APPROVED (2026-12-17) |
+| Delivery targets (DEC-011) | Alert if a free report isn't Ready in 5 minutes or a full report isn't delivered 45 minutes after payment; refund at 24 hours unchanged | APPROVED (2026-12-19) |
+| Release approval | Steve Berry (owner) signs off go-live; each S8c step needs explicit approval | APPROVED (2026-12-19) |
 | Cost ceiling per report (D11) | $1 per free report, $15 per paid report, enforced per scan | APPROVED (2026-12-10) |
 
 ## Commands

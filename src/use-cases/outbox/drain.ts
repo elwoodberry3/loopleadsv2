@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { decideRetry } from "@/domain/outbox/retry-policy";
-import { reportEmail, welcomeEmail } from "@/use-cases/accounts/emails";
+import { alertPayloadSchema } from "@/contracts/alerts";
+import { queueAlert } from "@/server/alerts/store";
+import { trackEvent } from "@/server/events/store";
+import {
+  alertEmail,
+  reportEmail,
+  welcomeEmail,
+} from "@/use-cases/accounts/emails";
 import {
   loadOwnerForEmail,
   loadReportBusinessName,
@@ -28,6 +35,7 @@ import {
   saveStripeRefundId,
 } from "@/server/checkout/store";
 import {
+  alertEmailAddress,
   hubspotAccessToken,
   resendConfig,
   stripeConfig,
@@ -158,8 +166,10 @@ export async function drainOutbox(
           decision,
           failure.code,
         );
-        if (decision.status === "dead") summary.dead += 1;
-        else summary.retried += 1;
+        if (decision.status === "dead") {
+          summary.dead += 1;
+          await onDead(event, failure.code);
+        } else summary.retried += 1;
         log.warn("outbox.delivery_failed", {
           eventId: event.id,
           attempts: event.attempts,
@@ -191,6 +201,12 @@ export async function drainOutbox(
         if (result.ok) {
           await markEventDone(event.organizationId, event.id, now());
           summary.done += 1;
+          const reportId = notifiedReport(event);
+          if (reportId)
+            await trackEvent(event.organizationId, "report.notification.sent", {
+              reportRequestId: reportId,
+              kind: event.kind === "resend.email.deep_ready" ? "full" : "free",
+            });
         } else await fail(result);
         continue;
       }
@@ -224,6 +240,35 @@ export async function drainOutbox(
   }
   log.info("outbox.drained", summary);
   return summary;
+}
+
+/** Report-ready emails are the §17 "report notification" events. */
+const NOTIFICATION_KINDS = new Set([
+  "resend.email.report_ready",
+  "resend.email.deep_ready",
+]);
+
+function notifiedReport(event: ClaimedEvent): string | null {
+  if (!NOTIFICATION_KINDS.has(event.kind)) return null;
+  const p = z.object({ reportRequestId: z.uuid() }).safeParse(event.payload);
+  return p.success ? p.data.reportRequestId : null;
+}
+
+/** An event that used up its retries: record a failed notification, and alert the team. */
+async function onDead(event: ClaimedEvent, code: string) {
+  const reportId = notifiedReport(event);
+  if (reportId)
+    await trackEvent(event.organizationId, "report.notification.failed", {
+      reportRequestId: reportId,
+      kind: event.kind === "resend.email.deep_ready" ? "full" : "free",
+      data: { code },
+    });
+  // An alert that dies doesn't raise another alert.
+  if (event.kind !== "resend.email.alert")
+    await queueAlert(event.organizationId, "outbox_dead", event.id, {
+      reportRequestId: reportId,
+      detail: `${event.kind}:${code}`,
+    });
 }
 
 const welcomePayloadSchema = z.object({ userId: z.uuid(), origin: z.url() });
@@ -311,6 +356,27 @@ async function deliverEmail(
         reportKind === "reportReady"
           ? `report-ready-${p.data.reportRequestId}`
           : `${reportKind}-${event.id}`,
+    });
+    return r.ok ? { ok: true } : r;
+  }
+  if (event.kind === "resend.email.alert") {
+    const to = alertEmailAddress();
+    const p = alertPayloadSchema.safeParse(event.payload);
+    if (!p.success)
+      return { ok: false, retryable: false, code: "invalid_payload" };
+    if (!to) {
+      log.warn("alert.not_configured", { alert: p.data.alert });
+      return { ok: true };
+    }
+    const mail = alertEmail({
+      ...p.data,
+      organizationId: event.organizationId,
+    });
+    const r = await resend.client.send({
+      from: resend.from,
+      to,
+      ...mail,
+      idempotencyKey: `alert-${event.id}`,
     });
     return r.ok ? { ok: true } : r;
   }
