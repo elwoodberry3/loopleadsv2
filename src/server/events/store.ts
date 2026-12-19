@@ -50,6 +50,7 @@ export async function trackEvent(
 
 export {
   eventMeasures,
+  funnelMeasures,
   generationLatency,
   lateReports,
   retentionSweep,

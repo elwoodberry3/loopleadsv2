@@ -1294,7 +1294,7 @@
       "countsTitle": "Event counts",
       "event": "Event",
       "count": "Count",
-      "note": "Counts come from server events recorded when each step happens. They hold ids only. A rate with nothing to divide by shows \"Not enough data\"."
+      "note": "Counts come from server events recorded when each step happens. They hold ids only. Each rate starts from the accounts or reports that began a step in this period and counts how many of those reached the next step, so it never goes above 100%. A rate with nothing to divide by shows \"Not enough data\"."
     }
   }
 }

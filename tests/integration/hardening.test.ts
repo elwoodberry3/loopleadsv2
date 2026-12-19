@@ -10,6 +10,7 @@ import { queueAlert } from "@/server/alerts/store";
 import { tables, withOrg } from "@/server/db";
 import {
   eventMeasures,
+  funnelMeasures,
   generationLatency,
   lateReports,
   retentionSweep,
@@ -124,6 +125,69 @@ describe("application events (§17)", () => {
     const free = latency.find((l) => l.kind === "free");
     expect(free?.reports).toBeGreaterThanOrEqual(1);
     expect(free?.p50Seconds).not.toBeNull();
+  });
+
+  it("measures cohorts: only starters in the window count, never above 100%", async () => {
+    const [a, b, c] = [await submitted(), await submitted(), await submitted()];
+    const ev = (
+      org: string,
+      name: string,
+      at: string,
+      report: string | null = null,
+      kind: string | null = null,
+    ) =>
+      admin`insert into app.app_event (organization_id, name, report_request_id, kind, occurred_at)
+        values (${org}, ${name}, ${report}, ${kind}, ${at})`;
+    const orgA = a.request.organization_id;
+    const orgB = b.request.organization_id;
+    const orgC = c.request.organization_id;
+    // A starts and signs in; B signs up without a recorded start; C starts and leaves.
+    await ev(orgA, "account.registration.started", "2001-01-01T10:00Z");
+    await ev(orgA, "account.authentication.completed", "2001-01-01T10:05Z");
+    await ev(orgB, "account.registration.completed", "2001-01-01T11:00Z");
+    await ev(orgB, "account.authentication.completed", "2001-01-01T11:00Z");
+    await ev(orgC, "account.registration.started", "2001-01-01T12:00Z");
+    // A's report finished before the window and is opened inside it; B's finishes inside
+    // the window and is opened twice.
+    await ev(
+      orgA,
+      "report.generation.completed",
+      "2000-12-30T10:00Z",
+      a.request.id,
+      "free",
+    );
+    await ev(orgA, "report.viewed", "2001-01-01T13:00Z", a.request.id);
+    await ev(
+      orgB,
+      "report.generation.completed",
+      "2001-01-01T14:00Z",
+      b.request.id,
+      "free",
+    );
+    await ev(orgB, "report.viewed", "2001-01-01T14:01Z", b.request.id);
+    await ev(orgB, "report.viewed", "2001-01-01T15:00Z", b.request.id);
+    const rows = await funnelMeasures(
+      new Date("2001-01-01T00:00Z"),
+      new Date("2001-01-02T00:00Z"),
+    );
+    const get = (m: string) => rows.find((r) => r.measure === m);
+    expect(get("account_creation")).toEqual({
+      measure: "account_creation",
+      numerator: 1,
+      denominator: 2,
+    });
+    expect(get("retrieval")).toEqual({
+      measure: "retrieval",
+      numerator: 1,
+      denominator: 1,
+    });
+    expect(get("pdf_download")).toEqual({
+      measure: "pdf_download",
+      numerator: 0,
+      denominator: 1,
+    });
+    expect(get("payment_success")).toBeUndefined();
+    expect(get("notification_success")).toBeUndefined();
   });
 
   it("refuses an unknown event name at the database", async () => {

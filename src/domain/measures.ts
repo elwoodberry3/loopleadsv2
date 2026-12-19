@@ -1,4 +1,4 @@
-import type { AppEvent, ReportKind } from "@/contracts/events";
+import type { ReportKind } from "@/contracts/events";
 
 /** One row of app.event_measures: counts for an event (and report kind) in a window. */
 export type MeasureRow = {
@@ -7,6 +7,16 @@ export type MeasureRow = {
   events: number;
   reports: number;
   organizations: number;
+};
+
+/**
+ * One row of app.funnel_measures: of the subjects (organizations or reports) that started a
+ * step in the window, how many reached the next step at or after the start.
+ */
+export type FunnelRow = {
+  measure: string;
+  numerator: number;
+  denominator: number;
 };
 
 /** A ratio with what it was made from; null when nothing was there to divide by. */
@@ -22,54 +32,34 @@ const rate = (numerator: number, denominator: number): Rate => ({
   denominator,
 });
 
+/** The change request's leadership measures (§17.2), keyed as app.funnel_measures names them. */
+export const FUNNEL_MEASURES = {
+  accountCreation: "account_creation",
+  freeCompletion: "free_completion",
+  freeToPaid: "free_to_paid",
+  paymentSuccess: "payment_success",
+  paidFulfilment: "paid_fulfilment",
+  notificationSuccess: "notification_success",
+  retrieval: "retrieval",
+  pdfDownload: "pdf_download",
+} as const;
+
+type MeasureKey = keyof typeof FUNNEL_MEASURES;
+
 /**
- * The change request's leadership measures (§17.2) from event counts. Rates use distinct
- * organizations for account steps and distinct reports for report steps; a rate with no
- * denominator is null ("not enough data"), never 0.
+ * Leadership rates from cohort rows. The numerator is always part of the denominator, so a
+ * rate stays within 0–100%; a measure with no cohort is null ("not enough data"), never 0.
  */
-export function leadershipMeasures(rows: readonly MeasureRow[]) {
-  const pick = (
-    name: AppEvent,
-    field: "events" | "reports" | "organizations",
-    kind?: ReportKind,
-  ) =>
-    rows
-      .filter((r) => r.name === name && (kind === undefined || r.kind === kind))
-      .reduce((n, r) => n + r[field], 0);
-  return {
-    accountCreation: rate(
-      pick("account.registration.completed", "organizations"),
-      pick("account.registration.started", "organizations"),
-    ),
-    freeCompletion: rate(
-      pick("report.generation.completed", "reports", "free"),
-      pick("report.free.requested", "reports"),
-    ),
-    freeToPaid: rate(
-      pick("payment.succeeded", "reports"),
-      pick("report.generation.completed", "reports", "free"),
-    ),
-    paymentSuccess: rate(
-      pick("payment.succeeded", "events"),
-      pick("payment.checkout.started", "events"),
-    ),
-    paidFulfilment: rate(
-      pick("report.generation.completed", "reports", "full"),
-      pick("payment.succeeded", "reports"),
-    ),
-    notificationSuccess: rate(
-      pick("report.notification.sent", "events"),
-      pick("report.notification.sent", "events") +
-        pick("report.notification.failed", "events"),
-    ),
-    retrieval: rate(
-      pick("report.viewed", "reports"),
-      pick("report.generation.completed", "reports"),
-    ),
-    pdfDownload: rate(
-      pick("report.downloaded", "reports"),
-      pick("report.generation.completed", "reports"),
-    ),
-  };
+export function leadershipMeasures(rows: readonly FunnelRow[]) {
+  const out = {} as Record<MeasureKey, Rate>;
+  for (const [key, name] of Object.entries(FUNNEL_MEASURES) as [
+    MeasureKey,
+    string,
+  ][]) {
+    const row = rows.find((r) => r.measure === name);
+    const denominator = row?.denominator ?? 0;
+    out[key] = rate(Math.min(row?.numerator ?? 0, denominator), denominator);
+  }
+  return out;
 }
 export type LeadershipMeasures = ReturnType<typeof leadershipMeasures>;

@@ -1,0 +1,48 @@
+# Applies pending migrations to the PRODUCTION Supabase database. Manual only, from main only,
+# and it waits for the owner's approval in GitHub before it touches the database.
+#
+# Setup (once): GitHub -> Settings -> Environments -> "production":
+#   - Required reviewers: the owner (Steve Berry); "Prevent self-review" off if the owner runs it.
+#   - Deployment branches: "Selected branches" -> main.
+#   - Secret PRODUCTION_DATABASE_MIGRATION_URL (session pooler, postgres.<project-ref>).
+# After it runs: take a backup (docs/runbooks/restore-database.md).
+name: DB migrate (production)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "production" to apply pending migrations to the PRODUCTION database'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-migrate-production
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    # Typed confirmation and main only; the "production" environment adds the approval gate.
+    if: ${{ inputs.confirm == 'production' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Apply migrations
+        env:
+          DATABASE_MIGRATION_URL: ${{ secrets.PRODUCTION_DATABASE_MIGRATION_URL }}
+        run: pnpm db:migrate

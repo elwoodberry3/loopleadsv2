@@ -17,7 +17,9 @@ S4/S5 staging runs.
 - [ ] Spanish copy reviewer named, or Spanish kept off production (`LOCALE_RELEASE`)
 
 ## Database
-- [ ] `pnpm db:migrate` on production; `drizzle.__drizzle_migrations` shows the latest
+- [ ] **Actions → DB migrate (production)** from `main`, type `production`, owner approves in
+      GitHub; `select count(*) from drizzle.__drizzle_migrations` matches the number of migrations
+- [ ] `loopleads_web` login role created; as that user `select count(*) from app.lead` returns 0
 - [ ] Backup taken right after
 
 ## Switch on

@@ -1294,7 +1294,7 @@
       "countsTitle": "Conteo de eventos",
       "event": "Evento",
       "count": "Cantidad",
-      "note": "Los conteos vienen de eventos del servidor registrados cuando ocurre cada paso. Solo contienen identificadores. Una tasa sin base muestra \"Datos insuficientes\"."
+      "note": "Los conteos vienen de eventos del servidor registrados cuando ocurre cada paso. Solo contienen identificadores. Cada tasa parte de las cuentas o informes que empezaron un paso en este período y cuenta cuántos llegaron al siguiente paso, así que nunca pasa del 100 %. Una tasa sin base muestra \"Datos insuficientes\"."
     }
   }
 }

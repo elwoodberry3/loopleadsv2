@@ -10,6 +10,7 @@ export {
   resolveAccount,
   setAccountLocale,
   eventMeasures,
+  funnelMeasures,
   generationLatency,
   lateReports,
   retentionSweep,

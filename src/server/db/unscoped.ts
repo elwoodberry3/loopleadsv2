@@ -363,6 +363,20 @@ export async function eventMeasures(from: Date, to: Date) {
   return z.array(measureRow).parse([...rows]);
 }
 
+const funnelRow = z.object({
+  measure: z.string(),
+  numerator: z.coerce.number(),
+  denominator: z.coerce.number(),
+});
+
+/** Cohort rates for the leadership measures (app.funnel_measures, migration 0014). */
+export async function funnelMeasures(from: Date, to: Date) {
+  const rows = await getDb().execute(
+    sql`select * from app.funnel_measures(${from.toISOString()}::timestamptz, ${to.toISOString()}::timestamptz)`,
+  );
+  return z.array(funnelRow).parse([...rows]);
+}
+
 const latencyRow = z.object({
   kind: z.enum(["free", "full"]),
   reports: z.coerce.number(),

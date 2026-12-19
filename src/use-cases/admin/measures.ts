@@ -4,7 +4,11 @@ import { leadershipMeasures, type Rate } from "@/domain/measures";
 
 export type { Rate };
 import { ownerEmails } from "@/server/config";
-import { eventMeasures, generationLatency } from "@/server/events/store";
+import {
+  eventMeasures,
+  funnelMeasures,
+  generationLatency,
+} from "@/server/events/store";
 import type { Account } from "@/use-cases/accounts/auth";
 
 export const MEASURE_WINDOWS = [7, 30, 90] as const;
@@ -18,8 +22,9 @@ export function isOwner(account: Account): boolean {
 /** Counts, leadership rates and delivery times for the last `days` days. */
 export async function getMeasures(days: MeasureWindow, now = new Date()) {
   const from = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
-  const [rows, latency] = await Promise.all([
+  const [rows, funnel, latency] = await Promise.all([
     eventMeasures(from, now),
+    funnelMeasures(from, now),
     generationLatency(from, now),
   ]);
   const counts = APP_EVENTS.map((name) => ({
@@ -32,7 +37,7 @@ export async function getMeasures(days: MeasureWindow, now = new Date()) {
     from,
     to: now,
     counts,
-    rates: leadershipMeasures(rows),
+    rates: leadershipMeasures(funnel),
     latency,
   };
 }

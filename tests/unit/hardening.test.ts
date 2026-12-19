@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { securityHeaders } from "@/contracts/security-headers";
-import { leadershipMeasures, type MeasureRow } from "@/domain/measures";
+import { leadershipMeasures } from "@/domain/measures";
 import { renderSimpleEmail } from "@/domain/email/render";
 import {
   isFunnelEnabled,
@@ -82,21 +82,14 @@ describe("go-live switch (S8)", () => {
 });
 
 describe("leadership measures (§17.2)", () => {
-  const row = (
-    name: string,
-    kind: "free" | "full" | null,
-    n: number,
-  ): MeasureRow => ({ name, kind, events: n, reports: n, organizations: n });
-
-  it("computes the rates and says 'no data' instead of 0", () => {
+  it("computes cohort rates, keeps them within 100% and says 'no data' instead of 0", () => {
     const m = leadershipMeasures([
-      row("account.registration.started", null, 10),
-      row("account.registration.completed", null, 6),
-      row("report.free.requested", "free", 8),
-      row("report.generation.completed", "free", 6),
-      row("payment.checkout.started", "full", 3),
-      row("payment.succeeded", "full", 2),
-      row("report.generation.completed", "full", 2),
+      { measure: "account_creation", numerator: 6, denominator: 10 },
+      { measure: "free_completion", numerator: 6, denominator: 8 },
+      { measure: "free_to_paid", numerator: 2, denominator: 6 },
+      { measure: "payment_success", numerator: 2, denominator: 3 },
+      { measure: "paid_fulfilment", numerator: 2, denominator: 2 },
+      { measure: "retrieval", numerator: 5, denominator: 3 },
     ]);
     expect(m.accountCreation).toEqual({
       value: 0.6,
@@ -107,11 +100,13 @@ describe("leadership measures (§17.2)", () => {
     expect(m.freeToPaid.value).toBeCloseTo(2 / 6);
     expect(m.paymentSuccess.value).toBeCloseTo(2 / 3);
     expect(m.paidFulfilment.value).toBe(1);
+    expect(m.retrieval.value).toBe(1);
     expect(m.notificationSuccess).toEqual({
       value: null,
       numerator: 0,
       denominator: 0,
     });
+    expect(m.pdfDownload.value).toBeNull();
   });
 });
 
