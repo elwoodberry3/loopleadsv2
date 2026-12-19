@@ -229,3 +229,15 @@ approval.
   setting names only. List: `LAUNCH_REQUIRED` in `src/server/config.ts`.
 - Security headers (CSP and others) apply to every route; Vercel's preview toolbar is allowed.
 - Runbooks and the release checklist: `docs/runbooks/`.
+
+## Production database (S8)
+
+Same steps as section 1, on the production Supabase project, plus point-in-time recovery
+(Database → Backups) and the private `reports` bucket. Migrations run only through
+**Actions → DB migrate (production)**: from `main`, type `production`, then the owner approves
+the run in GitHub (environment `production`, required reviewer, `main` only, secret
+`PRODUCTION_DATABASE_MIGRATION_URL`). Create `loopleads_web` after the first run. Take a backup
+after each production migration.
+
+Migration 0014 (`app.funnel_measures`): cohort rates for `/admin/measures`. Run **DB migrate
+(staging)** from the PR branch before testing its preview.

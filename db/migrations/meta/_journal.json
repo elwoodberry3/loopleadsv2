@@ -99,6 +99,13 @@
       "when": 1797694154822,
       "tag": "0013_events_retention",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797760000000,
+      "tag": "0014_funnel_measures",
+      "breakpoints": true
     }
   ]
 }
