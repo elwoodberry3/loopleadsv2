@@ -1,4 +1,6 @@
 import "server-only";
+import type { ReportKind } from "@/contracts/events";
+import { trackEvent } from "@/server/events/store";
 import { createTranslator } from "next-intl";
 import en from "@/content/messages/en.json";
 import es from "@/content/messages/es.json";
@@ -68,6 +70,8 @@ export function pdfFooter(locale: Locale, businessName: string): string {
 
 async function processOne(file: ClaimedReportFile, deps: PdfDeps) {
   const final = file.attempts >= PDF_QUEUE.maxAttempts;
+  /** Free or full, known once the snapshot is read (for the §17 events). */
+  let kind: ReportKind | null = null;
   const fail = async (
     code: string,
     extra: { stage?: string; detail?: string } = {},
@@ -90,11 +94,18 @@ async function processOne(file: ClaimedReportFile, deps: PdfDeps) {
         error: e,
       }),
     );
+    if (final && kind)
+      await trackEvent(file.organizationId, "report.generation.failed", {
+        reportRequestId: file.reportRequestId,
+        kind,
+        data: { stage: "pdf" },
+      });
     return final ? ("failed" as const) : ("retry" as const);
   };
   try {
     const print = await loadPrintReport(file.organizationId, file.id);
     if (!print) return await fail("snapshot_missing");
+    kind = "questionVersion" in print.report ? "full" : "free";
     const origin = jobOriginFromEnv();
     const headers: Record<string, string> = {
       [PRINT_TOKEN_HEADER]: printToken(file),
@@ -135,6 +146,11 @@ async function processOne(file: ClaimedReportFile, deps: PdfDeps) {
       reportFileId: file.id,
       bytes: rendered.bytes.byteLength,
       attempt: file.attempts,
+    });
+    // Report and its PDF are available: the generation is complete (§17).
+    await trackEvent(file.organizationId, "report.generation.completed", {
+      reportRequestId: file.reportRequestId,
+      kind,
     });
     // The report now counts as ready (ADR-0010): tell an existing account.
     await notifyReportReady(file.organizationId);

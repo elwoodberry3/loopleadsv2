@@ -23,7 +23,7 @@ import { siteOrigin } from "@/use-cases/checkout/urls";
 import { isFunnelEnabled, secureCookies } from "@/use-cases/funnel";
 import { parseLocale } from "@/use-cases/locale";
 import { drainOutbox } from "@/use-cases/outbox/drain";
-import { submittedSessionEmail } from "@/use-cases/intake/calculator";
+import { beginFunnelSignUp } from "@/use-cases/intake/calculator";
 
 function clientIp(h: Headers): string | null {
   const forwarded = h.get("x-forwarded-for")?.split(",")[0]?.trim();
@@ -115,7 +115,7 @@ export async function sendFunnelCodeAction(formData: FormData): Promise<void> {
   const checkPath = getPathname({ href: "/check", locale });
   if (!isFunnelEnabled()) redirect(getPathname({ href: "/", locale }));
   const jar = await cookies();
-  const email = await submittedSessionEmail(jar.get(COOKIES.session)?.value);
+  const email = await beginFunnelSignUp(jar.get(COOKIES.session)?.value);
   if (!email) redirect(checkPath);
   const result = await requestSignInCode({
     email,

@@ -44,7 +44,11 @@ export function e2eServerEnv(): Record<string, string> {
     LANDING_VIDEO_CAPTIONS_SRC: E2E_MEDIA.captions,
     LANDING_VIDEO_POSTER_SRC: "",
     NEXT_PUBLIC_GTM_ID: "",
+    // The owner's Measures page (S8) opens for this address only.
+    OWNER_EMAILS: E2E_OWNER_EMAIL,
   };
 }
+
+export const E2E_OWNER_EMAIL = "e2e-owner@example.test";
 
 export const e2eAdminUrl = () => adminUrl(E2E_DB);

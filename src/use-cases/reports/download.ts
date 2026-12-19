@@ -1,4 +1,5 @@
 import "server-only";
+import { trackEvent } from "@/server/events/store";
 import { z } from "zod";
 import { loadReportPdf } from "@/server/reports/file-store";
 import { loadDeepState } from "@/server/scan/deep-store";
@@ -64,5 +65,10 @@ export async function reportPdfDownload(
     dated,
     which,
   );
-  return url ? { kind: "redirect", url } : { kind: "unavailable" };
+  if (!url) return { kind: "unavailable" };
+  await trackEvent(account.organizationId, "report.downloaded", {
+    reportRequestId,
+    kind: which === "deep" ? "full" : "free",
+  });
+  return { kind: "redirect", url };
 }

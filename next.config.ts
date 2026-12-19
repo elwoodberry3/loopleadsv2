@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { securityHeaders } from "./src/contracts/security-headers";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -7,6 +8,12 @@ const nextConfig: NextConfig = {
   // e2e uses its own folder so it can run beside `pnpm dev` (see playwright.config.ts).
   distDir: process.env.NEXT_DIST_DIR || ".next",
   cacheComponents: true,
+  poweredByHeader: false,
+  // Security headers on every route (S8); see src/contracts/security-headers.ts.
+  async headers() {
+    const dev = process.env.NODE_ENV === "development";
+    return [{ source: "/:path*", headers: securityHeaders(dev) }];
+  },
   // CLAUDE.md is the agent instruction file; stop `next dev` from generating AGENTS.md.
   agentRules: false,
   partialPrefetching: true,

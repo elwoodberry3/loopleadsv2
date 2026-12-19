@@ -25,16 +25,79 @@ export function isProductionDeployment(env: Env = process.env): boolean {
 }
 
 /**
- * The funnel stays off in production until the Phase 2b gate passes (owner decision,
- * 2026-11-28): FUNNEL_ENABLED is ignored on production deployments.
+ * Whether the site and funnel are served. Previews: FUNNEL_ENABLED=true. Production also
+ * needs LAUNCH_APPROVED=true, set only after the owner's release approval (S8 go-live
+ * switch; the Phase 2b gate passed 2026-12-19). Until then production shows the holding
+ * page.
  */
 export function isFunnelEnabled(env: Env = process.env): boolean {
-  return env.FUNNEL_ENABLED === "true" && !isProductionDeployment(env);
+  if (env.FUNNEL_ENABLED !== "true") return false;
+  return !isProductionDeployment(env) || env.LAUNCH_APPROVED === "true";
+}
+
+/**
+ * Settings production must have before it serves customers (S8). Each name is reported
+ * when missing or invalid; values are never returned.
+ */
+export const LAUNCH_REQUIRED = [
+  "DATABASE_URL",
+  "SESSION_SECRET",
+  "HASH_SECRET",
+  "CRON_SECRET",
+  "SUPABASE_URL",
+  "SUPABASE_PUBLISHABLE_KEY",
+  "SUPABASE_SECRET_KEY",
+  "RESEND_API_KEY",
+  "EMAIL_FROM",
+  "HUBSPOT_ACCESS_TOKEN",
+  "STRIPE_SECRET_KEY",
+  "STRIPE_WEBHOOK_SECRET",
+  "STRIPE_PRICE_DEEP_REPORT",
+  "GOOGLE_MAPS_API_KEY",
+  "OPENAI_API_KEY",
+  "GEMINI_API_KEY",
+  "ALERT_EMAIL",
+  "NEXT_PUBLIC_SITE_URL",
+] as const;
+
+const TEST_SWITCHES = [
+  "AUTH_TEST_MODE",
+  "STORAGE_TEST_MODE",
+  "ENABLE_FIXTURE_SCAN",
+] as const;
+
+/** Problems that keep production from launching: missing settings or test switches on. */
+export function launchProblems(env: Env = process.env): string[] {
+  const problems: string[] = LAUNCH_REQUIRED.filter(
+    (name) => !env[name]?.trim(),
+  ).map((name) => `missing:${name}`);
+  for (const name of ["SESSION_SECRET", "HASH_SECRET"] as const)
+    if (env[name] && env[name]!.length < MIN_SECRET_LENGTH)
+      problems.push(`short:${name}`);
+  for (const name of TEST_SWITCHES)
+    if (env[name] === "true") problems.push(`test_switch:${name}`);
+  if (
+    env.STRIPE_SECRET_KEY?.startsWith("sk_live_") &&
+    env.STRIPE_ALLOW_LIVE !== "true"
+  )
+    problems.push("stripe_live_not_approved");
+  return problems;
 }
 
 export const hubspotAccessToken = () =>
   process.env.HUBSPOT_ACCESS_TOKEN || undefined;
 export const cronSecret = () => process.env.CRON_SECRET || undefined;
+/** Where operational alerts go (S8); without it alerts are logged only. */
+export const alertEmailAddress = () =>
+  process.env.ALERT_EMAIL?.trim() || undefined;
+/** Daily retention job deletes only when this is "true"; otherwise it counts (dry run). */
+export const retentionEnabled = () => process.env.RETENTION_ENABLED === "true";
+/** Emails allowed to open the owner's Measures page (S8). */
+export const ownerEmails = () =>
+  (process.env.OWNER_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
 export const isSecureCookieEnv = () => process.env.NODE_ENV === "production";
 
 /** Example data instead of provider calls (tests and demos). Refused in production. */

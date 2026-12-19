@@ -530,6 +530,28 @@
       "body2": "Su informe gratuito sigue en su cuenta. Responda a este correo si tiene preguntas.",
       "button": "Ir a su informe",
       "footer": "Recibe este correo porque compró un informe completo en LoopLeads."
+    },
+    "alert": {
+      "subject": "[Alerta de LoopLeads] {title}",
+      "ids": "Organización: {organization}. Informe: {report}. Detalle: {detail}.",
+      "runbook": "Qué hacer: vea docs/runbooks en el repositorio.",
+      "footer": "Enviado por el monitoreo de LoopLeads. Solo contiene identificadores.",
+      "outbox_dead": {
+        "title": "Un correo o una sincronización se dio por vencido",
+        "body": "Un evento del outbox agotó sus reintentos y quedó marcado como muerto. Revise el proveedor y vuelva a enviarlo."
+      },
+      "scan_failed": {
+        "title": "Falló el análisis de un informe",
+        "body": "El análisis de un informe falló en su último intento. Puede que un proveedor esté fallando o que se haya retirado un modelo."
+      },
+      "report_late": {
+        "title": "Un informe está retrasado",
+        "body": "Un informe superó su plazo de entrega (gratuito: 5 minutos; completo: 45 minutos)."
+      },
+      "refund_issued": {
+        "title": "Se emitió un reembolso",
+        "body": "Un informe de pago no se entregó en 24 horas, así que su reembolso se envió a Stripe."
+      }
     }
   },
   "reportPage": {
@@ -1236,6 +1258,43 @@
           "body": "Podemos limitar o cerrar el acceso. Los informes de pago ya entregados siguen disponibles, salvo que la ley exija otra cosa."
         }
       }
+    }
+  },
+  "admin": {
+    "measures": {
+      "metaTitle": "Métricas — LoopLeads",
+      "title": "Métricas",
+      "window": "Del {from} al {to}.",
+      "windowLabel": "Periodo",
+      "days": "{n} días",
+      "ratesTitle": "Métricas para la dirección",
+      "rates": {
+        "accountCreation": "Conversión a cuenta creada",
+        "freeCompletion": "Informes gratuitos completados",
+        "freeToPaid": "De gratuito a pago",
+        "paymentSuccess": "Pagos exitosos",
+        "paidFulfilment": "Informes de pago entregados",
+        "notificationSuccess": "Correos de informe enviados",
+        "retrieval": "Informes abiertos",
+        "pdfDownload": "PDF descargados"
+      },
+      "ofTotal": "{numerator} de {denominator}",
+      "noData": "Datos insuficientes",
+      "latencyTitle": "Tiempo de entrega",
+      "kind": "Informe",
+      "reports": "Informes",
+      "p50": "Típico (mediana)",
+      "p90": "El 10 % más lento",
+      "kinds": {
+        "free": "Informe gratuito",
+        "full": "Informe completo"
+      },
+      "seconds": "{n} s",
+      "minutes": "{n} min",
+      "countsTitle": "Conteo de eventos",
+      "event": "Evento",
+      "count": "Cantidad",
+      "note": "Los conteos vienen de eventos del servidor registrados cuando ocurre cada paso. Solo contienen identificadores. Una tasa sin base muestra \"Datos insuficientes\"."
     }
   }
 }

@@ -346,3 +346,73 @@ export async function setAccountLocale(userId: string, locale: "en" | "es") {
     sql`select app.set_account_locale(${userId}::uuid, ${locale}::app.locale)`,
   );
 }
+
+const measureRow = z.object({
+  name: z.string(),
+  kind: z.enum(["free", "full"]).nullable(),
+  events: z.coerce.number(),
+  reports: z.coerce.number(),
+  organizations: z.coerce.number(),
+});
+
+/** Counts per event in a window, for the owner's Measures page (app.event_measures). */
+export async function eventMeasures(from: Date, to: Date) {
+  const rows = await getDb().execute(
+    sql`select * from app.event_measures(${from.toISOString()}::timestamptz, ${to.toISOString()}::timestamptz)`,
+  );
+  return z.array(measureRow).parse([...rows]);
+}
+
+const latencyRow = z.object({
+  kind: z.enum(["free", "full"]),
+  reports: z.coerce.number(),
+  p50_seconds: z.coerce.number().nullable(),
+  p90_seconds: z.coerce.number().nullable(),
+});
+
+/** Queued-to-completed time per report kind (app.generation_latency). */
+export async function generationLatency(from: Date, to: Date) {
+  const rows = await getDb().execute(
+    sql`select * from app.generation_latency(${from.toISOString()}::timestamptz, ${to.toISOString()}::timestamptz)`,
+  );
+  return z
+    .array(latencyRow)
+    .parse([...rows])
+    .map((r) => ({
+      kind: r.kind,
+      reports: r.reports,
+      p50Seconds: r.p50_seconds,
+      p90Seconds: r.p90_seconds,
+    }));
+}
+
+const lateRow = z.object({
+  report_request_id: z.uuid(),
+  organization_id: z.uuid(),
+  kind: z.enum(["free", "full"]),
+});
+
+/** Reports past the delivery targets (DEC-011), see app.late_reports. */
+export async function lateReports(freeMinutes: number, fullMinutes: number) {
+  const rows = await getDb().execute(
+    sql`select * from app.late_reports(${freeMinutes}::int, ${fullMinutes}::int)`,
+  );
+  return z
+    .array(lateRow)
+    .parse([...rows])
+    .map((r) => ({
+      reportRequestId: r.report_request_id,
+      organizationId: r.organization_id,
+      kind: r.kind,
+    }));
+}
+
+const sweepRow = z.object({ item: z.string(), rows: z.coerce.number() });
+
+/** Retention (DEC-009): counts, and deletes only when `apply` (app.retention_sweep). */
+export async function retentionSweep(apply: boolean) {
+  const rows = await getDb().execute(
+    sql`select * from app.retention_sweep(${apply})`,
+  );
+  return z.array(sweepRow).parse([...rows]);
+}

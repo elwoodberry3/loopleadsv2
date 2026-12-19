@@ -673,3 +673,26 @@ export const businessListing = app.table(
     ),
   ],
 );
+
+/**
+ * Application events (S8, change request §17): one row per real step, ids only. Read for
+ * the owner's Measures page through app.event_measures (counts, no rows leave).
+ */
+export const appEvent = app.table(
+  "app_event",
+  {
+    id: id(),
+    organizationId: orgId().references(() => organization.id),
+    name: text("name").notNull(),
+    reportRequestId: uuid("report_request_id"),
+    kind: text("kind"),
+    data: jsonb("data").notNull().default({}),
+    occurredAt: timestamp("occurred_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("app_event_name_time_idx").on(t.name, t.occurredAt),
+    index("app_event_report_idx").on(t.reportRequestId),
+  ],
+);

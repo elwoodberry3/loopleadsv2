@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import type { CategorySlug } from "@/contracts/categories";
 import type { Locale } from "@/contracts/locale";
 import { tables, withOrg } from "@/server/db";
+import { recordEvent } from "@/server/events/store";
 
 export type LeadSubmission = {
   organizationId: string;
@@ -125,6 +126,11 @@ export async function recordLeadSubmission(
       data: { categorySlug: s.categorySlug ?? null },
       channel: s.channel,
     });
+    // Website sign-up starts here (S7 /register); the funnel's starts at its code step.
+    if (s.channel === "website")
+      await recordEvent(tx, s.organizationId, "account.registration.started", {
+        data: { channel: "website" },
+      });
 
     return { outboxEventId: event!.id };
   });

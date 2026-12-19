@@ -530,6 +530,28 @@
       "body2": "Your free report stays in your account. Reply to this email if you have any questions.",
       "button": "Go to your report",
       "footer": "You're receiving this because you bought a full report on LoopLeads."
+    },
+    "alert": {
+      "subject": "[LoopLeads alert] {title}",
+      "ids": "Organization: {organization}. Report: {report}. Detail: {detail}.",
+      "runbook": "What to do: see docs/runbooks in the repository.",
+      "footer": "Sent by LoopLeads monitoring. It contains ids only.",
+      "outbox_dead": {
+        "title": "An email or sync gave up",
+        "body": "An outbox event used up its retries and was marked dead. Check the provider and replay it."
+      },
+      "scan_failed": {
+        "title": "A report scan failed",
+        "body": "A report's scan failed on its last attempt. A provider may be failing or a model may have been retired."
+      },
+      "report_late": {
+        "title": "A report is late",
+        "body": "A report has passed its delivery target (free: 5 minutes, full: 45 minutes)."
+      },
+      "refund_issued": {
+        "title": "A refund was issued",
+        "body": "A paid report wasn't delivered within 24 hours, so its refund was sent to Stripe."
+      }
     }
   },
   "reportPage": {
@@ -1236,6 +1258,43 @@
           "body": "We may limit or close access. Paid reports that were already delivered stay available unless the law requires otherwise."
         }
       }
+    }
+  },
+  "admin": {
+    "measures": {
+      "metaTitle": "Measures — LoopLeads",
+      "title": "Measures",
+      "window": "From {from} to {to}.",
+      "windowLabel": "Time window",
+      "days": "{n} days",
+      "ratesTitle": "Leadership measures",
+      "rates": {
+        "accountCreation": "Account creation conversion",
+        "freeCompletion": "Free report completion",
+        "freeToPaid": "Free to paid",
+        "paymentSuccess": "Payment success",
+        "paidFulfilment": "Paid report fulfilment",
+        "notificationSuccess": "Report email success",
+        "retrieval": "Reports opened",
+        "pdfDownload": "PDFs downloaded"
+      },
+      "ofTotal": "{numerator} of {denominator}",
+      "noData": "Not enough data",
+      "latencyTitle": "Time to deliver",
+      "kind": "Report",
+      "reports": "Reports",
+      "p50": "Typical (median)",
+      "p90": "Slowest 10%",
+      "kinds": {
+        "free": "Free report",
+        "full": "Full report"
+      },
+      "seconds": "{n} s",
+      "minutes": "{n} min",
+      "countsTitle": "Event counts",
+      "event": "Event",
+      "count": "Count",
+      "note": "Counts come from server events recorded when each step happens. They hold ids only. A rate with nothing to divide by shows \"Not enough data\"."
     }
   }
 }
