@@ -41,6 +41,8 @@ export type SubmitLeadContext = {
     attributionLast?: string | undefined;
   };
   now?: Date;
+  /** "website" for the register page (S7); the ad landing page otherwise. */
+  channel?: "campaign_landing" | "website";
 };
 
 /** What the visitor typed, echoed back so the form keeps it after an error. */
@@ -168,11 +170,13 @@ export async function submitLead(
         now.getTime() + SESSION_MAX_AGE_SECONDS * 1000,
       ),
       now,
+      channel: ctx.channel ?? "campaign_landing",
     });
 
     log.info("lead.accepted", {
       leadId: lead.leadId,
       newLead: lead.created,
+      channel: ctx.channel ?? "campaign_landing",
       outboxEventId,
     });
     return {

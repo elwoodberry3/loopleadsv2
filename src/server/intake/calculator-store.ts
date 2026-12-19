@@ -1,5 +1,6 @@
 import "server-only";
-import { and, eq, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
+import type { ReportAcquisition } from "@/contracts/acquisition";
 import {
   calculatorDraftSchema,
   isCalculatorStep,
@@ -7,7 +8,7 @@ import {
   type CalculatorStep,
   type CalculatorSubmission,
 } from "@/contracts/calculator";
-import { tables, withOrg } from "@/server/db";
+import { tables, withOrg, type ScopedTx } from "@/server/db";
 
 export type CalculatorSession = {
   sessionId: string;
@@ -110,7 +111,10 @@ export async function submitCalculatorSession(
 ): Promise<SubmitCalculatorResult> {
   return withOrg(ref.organizationId, async (tx) => {
     const [session] = await tx
-      .select({ status: tables.intakeSession.status })
+      .select({
+        status: tables.intakeSession.status,
+        channel: tables.intakeSession.channel,
+      })
       .from(tables.intakeSession)
       .where(eq(tables.intakeSession.id, ref.sessionId))
       .for("update");
@@ -197,6 +201,9 @@ export async function submitCalculatorSession(
         reportTargetId: target!.id,
         idempotencyKey: idempotencyKey(ref.sessionId),
         businessKey: limit?.businessKey ?? null,
+        // Where it started and the lead's campaign touches at this moment (S7, FR-ACQ-003).
+        acquisitionChannel: session.channel,
+        acquisition: await latestTouches(tx, ref.leadId),
       })
       .returning({ id: tables.reportRequest.id });
 
@@ -240,4 +247,36 @@ export async function submitCalculatorSession(
       scanRunId: scan!.id,
     };
   });
+}
+
+/** The lead's latest first and last campaign touch, as stored at landing or register time. */
+async function latestTouches(
+  tx: ScopedTx,
+  leadId: string,
+): Promise<ReportAcquisition> {
+  const rows = await tx
+    .select()
+    .from(tables.attribution)
+    .where(eq(tables.attribution.leadId, leadId))
+    .orderBy(desc(tables.attribution.capturedAt));
+  const pick = (kind: "first" | "last") => {
+    const r = rows.find((x) => x.touch === kind);
+    return r
+      ? {
+          utmSource: r.utmSource,
+          utmMedium: r.utmMedium,
+          utmCampaign: r.utmCampaign,
+          utmTerm: r.utmTerm,
+          utmContent: r.utmContent,
+          gclid: r.gclid,
+          gbraid: r.gbraid,
+          wbraid: r.wbraid,
+          fbclid: r.fbclid,
+          landingPath: r.landingPath,
+          referrerHost: r.referrerHost,
+          capturedAt: r.capturedAt.toISOString(),
+        }
+      : null;
+  };
+  return { first: pick("first"), last: pick("last") };
 }

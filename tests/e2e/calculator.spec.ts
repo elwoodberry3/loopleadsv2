@@ -12,7 +12,7 @@ const uniqueEmail = () => `e2e-calc-${randomUUID()}@example.test`;
 
 async function startCalculator(page: Page, locale: "en" | "es" = "en") {
   const email = uniqueEmail();
-  await page.goto(locale === "es" ? "/es" : "/");
+  await page.goto(locale === "es" ? "/es/free-report" : "/free-report");
   await page
     .getByLabel(locale === "es" ? "Correo electrónico" : "Email")
     .fill(email);
@@ -436,7 +436,7 @@ test.describe("calculator with JavaScript off", () => {
   test.use({ javaScriptEnabled: false });
 
   test("every step posts as a plain form", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/free-report");
     await page.getByLabel("Email").fill(uniqueEmail());
     await page.getByLabel(/Type of business/).selectOption("plumbing");
     await page.waitForTimeout(HUMAN_DELAY_MS);

@@ -86,7 +86,7 @@
     "receivedBody": "Your {product} request is saved. Report generation is not switched on in this preview yet, so no report or email will be sent.",
     "expiredTitle": "This request has expired",
     "missingTitle": "We couldn't find your request",
-    "startAgainBody": "Start again from the home page. It takes under a minute.",
+    "startAgainBody": "Start again. It takes under a minute.",
     "startAgain": "Start again",
     "claim": {
       "eyebrow": "Your report is being prepared",
@@ -733,6 +733,509 @@
       "listed": "listed",
       "not_listed": "not listed",
       "unsure": "not sure"
+    }
+  },
+  "site": {
+    "legalDraft": "Draft: this document is under legal review and may change before launch.",
+    "nav": {
+      "label": "Main",
+      "product": "Product",
+      "pricing": "Pricing",
+      "enterprise": "Done for you",
+      "about": "About",
+      "signIn": "Sign in",
+      "cta": "Get my free report"
+    },
+    "footer": {
+      "tagline": "Local visibility, measured: how AI assistants and Google present your business.",
+      "copyright": "© Adbyrd, LLC. LoopLeads is powered by Adbyrd.",
+      "product": {
+        "title": "Product",
+        "freeReport": "Free report",
+        "fullReport": "Full report",
+        "pricing": "Pricing",
+        "enterprise": "Done for you"
+      },
+      "company": {
+        "title": "Company",
+        "about": "About",
+        "mediaKit": "Media kit",
+        "contact": "Contact"
+      },
+      "legal": {
+        "title": "Legal",
+        "terms": "Terms of service",
+        "privacy": "Privacy",
+        "refunds": "Refund policy",
+        "acceptableUse": "Acceptable use"
+      }
+    },
+    "home": {
+      "metaTitle": "LoopLeads: is AI recommending your business?",
+      "metaDescription": "See how often ChatGPT and Gemini name your local service business, who they name instead, and what to fix first. Free to start.",
+      "eyebrow": "Local visibility, measured",
+      "title": "Find out whether AI assistants recommend your business, or your competitors.",
+      "subtitle": "LoopLeads asks ChatGPT and Gemini the questions your customers ask, checks your Google profile and website, and shows you where you stand, with every answer on record.",
+      "ctaPrimary": "Get my free report",
+      "ctaSecondary": "See how it works",
+      "trustLine": "Free to start. No password and no credit card. Built for HVAC, plumbing, electrical and other home-service businesses.",
+      "proofTitle": "In beta with",
+      "figures": {
+        "reports": "Reports delivered, as of {date}",
+        "businesses": "Businesses checked, as of {date}",
+        "answers": "AI answers recorded, as of {date}"
+      },
+      "backedBy": "Backed by {names}.",
+      "outcomesTitle": "What you walk away with",
+      "outcomes": {
+        "visibility": {
+          "title": "Where you show up",
+          "body": "How often each assistant names your business, question by question, with the count and the date."
+        },
+        "competitors": {
+          "title": "Who gets named instead",
+          "body": "The businesses AI names in your area, with their Google rating and review count next to yours."
+        },
+        "plan": {
+          "title": "What to fix first",
+          "body": "A short action plan where every step points to the finding behind it."
+        }
+      },
+      "howTitle": "How it works",
+      "how": {
+        "step1": "Tell us your business name, city and trade. It takes about two minutes.",
+        "step2": "We check your Google profile and website, and ask AI assistants about your area.",
+        "step3": "Your report appears in your account, with a PDF you can keep and share."
+      },
+      "evidenceTitle": "Evidence, not guesses",
+      "evidenceBody": "Every number says where it came from and when. If a check couldn't run, the report says so instead of counting it against you.",
+      "evidence": {
+        "api": "Answers come from the official ChatGPT and Gemini APIs and are labelled that way, never as \"what customers see\".",
+        "runs": "The full report asks each question three times, because AI answers vary from one ask to the next.",
+        "noScore": "No single score that hides how it was made: you see \"named in X of N answers\" for each assistant."
+      },
+      "tiersTitle": "Start free. Go deeper when you're ready.",
+      "tiers": {
+        "free": {
+          "name": "Free Local Visibility Report",
+          "price": "Free",
+          "body": "Your Google profile and website checklist, plus one question answered by ChatGPT and Gemini.",
+          "cta": "Get my free report"
+        },
+        "full": {
+          "name": "Full AI Visibility Report",
+          "price": "{price}",
+          "body": "About 40 questions asked three times each on three assistants, your competitors, your Google standing and an action plan. One-time payment.",
+          "cta": "See the full report"
+        },
+        "enterprise": {
+          "name": "Done for you",
+          "price": "Custom",
+          "body": "For multi-location businesses and agencies that want our team to act on the findings.",
+          "cta": "Talk to us"
+        }
+      },
+      "finalTitle": "See where you stand today.",
+      "finalBody": "Your free report takes about two minutes to request and lives in your account.",
+      "noGuarantee": "LoopLeads measures visibility. It does not guarantee rankings, leads, revenue or AI recommendations."
+    },
+    "product": {
+      "metaTitle": "Product — LoopLeads",
+      "eyebrow": "Product",
+      "title": "Measure how AI assistants and Google present your business.",
+      "intro": "Two reports and a done-for-you service, all built on the same rule: show the evidence, label what couldn't be checked, and promise nothing we can't measure.",
+      "sections": {
+        "free": {
+          "title": "Free Local Visibility Report",
+          "body": "A checklist of your Google business profile and website, plus one question answered by ChatGPT and Gemini. Ready in about a minute, in your account.",
+          "items": {
+            "1": "11 checks across Google and your website",
+            "2": "One AI question, answered by two assistants",
+            "3": "A PDF to keep, one free report per business each month"
+          }
+        },
+        "full": {
+          "title": "Full AI Visibility Report",
+          "body": "The deep version: about 40 questions in seven styles, each asked three times on ChatGPT, Gemini with Google Search and Gemini with Google Maps.",
+          "items": {
+            "1": "How often each assistant names you, by question style",
+            "2": "Who AI names instead, with their Google ratings",
+            "3": "Your Google standing against the top local results",
+            "4": "An action plan of up to eight steps, each tied to a finding"
+          }
+        },
+        "service": {
+          "title": "Done for you",
+          "body": "For businesses with several locations, and agencies with several clients, that want our team to act on what the reports find."
+        }
+      }
+    },
+    "freeReport": {
+      "metaTitle": "Free Local Visibility Report — LoopLeads",
+      "eyebrow": "Free",
+      "title": "Free Local Visibility Report",
+      "intro": "A quick, honest look at how your business shows up on Google and in AI answers, free once a month for each business.",
+      "ctaFree": "Get my free report",
+      "sections": {
+        "checks": {
+          "title": "What it checks",
+          "items": {
+            "1": "Your Google business profile: found, rating, number of reviews, hours, website link",
+            "2": "Your website: it loads, shows your phone number and city, has structured business details and a sitemap, and lets AI crawlers read it",
+            "3": "One customer-style question, asked of ChatGPT and Gemini, and whether they name you"
+          }
+        },
+        "get": {
+          "title": "What you get",
+          "items": {
+            "1": "Each check marked looks good, needs work or couldn't be checked, with the reason",
+            "2": "The report in your account, plus a PDF",
+            "3": "An email when it's ready (the email never contains the report itself)"
+          }
+        },
+        "limits": {
+          "title": "Good to know",
+          "body": "One free report per business per month. One question is a snapshot: AI answers vary, which is why the full report asks each question three times."
+        }
+      }
+    },
+    "fullReport": {
+      "metaTitle": "Full AI Visibility Report — LoopLeads",
+      "eyebrow": "Full report",
+      "title": "Full AI Visibility Report",
+      "intro": "Everything AI assistants say about your trade in your area, measured carefully enough to act on.",
+      "ctaFull": "Start with the free report",
+      "sections": {
+        "inside": {
+          "title": "What's inside",
+          "items": {
+            "1": "Summary: named in X of N answers, for each assistant",
+            "2": "AI visibility by question style: best, emergency, specific services, neighborhoods, price, reviews, comparisons",
+            "3": "Who AI names instead, with Google ratings and review counts",
+            "4": "Your Google standing against the top 10 local results",
+            "5": "Checks for your trade, such as service pages and a license number",
+            "6": "Listing consistency, including the listings you tell us about",
+            "7": "An action plan of up to eight steps",
+            "8": "Every question and answer summary, with sources, model and date"
+          }
+        },
+        "method": {
+          "title": "How we ask",
+          "items": {
+            "1": "About 40 questions written the way customers ask, filled in with your services and service area",
+            "2": "Each asked three times on ChatGPT (web search), Gemini (Google Search) and Gemini (Google Maps)",
+            "3": "A business counts as named only when the answer clearly identifies it; failed answers are left out of the count, never counted as \"not named\""
+          }
+        },
+        "delivery": {
+          "title": "Delivery",
+          "items": {
+            "1": "Bought from your free report, inside your account",
+            "2": "Built after payment, usually in about 15 minutes; we email you when it's ready",
+            "3": "If it isn't delivered within 24 hours of payment, you're refunded in full automatically"
+          }
+        },
+        "limits": {
+          "title": "What it doesn't do",
+          "body": "It measures the official APIs of these assistants, not every person's screen. It doesn't guarantee rankings, leads or AI recommendations."
+        }
+      }
+    },
+    "pricing": {
+      "metaTitle": "Pricing — LoopLeads",
+      "title": "Simple, one-time pricing",
+      "intro": "Start free. Pay once for the full report when you want it. No subscription.",
+      "plans": {
+        "free": {
+          "name": "Free Local Visibility Report",
+          "price": "$0",
+          "unit": "One per business each month",
+          "items": {
+            "1": "11 Google and website checks",
+            "2": "One question answered by ChatGPT and Gemini",
+            "3": "In your account, with a PDF"
+          },
+          "cta": "Get my free report"
+        },
+        "full": {
+          "name": "Full AI Visibility Report",
+          "price": "{price}",
+          "unit": "One-time payment per report",
+          "items": {
+            "1": "About 40 questions, three runs each, three assistants",
+            "2": "Competitors and Google standing",
+            "3": "Action plan of up to eight steps",
+            "4": "Refunded automatically if not delivered within 24 hours"
+          },
+          "cta": "See what's included"
+        },
+        "enterprise": {
+          "name": "Done for you",
+          "price": "Custom",
+          "unit": "Scoped with you",
+          "items": {
+            "1": "Several locations or clients",
+            "2": "Our team acts on the findings",
+            "3": "Re-measured over time"
+          },
+          "cta": "Talk to us"
+        }
+      },
+      "faqTitle": "Questions",
+      "faq": {
+        "free": {
+          "q": "Is the free report really free?",
+          "a": "Yes. No credit card. You create an account with your email so the report has somewhere to live."
+        },
+        "after": {
+          "q": "What happens after I buy the full report?",
+          "a": "It's built right after Stripe confirms your payment, usually in about 15 minutes. It appears in your account with a PDF, and we email you when it's ready."
+        },
+        "delivery": {
+          "q": "What if it isn't delivered?",
+          "a": "We retry automatically. If it still isn't delivered within 24 hours of payment, you get a full refund of {price} without asking."
+        },
+        "guarantee": {
+          "q": "Can you promise results?",
+          "a": "No. LoopLeads measures how assistants and Google present your business today and points out what to fix. Nobody can promise what an AI will say."
+        },
+        "locations": {
+          "q": "I have several locations. Can I check them all?",
+          "a": "Yes: each location gets its own free report and its own full report. For many locations, look at Done for you."
+        }
+      }
+    },
+    "enterprise": {
+      "metaTitle": "Done for you — LoopLeads",
+      "eyebrow": "Done for you",
+      "title": "Have our team act on what the reports find.",
+      "intro": "For businesses with several locations and agencies with several clients.",
+      "talkTitle": "Tell us what you need.",
+      "talkBody": "Send us your locations or clients and what you want to improve. We'll reply with a scope and a price.",
+      "talkCta": "Email {email}",
+      "mailSubject": "Done for you",
+      "sections": {
+        "who": {
+          "title": "Who it's for",
+          "items": {
+            "1": "Home-service businesses with more than one location or service area",
+            "2": "Marketing agencies that serve local service businesses",
+            "3": "Teams that want the findings acted on, not just reported"
+          }
+        },
+        "help": {
+          "title": "What we can take on",
+          "items": {
+            "1": "Full reports across every location, side by side",
+            "2": "Working through each action plan in order of priority",
+            "3": "Fixing the listing and website gaps the reports find",
+            "4": "Measuring again later so you can see what changed"
+          }
+        },
+        "how": {
+          "title": "How it works",
+          "body": "We agree the scope and price with you first. Every report it includes follows the same evidence rules as the self-serve reports, and nothing is promised that can't be measured."
+        }
+      }
+    },
+    "about": {
+      "metaTitle": "About — LoopLeads",
+      "eyebrow": "About",
+      "title": "We measure what AI tells your customers.",
+      "intro": "More people ask AI assistants who to call. LoopLeads shows local service businesses what those assistants actually say, so they can act on facts.",
+      "sections": {
+        "why": {
+          "title": "Why LoopLeads exists",
+          "body": "When an assistant recommends three plumbers and you aren't one of them, you never see it happen. We built LoopLeads to make that visible: the questions, the answers, the businesses named and the evidence behind every number."
+        },
+        "principles": {
+          "title": "How we work",
+          "items": {
+            "1": "Evidence first: every number shows its source and date",
+            "2": "No made-up results: if something couldn't be checked, we say so",
+            "3": "No promises we can't keep: we measure, we don't sell rankings",
+            "4": "Your reports are yours: they live in your account, behind your sign-in"
+          }
+        },
+        "company": {
+          "title": "The company",
+          "body": "LoopLeads is powered by Adbyrd, LLC, and is in beta."
+        }
+      }
+    },
+    "mediaKit": {
+      "metaTitle": "Media kit — LoopLeads",
+      "title": "Media kit",
+      "intro": "Descriptions, facts and brand assets for writing about LoopLeads.",
+      "shortTitle": "Short description",
+      "short": "LoopLeads shows local service businesses how often AI assistants like ChatGPT and Gemini recommend them, who gets recommended instead, and what to fix first.",
+      "longTitle": "Longer description",
+      "long": "LoopLeads is a visibility report for local service businesses such as HVAC, plumbing and electrical contractors. It asks AI assistants the questions customers ask, checks the business's Google profile and website, and reports how often the business is named, which competitors are named instead and what to fix first. Every finding carries its source and date. LoopLeads is powered by Adbyrd, LLC and is currently in beta.",
+      "factsTitle": "Facts",
+      "facts": {
+        "1": "Product: LoopLeads, a free Local Visibility Report and a paid Full AI Visibility Report",
+        "2": "Company: Adbyrd, LLC",
+        "3": "Status: beta",
+        "4": "Website: loopleads.app"
+      },
+      "logoTitle": "Logo",
+      "logoBody": "Use the logo as supplied: don't recolor, stretch or add effects to it.",
+      "logoDownload": "Download the logo (SVG)",
+      "colorsTitle": "Colors",
+      "colors": {
+        "navy": "Navy",
+        "orange": "Orange",
+        "ivory": "Ivory",
+        "slate": "Slate"
+      },
+      "pressTitle": "Press contact",
+      "pressBody": "For interviews, data or questions, email",
+      "pressSubject": "Press inquiry"
+    },
+    "contact": {
+      "metaTitle": "Contact — LoopLeads",
+      "title": "Contact us",
+      "intro": "One address reaches us for everything. We reply by email.",
+      "company": "LoopLeads is powered by Adbyrd, LLC.",
+      "topics": {
+        "support": {
+          "title": "Customer support",
+          "body": "Questions about a report, a payment, a refund or your account.",
+          "subject": "Support"
+        },
+        "sales": {
+          "title": "Done for you and partnerships",
+          "body": "Several locations, agency work, or working together.",
+          "subject": "Done for you"
+        },
+        "press": {
+          "title": "Press",
+          "body": "Interviews, data and media requests. See also the media kit.",
+          "subject": "Press inquiry"
+        }
+      }
+    },
+    "register": {
+      "metaTitle": "Create your account — LoopLeads",
+      "title": "Create your free account",
+      "intro": "Your report lives in your account, so it's there whenever you need it.",
+      "steps": {
+        "1": "Enter your email: we send a 6-digit code, no password",
+        "2": "Tell us about your business in four short steps",
+        "3": "Your free report appears in your account"
+      },
+      "formTitle": "Start with your email",
+      "submitLabel": "Create my account",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "signedInTitle": "You're signed in",
+      "signedInBody": "Start a report for another business or location.",
+      "signedInCta": "Start a new report"
+    },
+    "legal": {
+      "metaTitle": "Legal — LoopLeads",
+      "title": "Legal and compliance",
+      "intro": "The terms that apply when you use LoopLeads.",
+      "docs": {
+        "terms": {
+          "title": "Terms of service",
+          "body": "The agreement for using LoopLeads and its reports."
+        },
+        "privacy": {
+          "title": "Privacy notice",
+          "body": "What we collect, why, who we share it with and how long we keep it."
+        },
+        "refunds": {
+          "title": "Refund policy",
+          "body": "When paid reports are refunded, including automatic refunds."
+        },
+        "acceptableUse": {
+          "title": "Acceptable use",
+          "body": "What you may and may not do with LoopLeads."
+        }
+      }
+    },
+    "terms": {
+      "metaTitle": "Terms of service — LoopLeads",
+      "title": "Terms of service",
+      "intro": "These terms apply when you use LoopLeads, a service of Adbyrd, LLC.",
+      "sections": {
+        "service": {
+          "title": "The service",
+          "body": "LoopLeads produces reports about how a business appears on Google and in answers from AI assistants, using official provider APIs. Reports describe what was observed at the time shown; AI answers change over time."
+        },
+        "accounts": {
+          "title": "Your account",
+          "body": "You sign in with a one-time code sent to your email. Keep access to that email secure. Reports belong to the account that requested them."
+        },
+        "reports": {
+          "title": "Reports",
+          "body": "Reports are informational. They don't guarantee rankings, leads, revenue or AI recommendations, and they aren't legal, financial or professional advice."
+        },
+        "payments": {
+          "title": "Payments",
+          "body": "Paid reports are one-time purchases processed by Stripe. Prices are shown before you pay. See the refund policy for refunds."
+        },
+        "use": {
+          "title": "Acceptable use",
+          "body": "Use LoopLeads as described in the acceptable use policy."
+        },
+        "liability": {
+          "title": "Limits",
+          "body": "LoopLeads is provided as is, during beta. To the extent the law allows, our liability is limited to the amount you paid for the report in question."
+        },
+        "changes": {
+          "title": "Changes",
+          "body": "We may update these terms. We'll show the new date here and, for significant changes, tell signed-in customers."
+        }
+      }
+    },
+    "refunds": {
+      "metaTitle": "Refund policy — LoopLeads",
+      "title": "Refund policy",
+      "intro": "How refunds work for the Full AI Visibility Report.",
+      "sections": {
+        "delivery": {
+          "title": "Automatic refund if not delivered",
+          "body": "If your full report isn't delivered to your account within 24 hours of payment, we refund the full amount to your original payment method automatically. You don't need to ask."
+        },
+        "other": {
+          "title": "Other questions about a charge",
+          "body": "If something else looks wrong with a charge or a report, email support and we'll look into it."
+        },
+        "how": {
+          "title": "Timing",
+          "body": "Stripe processes refunds. They usually appear on your statement within 5 to 10 business days, depending on your bank."
+        }
+      }
+    },
+    "acceptableUse": {
+      "metaTitle": "Acceptable use — LoopLeads",
+      "title": "Acceptable use",
+      "intro": "Keep LoopLeads useful and fair for everyone.",
+      "sections": {
+        "allowed": {
+          "title": "You may",
+          "items": {
+            "1": "Request reports for your own business or for clients who asked you to",
+            "2": "Share your reports and PDFs with your team, clients and partners",
+            "3": "Quote findings with their date and source"
+          }
+        },
+        "notAllowed": {
+          "title": "You may not",
+          "items": {
+            "1": "Use scripts or bots to request reports",
+            "2": "Try to reach reports or accounts that aren't yours",
+            "3": "Misrepresent findings, for example by removing their dates or sources",
+            "4": "Resell LoopLeads reports as your own product without an agreement with us"
+          }
+        },
+        "enforcement": {
+          "title": "If these rules are broken",
+          "body": "We may limit or close access. Paid reports that were already delivered stay available unless the law requires otherwise."
+        }
+      }
     }
   }
 }

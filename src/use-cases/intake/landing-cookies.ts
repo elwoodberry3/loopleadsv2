@@ -24,17 +24,22 @@ export function landingCookies(input: {
   url: URL;
   referrer: string | null;
   hasFirstTouch: boolean;
+  /** The page shows the free-report form (landing or register): start its fill timer. */
+  form?: boolean;
   now?: Date;
 }): LandingCookie[] {
   if (!isFunnelEnabled()) return [];
   const now = input.now ?? new Date();
-  const cookies: LandingCookie[] = [
-    {
-      name: "formIssuedAt",
-      value: signValue({ t: now.getTime() }),
-      maxAge: FORM_ISSUED_MAX_AGE_SECONDS,
-    },
-  ];
+  const cookies: LandingCookie[] =
+    (input.form ?? true)
+      ? [
+          {
+            name: "formIssuedAt",
+            value: signValue({ t: now.getTime() }),
+            maxAge: FORM_ISSUED_MAX_AGE_SECONDS,
+          },
+        ]
+      : [];
   const touch = buildTouch({
     params: pickAttributionParams((name) => input.url.searchParams.get(name)),
     landingPath: input.url.pathname,

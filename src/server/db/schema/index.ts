@@ -253,6 +253,8 @@ export const intakeSession = app.table(
     status: intakeStatus("status").notNull().default("active"),
     step: text("step").notNull().default("business"),
     data: jsonb("data").notNull().default({}),
+    /** Where this report was started (S7, FR-ACQ-001): see ACQUISITION_CHANNELS. */
+    channel: text("channel").notNull().default("campaign_landing"),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -353,6 +355,10 @@ export const reportRequest = app.table(
     status: reportRequestStatus("status").notNull().default("pending"),
     /** Keyed hash of the normalized business name + ZIP, for the monthly free limit. */
     businessKey: text("business_key"),
+    /** Where the report was started (S7, FR-ACQ-001); never used for access (FR-ACQ-004). */
+    acquisitionChannel: text("acquisition_channel"),
+    /** The lead's first and last campaign touch when the report was requested (FR-ACQ-003). */
+    acquisition: jsonb("acquisition"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

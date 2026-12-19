@@ -86,7 +86,7 @@
     "receivedBody": "Su solicitud de {product} quedó guardada. La generación de informes todavía no está activada en esta versión de prueba, así que no se enviará ningún informe ni correo.",
     "expiredTitle": "Esta solicitud ha vencido",
     "missingTitle": "No encontramos su solicitud",
-    "startAgainBody": "Vuelva a empezar desde la página de inicio. Toma menos de un minuto.",
+    "startAgainBody": "Vuelva a empezar. Toma menos de un minuto.",
     "startAgain": "Empezar de nuevo",
     "claim": {
       "eyebrow": "Estamos preparando su informe",
@@ -733,6 +733,509 @@
       "listed": "aparece",
       "not_listed": "no aparece",
       "unsure": "no está seguro"
+    }
+  },
+  "site": {
+    "legalDraft": "Borrador: este documento está en revisión legal y puede cambiar antes del lanzamiento.",
+    "nav": {
+      "label": "Principal",
+      "product": "Producto",
+      "pricing": "Precios",
+      "enterprise": "Servicio completo",
+      "about": "Nosotros",
+      "signIn": "Iniciar sesión",
+      "cta": "Obtener mi informe gratis"
+    },
+    "footer": {
+      "tagline": "Visibilidad local, medida: cómo los asistentes de IA y Google presentan su negocio.",
+      "copyright": "© Adbyrd, LLC. LoopLeads funciona con Adbyrd.",
+      "product": {
+        "title": "Producto",
+        "freeReport": "Informe gratuito",
+        "fullReport": "Informe completo",
+        "pricing": "Precios",
+        "enterprise": "Servicio completo"
+      },
+      "company": {
+        "title": "Empresa",
+        "about": "Nosotros",
+        "mediaKit": "Kit de prensa",
+        "contact": "Contacto"
+      },
+      "legal": {
+        "title": "Legal",
+        "terms": "Términos del servicio",
+        "privacy": "Privacidad",
+        "refunds": "Política de reembolsos",
+        "acceptableUse": "Uso aceptable"
+      }
+    },
+    "home": {
+      "metaTitle": "LoopLeads: ¿la IA recomienda su negocio?",
+      "metaDescription": "Vea con qué frecuencia ChatGPT y Gemini nombran su negocio de servicios locales, a quién nombran en su lugar y qué corregir primero. Empiece gratis.",
+      "eyebrow": "Visibilidad local, medida",
+      "title": "Descubra si los asistentes de IA recomiendan su negocio o a su competencia.",
+      "subtitle": "LoopLeads les hace a ChatGPT y Gemini las preguntas que hacen sus clientes, revisa su perfil de Google y su sitio web, y le muestra dónde está, con cada respuesta registrada.",
+      "ctaPrimary": "Obtener mi informe gratis",
+      "ctaSecondary": "Ver cómo funciona",
+      "trustLine": "Empiece gratis. Sin contraseña y sin tarjeta de crédito. Hecho para negocios de climatización, plomería, electricidad y otros servicios para el hogar.",
+      "proofTitle": "En beta con",
+      "figures": {
+        "reports": "Informes entregados, al {date}",
+        "businesses": "Negocios revisados, al {date}",
+        "answers": "Respuestas de IA registradas, al {date}"
+      },
+      "backedBy": "Con el respaldo de {names}.",
+      "outcomesTitle": "Lo que obtiene",
+      "outcomes": {
+        "visibility": {
+          "title": "Dónde aparece",
+          "body": "Con qué frecuencia cada asistente nombra su negocio, pregunta por pregunta, con el conteo y la fecha."
+        },
+        "competitors": {
+          "title": "A quién nombran en su lugar",
+          "body": "Los negocios que la IA nombra en su zona, con su calificación y número de reseñas en Google junto a los suyos."
+        },
+        "plan": {
+          "title": "Qué corregir primero",
+          "body": "Un plan de acción breve en el que cada paso remite al hallazgo que lo motiva."
+        }
+      },
+      "howTitle": "Cómo funciona",
+      "how": {
+        "step1": "Díganos el nombre de su negocio, la ciudad y su oficio. Toma unos dos minutos.",
+        "step2": "Revisamos su perfil de Google y su sitio web, y preguntamos a los asistentes de IA sobre su zona.",
+        "step3": "Su informe aparece en su cuenta, con un PDF que puede guardar y compartir."
+      },
+      "evidenceTitle": "Pruebas, no suposiciones",
+      "evidenceBody": "Cada número indica de dónde salió y cuándo. Si una revisión no se pudo hacer, el informe lo dice en lugar de contarla en su contra.",
+      "evidence": {
+        "api": "Las respuestas vienen de las API oficiales de ChatGPT y Gemini y se identifican así, nunca como \"lo que ven los clientes\".",
+        "runs": "El informe completo hace cada pregunta tres veces, porque las respuestas de la IA varían de una vez a otra.",
+        "noScore": "Ninguna puntuación única que oculte cómo se calculó: verá \"nombrado en X de N respuestas\" para cada asistente."
+      },
+      "tiersTitle": "Empiece gratis. Profundice cuando quiera.",
+      "tiers": {
+        "free": {
+          "name": "Informe Gratuito de Visibilidad Local",
+          "price": "Gratis",
+          "body": "La lista de revisión de su perfil de Google y su sitio web, más una pregunta respondida por ChatGPT y Gemini.",
+          "cta": "Obtener mi informe gratis"
+        },
+        "full": {
+          "name": "Informe Completo de Visibilidad en IA",
+          "price": "{price}",
+          "body": "Unas 40 preguntas hechas tres veces cada una en tres asistentes, su competencia, su posición en Google y un plan de acción. Pago único.",
+          "cta": "Ver el informe completo"
+        },
+        "enterprise": {
+          "name": "Servicio completo",
+          "price": "A medida",
+          "body": "Para negocios con varias ubicaciones y agencias que quieren que nuestro equipo actúe sobre los hallazgos.",
+          "cta": "Hablemos"
+        }
+      },
+      "finalTitle": "Vea dónde está hoy.",
+      "finalBody": "Solicitar su informe gratuito toma unos dos minutos, y se queda en su cuenta.",
+      "noGuarantee": "LoopLeads mide la visibilidad. No garantiza posiciones, clientes, ingresos ni recomendaciones de la IA."
+    },
+    "product": {
+      "metaTitle": "Producto — LoopLeads",
+      "eyebrow": "Producto",
+      "title": "Mida cómo los asistentes de IA y Google presentan su negocio.",
+      "intro": "Dos informes y un servicio completo, con la misma regla: mostrar las pruebas, indicar lo que no se pudo revisar y no prometer nada que no podamos medir.",
+      "sections": {
+        "free": {
+          "title": "Informe Gratuito de Visibilidad Local",
+          "body": "Una lista de revisión de su perfil de negocio en Google y su sitio web, más una pregunta respondida por ChatGPT y Gemini. Listo en alrededor de un minuto, en su cuenta.",
+          "items": {
+            "1": "11 revisiones entre Google y su sitio web",
+            "2": "Una pregunta de IA, respondida por dos asistentes",
+            "3": "Un PDF para guardar; un informe gratuito por negocio cada mes"
+          }
+        },
+        "full": {
+          "title": "Informe Completo de Visibilidad en IA",
+          "body": "La versión a fondo: unas 40 preguntas de siete estilos, cada una hecha tres veces en ChatGPT, Gemini con Búsqueda de Google y Gemini con Google Maps.",
+          "items": {
+            "1": "Con qué frecuencia lo nombra cada asistente, por estilo de pregunta",
+            "2": "A quién nombra la IA en su lugar, con sus calificaciones en Google",
+            "3": "Su posición en Google frente a los principales resultados locales",
+            "4": "Un plan de acción de hasta ocho pasos, cada uno ligado a un hallazgo"
+          }
+        },
+        "service": {
+          "title": "Servicio completo",
+          "body": "Para negocios con varias ubicaciones, y agencias con varios clientes, que quieren que nuestro equipo actúe sobre lo que encuentran los informes."
+        }
+      }
+    },
+    "freeReport": {
+      "metaTitle": "Informe Gratuito de Visibilidad Local — LoopLeads",
+      "eyebrow": "Gratis",
+      "title": "Informe Gratuito de Visibilidad Local",
+      "intro": "Una mirada rápida y honesta a cómo aparece su negocio en Google y en las respuestas de la IA, gratis una vez al mes por negocio.",
+      "ctaFree": "Obtener mi informe gratis",
+      "sections": {
+        "checks": {
+          "title": "Qué revisa",
+          "items": {
+            "1": "Su perfil de negocio en Google: si existe, calificación, número de reseñas, horario y enlace al sitio web",
+            "2": "Su sitio web: si carga, si muestra su teléfono y su ciudad, si tiene datos estructurados del negocio y un mapa del sitio, y si los rastreadores de IA pueden leerlo",
+            "3": "Una pregunta como la de un cliente, hecha a ChatGPT y Gemini, y si lo nombran"
+          }
+        },
+        "get": {
+          "title": "Qué recibe",
+          "items": {
+            "1": "Cada revisión marcada como bien, por mejorar o no revisada, con el motivo",
+            "2": "El informe en su cuenta, más un PDF",
+            "3": "Un correo cuando esté listo (el correo nunca contiene el informe)"
+          }
+        },
+        "limits": {
+          "title": "Tenga en cuenta",
+          "body": "Un informe gratuito por negocio al mes. Una sola pregunta es una muestra: las respuestas de la IA varían, por eso el informe completo hace cada pregunta tres veces."
+        }
+      }
+    },
+    "fullReport": {
+      "metaTitle": "Informe Completo de Visibilidad en IA — LoopLeads",
+      "eyebrow": "Informe completo",
+      "title": "Informe Completo de Visibilidad en IA",
+      "intro": "Todo lo que los asistentes de IA dicen sobre su oficio en su zona, medido con el cuidado suficiente para actuar.",
+      "ctaFull": "Empezar con el informe gratuito",
+      "sections": {
+        "inside": {
+          "title": "Qué incluye",
+          "items": {
+            "1": "Resumen: nombrado en X de N respuestas, para cada asistente",
+            "2": "Visibilidad en IA por estilo de pregunta: el mejor, emergencias, servicios específicos, vecindarios, precio, reseñas, comparaciones",
+            "3": "A quién nombra la IA en su lugar, con calificaciones y número de reseñas en Google",
+            "4": "Su posición en Google frente a los 10 primeros resultados locales",
+            "5": "Revisiones para su oficio, como páginas de servicios y número de licencia",
+            "6": "Coherencia de sus fichas, incluidas las que usted nos indique",
+            "7": "Un plan de acción de hasta ocho pasos",
+            "8": "Cada pregunta y un resumen de las respuestas, con fuentes, modelo y fecha"
+          }
+        },
+        "method": {
+          "title": "Cómo preguntamos",
+          "items": {
+            "1": "Unas 40 preguntas redactadas como las hacen los clientes, con sus servicios y su zona de servicio",
+            "2": "Cada una hecha tres veces en ChatGPT (búsqueda web), Gemini (Búsqueda de Google) y Gemini (Google Maps)",
+            "3": "Un negocio cuenta como nombrado solo cuando la respuesta lo identifica con claridad; las respuestas fallidas quedan fuera del conteo, nunca cuentan como \"no nombrado\""
+          }
+        },
+        "delivery": {
+          "title": "Entrega",
+          "items": {
+            "1": "Se compra desde su informe gratuito, dentro de su cuenta",
+            "2": "Se prepara después del pago, normalmente en unos 15 minutos; le escribimos cuando está listo",
+            "3": "Si no se entrega dentro de las 24 horas posteriores al pago, se le reembolsa por completo automáticamente"
+          }
+        },
+        "limits": {
+          "title": "Lo que no hace",
+          "body": "Mide las API oficiales de estos asistentes, no la pantalla de cada persona. No garantiza posiciones, clientes ni recomendaciones de la IA."
+        }
+      }
+    },
+    "pricing": {
+      "metaTitle": "Precios — LoopLeads",
+      "title": "Precios simples, de pago único",
+      "intro": "Empiece gratis. Pague una sola vez por el informe completo cuando lo quiera. Sin suscripción.",
+      "plans": {
+        "free": {
+          "name": "Informe Gratuito de Visibilidad Local",
+          "price": "$0",
+          "unit": "Uno por negocio cada mes",
+          "items": {
+            "1": "11 revisiones de Google y del sitio web",
+            "2": "Una pregunta respondida por ChatGPT y Gemini",
+            "3": "En su cuenta, con un PDF"
+          },
+          "cta": "Obtener mi informe gratis"
+        },
+        "full": {
+          "name": "Informe Completo de Visibilidad en IA",
+          "price": "{price}",
+          "unit": "Pago único por informe",
+          "items": {
+            "1": "Unas 40 preguntas, tres veces cada una, en tres asistentes",
+            "2": "Competencia y posición en Google",
+            "3": "Plan de acción de hasta ocho pasos",
+            "4": "Reembolso automático si no se entrega en 24 horas"
+          },
+          "cta": "Ver qué incluye"
+        },
+        "enterprise": {
+          "name": "Servicio completo",
+          "price": "A medida",
+          "unit": "Definido con usted",
+          "items": {
+            "1": "Varias ubicaciones o clientes",
+            "2": "Nuestro equipo actúa sobre los hallazgos",
+            "3": "Nuevas mediciones con el tiempo"
+          },
+          "cta": "Hablemos"
+        }
+      },
+      "faqTitle": "Preguntas",
+      "faq": {
+        "free": {
+          "q": "¿El informe gratuito es realmente gratis?",
+          "a": "Sí. Sin tarjeta de crédito. Crea una cuenta con su correo para que el informe tenga dónde quedarse."
+        },
+        "after": {
+          "q": "¿Qué pasa después de comprar el informe completo?",
+          "a": "Se prepara en cuanto Stripe confirma su pago, normalmente en unos 15 minutos. Aparece en su cuenta con un PDF, y le escribimos cuando está listo."
+        },
+        "delivery": {
+          "q": "¿Y si no se entrega?",
+          "a": "Reintentamos automáticamente. Si aun así no se entrega dentro de las 24 horas posteriores al pago, recibe el reembolso completo de {price} sin tener que pedirlo."
+        },
+        "guarantee": {
+          "q": "¿Pueden prometer resultados?",
+          "a": "No. LoopLeads mide cómo los asistentes y Google presentan su negocio hoy y le indica qué corregir. Nadie puede prometer lo que dirá una IA."
+        },
+        "locations": {
+          "q": "Tengo varias ubicaciones. ¿Puedo revisarlas todas?",
+          "a": "Sí: cada ubicación tiene su propio informe gratuito y su propio informe completo. Para muchas ubicaciones, vea el Servicio completo."
+        }
+      }
+    },
+    "enterprise": {
+      "metaTitle": "Servicio completo — LoopLeads",
+      "eyebrow": "Servicio completo",
+      "title": "Deje que nuestro equipo actúe sobre lo que encuentran los informes.",
+      "intro": "Para negocios con varias ubicaciones y agencias con varios clientes.",
+      "talkTitle": "Cuéntenos qué necesita.",
+      "talkBody": "Envíenos sus ubicaciones o clientes y lo que quiere mejorar. Le responderemos con un alcance y un precio.",
+      "talkCta": "Escribir a {email}",
+      "mailSubject": "Servicio completo",
+      "sections": {
+        "who": {
+          "title": "Para quién es",
+          "items": {
+            "1": "Negocios de servicios para el hogar con más de una ubicación o zona de servicio",
+            "2": "Agencias de marketing que atienden a negocios de servicios locales",
+            "3": "Equipos que quieren que se actúe sobre los hallazgos, no solo recibirlos"
+          }
+        },
+        "help": {
+          "title": "De qué podemos encargarnos",
+          "items": {
+            "1": "Informes completos de todas sus ubicaciones, lado a lado",
+            "2": "Avanzar en cada plan de acción por orden de prioridad",
+            "3": "Corregir las fallas de fichas y del sitio web que encuentren los informes",
+            "4": "Volver a medir más adelante para ver qué cambió"
+          }
+        },
+        "how": {
+          "title": "Cómo funciona",
+          "body": "Primero acordamos con usted el alcance y el precio. Cada informe incluido sigue las mismas reglas de pruebas que los informes de autoservicio, y no se promete nada que no se pueda medir."
+        }
+      }
+    },
+    "about": {
+      "metaTitle": "Nosotros — LoopLeads",
+      "eyebrow": "Nosotros",
+      "title": "Medimos lo que la IA les dice a sus clientes.",
+      "intro": "Cada vez más personas preguntan a asistentes de IA a quién llamar. LoopLeads muestra a los negocios de servicios locales lo que esos asistentes dicen realmente, para que actúen con datos.",
+      "sections": {
+        "why": {
+          "title": "Por qué existe LoopLeads",
+          "body": "Cuando un asistente recomienda tres plomeros y usted no es uno de ellos, nunca se entera. Creamos LoopLeads para hacerlo visible: las preguntas, las respuestas, los negocios nombrados y las pruebas detrás de cada número."
+        },
+        "principles": {
+          "title": "Cómo trabajamos",
+          "items": {
+            "1": "Primero las pruebas: cada número muestra su fuente y su fecha",
+            "2": "Nada inventado: si algo no se pudo revisar, lo decimos",
+            "3": "Ninguna promesa que no podamos cumplir: medimos, no vendemos posiciones",
+            "4": "Sus informes son suyos: están en su cuenta, protegidos por su inicio de sesión"
+          }
+        },
+        "company": {
+          "title": "La empresa",
+          "body": "LoopLeads funciona con Adbyrd, LLC, y está en beta."
+        }
+      }
+    },
+    "mediaKit": {
+      "metaTitle": "Kit de prensa — LoopLeads",
+      "title": "Kit de prensa",
+      "intro": "Descripciones, datos y recursos de marca para escribir sobre LoopLeads.",
+      "shortTitle": "Descripción breve",
+      "short": "LoopLeads muestra a los negocios de servicios locales con qué frecuencia los recomiendan asistentes de IA como ChatGPT y Gemini, a quién recomiendan en su lugar y qué corregir primero.",
+      "longTitle": "Descripción extensa",
+      "long": "LoopLeads es un informe de visibilidad para negocios de servicios locales, como contratistas de climatización, plomería y electricidad. Hace a los asistentes de IA las preguntas que hacen los clientes, revisa el perfil de Google y el sitio web del negocio, e informa con qué frecuencia se nombra al negocio, a qué competidores se nombra en su lugar y qué corregir primero. Cada hallazgo indica su fuente y su fecha. LoopLeads funciona con Adbyrd, LLC y actualmente está en beta.",
+      "factsTitle": "Datos",
+      "facts": {
+        "1": "Producto: LoopLeads, un Informe Gratuito de Visibilidad Local y un Informe Completo de Visibilidad en IA de pago",
+        "2": "Empresa: Adbyrd, LLC",
+        "3": "Estado: beta",
+        "4": "Sitio web: loopleads.app"
+      },
+      "logoTitle": "Logotipo",
+      "logoBody": "Use el logotipo tal como se entrega: no cambie sus colores, no lo deforme ni le agregue efectos.",
+      "logoDownload": "Descargar el logotipo (SVG)",
+      "colorsTitle": "Colores",
+      "colors": {
+        "navy": "Azul marino",
+        "orange": "Naranja",
+        "ivory": "Marfil",
+        "slate": "Pizarra"
+      },
+      "pressTitle": "Contacto de prensa",
+      "pressBody": "Para entrevistas, datos o preguntas, escriba a",
+      "pressSubject": "Consulta de prensa"
+    },
+    "contact": {
+      "metaTitle": "Contacto — LoopLeads",
+      "title": "Contáctenos",
+      "intro": "Una sola dirección nos llega para todo. Respondemos por correo.",
+      "company": "LoopLeads funciona con Adbyrd, LLC.",
+      "topics": {
+        "support": {
+          "title": "Atención al cliente",
+          "body": "Preguntas sobre un informe, un pago, un reembolso o su cuenta.",
+          "subject": "Atención al cliente"
+        },
+        "sales": {
+          "title": "Servicio completo y alianzas",
+          "body": "Varias ubicaciones, trabajo de agencia o colaborar con nosotros.",
+          "subject": "Servicio completo"
+        },
+        "press": {
+          "title": "Prensa",
+          "body": "Entrevistas, datos y solicitudes de medios. Vea también el kit de prensa.",
+          "subject": "Consulta de prensa"
+        }
+      }
+    },
+    "register": {
+      "metaTitle": "Cree su cuenta — LoopLeads",
+      "title": "Cree su cuenta gratuita",
+      "intro": "Su informe vive en su cuenta, para que esté ahí cuando lo necesite.",
+      "steps": {
+        "1": "Escriba su correo: le enviamos un código de 6 dígitos, sin contraseña",
+        "2": "Cuéntenos sobre su negocio en cuatro pasos cortos",
+        "3": "Su informe gratuito aparece en su cuenta"
+      },
+      "formTitle": "Empiece con su correo",
+      "submitLabel": "Crear mi cuenta",
+      "haveAccount": "¿Ya tiene una cuenta?",
+      "signIn": "Iniciar sesión",
+      "signedInTitle": "Ya inició sesión",
+      "signedInBody": "Empiece un informe para otro negocio u otra ubicación.",
+      "signedInCta": "Empezar un informe nuevo"
+    },
+    "legal": {
+      "metaTitle": "Legal — LoopLeads",
+      "title": "Legal y cumplimiento",
+      "intro": "Los términos que se aplican cuando usa LoopLeads.",
+      "docs": {
+        "terms": {
+          "title": "Términos del servicio",
+          "body": "El acuerdo para usar LoopLeads y sus informes."
+        },
+        "privacy": {
+          "title": "Aviso de privacidad",
+          "body": "Qué datos recopilamos, para qué, con quién los compartimos y cuánto tiempo los conservamos."
+        },
+        "refunds": {
+          "title": "Política de reembolsos",
+          "body": "Cuándo se reembolsan los informes de pago, incluidos los reembolsos automáticos."
+        },
+        "acceptableUse": {
+          "title": "Uso aceptable",
+          "body": "Lo que puede y no puede hacer con LoopLeads."
+        }
+      }
+    },
+    "terms": {
+      "metaTitle": "Términos del servicio — LoopLeads",
+      "title": "Términos del servicio",
+      "intro": "Estos términos se aplican cuando usa LoopLeads, un servicio de Adbyrd, LLC.",
+      "sections": {
+        "service": {
+          "title": "El servicio",
+          "body": "LoopLeads elabora informes sobre cómo aparece un negocio en Google y en las respuestas de asistentes de IA, usando las API oficiales de los proveedores. Los informes describen lo observado en el momento indicado; las respuestas de la IA cambian con el tiempo."
+        },
+        "accounts": {
+          "title": "Su cuenta",
+          "body": "Inicia sesión con un código de un solo uso enviado a su correo. Mantenga seguro el acceso a ese correo. Los informes pertenecen a la cuenta que los solicitó."
+        },
+        "reports": {
+          "title": "Informes",
+          "body": "Los informes son informativos. No garantizan posiciones, clientes, ingresos ni recomendaciones de la IA, y no constituyen asesoría legal, financiera ni profesional."
+        },
+        "payments": {
+          "title": "Pagos",
+          "body": "Los informes de pago son compras únicas procesadas por Stripe. Los precios se muestran antes de pagar. Consulte la política de reembolsos."
+        },
+        "use": {
+          "title": "Uso aceptable",
+          "body": "Use LoopLeads como se describe en la política de uso aceptable."
+        },
+        "liability": {
+          "title": "Límites",
+          "body": "LoopLeads se ofrece tal cual, durante la beta. En la medida en que la ley lo permita, nuestra responsabilidad se limita al monto que pagó por el informe en cuestión."
+        },
+        "changes": {
+          "title": "Cambios",
+          "body": "Podemos actualizar estos términos. Mostraremos aquí la nueva fecha y, si los cambios son importantes, avisaremos a los clientes con sesión iniciada."
+        }
+      }
+    },
+    "refunds": {
+      "metaTitle": "Política de reembolsos — LoopLeads",
+      "title": "Política de reembolsos",
+      "intro": "Cómo funcionan los reembolsos del Informe Completo de Visibilidad en IA.",
+      "sections": {
+        "delivery": {
+          "title": "Reembolso automático si no se entrega",
+          "body": "Si su informe completo no se entrega en su cuenta dentro de las 24 horas posteriores al pago, reembolsamos el monto total a su método de pago original automáticamente. No necesita pedirlo."
+        },
+        "other": {
+          "title": "Otras preguntas sobre un cargo",
+          "body": "Si algo más no se ve bien en un cargo o en un informe, escriba a atención al cliente y lo revisaremos."
+        },
+        "how": {
+          "title": "Plazos",
+          "body": "Stripe procesa los reembolsos. Normalmente aparecen en su estado de cuenta en un plazo de 5 a 10 días hábiles, según su banco."
+        }
+      }
+    },
+    "acceptableUse": {
+      "metaTitle": "Uso aceptable — LoopLeads",
+      "title": "Uso aceptable",
+      "intro": "Mantengamos LoopLeads útil y justo para todos.",
+      "sections": {
+        "allowed": {
+          "title": "Puede",
+          "items": {
+            "1": "Solicitar informes de su propio negocio o de clientes que se lo pidieron",
+            "2": "Compartir sus informes y PDF con su equipo, clientes y socios",
+            "3": "Citar los hallazgos con su fecha y su fuente"
+          }
+        },
+        "notAllowed": {
+          "title": "No puede",
+          "items": {
+            "1": "Usar scripts o bots para solicitar informes",
+            "2": "Intentar acceder a informes o cuentas que no son suyos",
+            "3": "Tergiversar los hallazgos, por ejemplo quitando sus fechas o fuentes",
+            "4": "Revender los informes de LoopLeads como producto propio sin un acuerdo con nosotros"
+          }
+        },
+        "enforcement": {
+          "title": "Si se incumplen estas reglas",
+          "body": "Podemos limitar o cerrar el acceso. Los informes de pago ya entregados siguen disponibles, salvo que la ley exija otra cosa."
+        }
+      }
     }
   }
 }

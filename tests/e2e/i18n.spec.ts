@@ -19,7 +19,7 @@ test.describe("Spanish landing", () => {
   test("serves Spanish at /es with lang, hreflang and the switcher", async ({
     page,
   }) => {
-    await page.goto("/es");
+    await page.goto("/es/free-report");
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
       "Vea cómo aparece su negocio",
@@ -66,7 +66,7 @@ test.describe("Spanish landing", () => {
   test("submits in Spanish and lands on /es/check, with Spanish errors first", async ({
     page,
   }) => {
-    await page.goto("/es");
+    await page.goto("/es/free-report");
     await fillAndSubmitEs(page, "no-es-un-correo");
     await expect(
       page.getByText(/Escriba un correo electrónico válido/),
@@ -84,7 +84,7 @@ test.describe("Spanish landing", () => {
   test("switching language mid-journey keeps the request (E2E-016)", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/free-report");
     await page.getByLabel("Email").fill(uniqueEmail());
     await page.waitForTimeout(HUMAN_DELAY_MS);
     await page.getByRole("button", { name: "Request my free report" }).click();
@@ -147,7 +147,7 @@ test.describe("Spanish with JavaScript off", () => {
   test.use({ javaScriptEnabled: false });
 
   test("posts as a plain form and reaches /es/check", async ({ page }) => {
-    await page.goto("/es");
+    await page.goto("/es/free-report");
     await page.getByLabel(/Tipo de negocio/).selectOption("roofing");
     await fillAndSubmitEs(page, uniqueEmail());
     await expect(page).toHaveURL(/\/es\/check$/);

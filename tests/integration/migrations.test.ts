@@ -32,6 +32,12 @@ async function leadHasLocale() {
     where table_schema = 'app' and table_name = 'lead' and column_name = 'locale'`;
   return row!.n > 0;
 }
+async function columnExists(table: string, column: string) {
+  const [row] = await sql<{ n: number }[]>`
+    select count(*)::int as n from information_schema.columns
+    where table_schema = 'app' and table_name = ${table} and column_name = ${column}`;
+  return row!.n > 0;
+}
 async function interimCategoryCount() {
   const [row] = await sql<{ n: number }[]>`
     select count(*)::int as n from app.category where source = 'interim'`;
@@ -55,7 +61,7 @@ describe("migrations", () => {
   it("apply cleanly to a fresh database", async () => {
     await runMigrations(url());
     expect(await appTableCount()).toBe(22);
-    expect(await appliedCount()).toBe(12);
+    expect(await appliedCount()).toBe(13);
     expect(await rlsEnabled("lead")).toBe(true);
     expect(await rlsEnabled("purchase")).toBe(true);
     expect(await functionExists("hit_rate_limit")).toBe(true);
@@ -74,11 +80,24 @@ describe("migrations", () => {
 
   it("are idempotent when re-run", async () => {
     await runMigrations(url());
-    expect(await appliedCount()).toBe(12);
+    expect(await appliedCount()).toBe(13);
   });
 
-  it("roll back 1 step (listings and settings) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 1)).toEqual([
+  it("roll back 1 step (acquisition) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 1)).toEqual(["0012_acquisition"]);
+    expect(await columnExists("report_request", "acquisition_channel")).toBe(
+      false,
+    );
+    await runMigrations(url());
+    expect(await columnExists("report_request", "acquisition_channel")).toBe(
+      true,
+    );
+    expect(await appliedCount()).toBe(13);
+  });
+
+  it("roll back 2 steps (listings and settings) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 2)).toEqual([
+      "0012_acquisition",
       "0011_listings_settings",
     ]);
     expect(await functionExists("set_account_locale")).toBe(false);
@@ -86,11 +105,12 @@ describe("migrations", () => {
     await runMigrations(url());
     expect(await functionExists("set_account_locale")).toBe(true);
     expect(await rlsEnabled("business_listing")).toBe(true);
-    expect(await appliedCount()).toBe(12);
+    expect(await appliedCount()).toBe(13);
   });
 
-  it("roll back 2 steps (paid delivery) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 2)).toEqual([
+  it("roll back 3 steps (paid delivery) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 3)).toEqual([
+      "0012_acquisition",
       "0011_listings_settings",
       "0010_paid_delivery",
     ]);
@@ -98,11 +118,12 @@ describe("migrations", () => {
     expect(await appTableCount()).toBe(21);
     await runMigrations(url());
     expect(await functionExists("undelivered_paid_reports")).toBe(true);
-    expect(await appliedCount()).toBe(12);
+    expect(await appliedCount()).toBe(13);
   });
 
-  it("roll back 3 steps (deep scan) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 3)).toEqual([
+  it("roll back 4 steps (deep scan) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 4)).toEqual([
+      "0012_acquisition",
       "0011_listings_settings",
       "0010_paid_delivery",
       "0009_deep_scan",
@@ -112,11 +133,12 @@ describe("migrations", () => {
     await runMigrations(url());
     expect(await functionExists("start_deep_scan")).toBe(true);
     expect(await rlsEnabled("scan_answer")).toBe(true);
-    expect(await appliedCount()).toBe(12);
+    expect(await appliedCount()).toBe(13);
   });
 
-  it("roll back 4 steps (report files) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 4)).toEqual([
+  it("roll back 5 steps (report files) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 5)).toEqual([
+      "0012_acquisition",
       "0011_listings_settings",
       "0010_paid_delivery",
       "0009_deep_scan",
@@ -127,11 +149,12 @@ describe("migrations", () => {
     await runMigrations(url());
     expect(await functionExists("claim_report_files")).toBe(true);
     expect(await rlsEnabled("report_file")).toBe(true);
-    expect(await appliedCount()).toBe(12);
+    expect(await appliedCount()).toBe(13);
   });
 
-  it("roll back 5 steps (free limit) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 5)).toEqual([
+  it("roll back 6 steps (free limit) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 6)).toEqual([
+      "0012_acquisition",
       "0011_listings_settings",
       "0010_paid_delivery",
       "0009_deep_scan",
@@ -141,11 +164,12 @@ describe("migrations", () => {
     expect(await functionExists("recent_free_report")).toBe(false);
     await runMigrations(url());
     expect(await functionExists("recent_free_report")).toBe(true);
-    expect(await appliedCount()).toBe(12);
+    expect(await appliedCount()).toBe(13);
   });
 
-  it("roll back 6 steps (accounts) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 6)).toEqual([
+  it("roll back 7 steps (accounts) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 7)).toEqual([
+      "0012_acquisition",
       "0011_listings_settings",
       "0010_paid_delivery",
       "0009_deep_scan",
@@ -156,11 +180,12 @@ describe("migrations", () => {
     expect(await functionExists("ensure_account")).toBe(false);
     await runMigrations(url());
     expect(await functionExists("ensure_account")).toBe(true);
-    expect(await appliedCount()).toBe(12);
+    expect(await appliedCount()).toBe(13);
   });
 
-  it("roll back 7 steps (purchases) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 7)).toEqual([
+  it("roll back 8 steps (purchases) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 8)).toEqual([
+      "0012_acquisition",
       "0011_listings_settings",
       "0010_paid_delivery",
       "0009_deep_scan",
@@ -173,11 +198,12 @@ describe("migrations", () => {
     expect(await appTableCount()).toBe(17);
     await runMigrations(url());
 
-    expect(await appliedCount()).toBe(12);
+    expect(await appliedCount()).toBe(13);
   });
 
-  it("roll back 8 steps (scan jobs) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 8)).toEqual([
+  it("roll back 9 steps (scan jobs) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 9)).toEqual([
+      "0012_acquisition",
       "0011_listings_settings",
       "0010_paid_delivery",
       "0009_deep_scan",
@@ -190,11 +216,12 @@ describe("migrations", () => {
     expect(await functionExists("claim_scan_runs")).toBe(false);
     await runMigrations(url());
 
-    expect(await appliedCount()).toBe(12);
+    expect(await appliedCount()).toBe(13);
   });
 
-  it("roll back 9 steps (lead locale) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 9)).toEqual([
+  it("roll back 10 steps (lead locale) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 10)).toEqual([
+      "0012_acquisition",
       "0011_listings_settings",
       "0010_paid_delivery",
       "0009_deep_scan",
@@ -208,11 +235,12 @@ describe("migrations", () => {
     expect(await leadHasLocale()).toBe(false);
     await runMigrations(url());
     expect(await leadHasLocale()).toBe(true);
-    expect(await appliedCount()).toBe(12);
+    expect(await appliedCount()).toBe(13);
   });
 
-  it("roll back 10 steps (intake functions and seed) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 10)).toEqual([
+  it("roll back 11 steps (intake functions and seed) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 11)).toEqual([
+      "0012_acquisition",
       "0011_listings_settings",
       "0010_paid_delivery",
       "0009_deep_scan",
@@ -228,11 +256,12 @@ describe("migrations", () => {
     expect(await interimCategoryCount()).toBe(0);
     await runMigrations(url());
 
-    expect(await appliedCount()).toBe(12);
+    expect(await appliedCount()).toBe(13);
   });
 
-  it("roll back 11 steps (security layer) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 11)).toEqual([
+  it("roll back 12 steps (security layer) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 12)).toEqual([
+      "0012_acquisition",
       "0011_listings_settings",
       "0010_paid_delivery",
       "0009_deep_scan",
@@ -249,11 +278,12 @@ describe("migrations", () => {
     expect(await appliedCount()).toBe(1);
     await runMigrations(url());
     expect(await rlsEnabled("lead")).toBe(true);
-    expect(await appliedCount()).toBe(12);
+    expect(await appliedCount()).toBe(13);
   });
 
   it("roll back completely and re-apply", async () => {
     expect(await rollbackMigrations(url(), "all")).toEqual([
+      "0012_acquisition",
       "0011_listings_settings",
       "0010_paid_delivery",
       "0009_deep_scan",
@@ -271,6 +301,6 @@ describe("migrations", () => {
     expect(await appliedCount()).toBe(0);
     await runMigrations(url());
     expect(await appTableCount()).toBe(22);
-    expect(await appliedCount()).toBe(12);
+    expect(await appliedCount()).toBe(13);
   });
 });
