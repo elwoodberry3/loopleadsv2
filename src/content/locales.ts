@@ -16,15 +16,15 @@ import type { Locale } from "@/contracts/locale";
  * named person is served on preview deployments only; production returns 404 for it and
  * never auto-detects it.
  *
- * Spanish: DRAFT. Written by LoopLeads engineering, not yet reviewed by a fluent reviewer.
- * Literal machine translation is not release-ready (LL-CR-2026-001 §6.5).
+ * Spanish: reviewer named by the owner on 2026-12-19 (Marisol Ortiz-Rivera, Spanish copy lead).
+ * Consent, privacy and legal wording stay drafts in every language until counsel approves.
  */
 export const LOCALE_RELEASE: Record<
   Locale,
   { reviewed: boolean; reviewer: string | null }
 > = {
   en: { reviewed: true, reviewer: "owner" },
-  es: { reviewed: false, reviewer: null },
+  es: { reviewed: true, reviewer: "Marisol Ortiz-Rivera" },
 };
 
 /** Native names for the language switcher (always shown in their own language). */

@@ -94,12 +94,20 @@ describe("language release gate (ADR-0005)", () => {
     );
   });
 
-  it("serves unreviewed Spanish on previews but not in production", () => {
-    expect(LOCALE_RELEASE.es.reviewed).toBe(false);
-    expect(isLocaleAvailable("es", { VERCEL_ENV: "preview" })).toBe(true);
-    expect(isLocaleAvailable("es", { VERCEL_ENV: "production" })).toBe(false);
+  it("serves reviewed languages in production, each with a named reviewer", () => {
+    for (const l of LOCALES)
+      if (LOCALE_RELEASE[l].reviewed)
+        expect(LOCALE_RELEASE[l].reviewer).toMatch(/\S/);
+    expect(LOCALE_RELEASE.es).toEqual({
+      reviewed: true,
+      reviewer: "Marisol Ortiz-Rivera",
+    });
+    expect(isLocaleAvailable("es", { VERCEL_ENV: "production" })).toBe(true);
     expect(isLocaleAvailable("en", { VERCEL_ENV: "production" })).toBe(true);
-    expect(availableLocales({ VERCEL_ENV: "production" })).toEqual(["en"]);
+    expect(availableLocales({ VERCEL_ENV: "production" })).toEqual([
+      "en",
+      "es",
+    ]);
     expect(availableLocales({})).toEqual(["en", "es"]);
   });
 
