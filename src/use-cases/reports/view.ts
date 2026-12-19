@@ -1,4 +1,5 @@
 import "server-only";
+import { trackEvent } from "@/server/events/store";
 import { z } from "zod";
 import { PDF_QUEUE, pdfStateFor, type PdfState } from "@/domain/report/pdf";
 import { loadReportPdf } from "@/server/reports/file-store";
@@ -96,3 +97,19 @@ export type DeepView = {
 export type PdfView = { state: PdfState; kickFileId: string | null };
 
 export { listAccountReports } from "@/server/reports/notify-store";
+
+/**
+ * "Report viewed" (§17): the owner opened a finished report. Counted per page load; the
+ * Measures page uses distinct reports. Pages still being built (which reload themselves)
+ * are not counted.
+ */
+export async function noteReportViewed(
+  account: { organizationId: string },
+  reportRequestId: string,
+  kind: "free" | "full",
+): Promise<void> {
+  await trackEvent(account.organizationId, "report.viewed", {
+    reportRequestId,
+    kind,
+  });
+}

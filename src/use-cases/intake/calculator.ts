@@ -1,3 +1,4 @@
+import { trackEvent } from "@/server/events/store";
 import {
   CALCULATOR_FIELDS,
   CALCULATOR_INTENTS,
@@ -97,6 +98,24 @@ export async function submittedSessionEmail(
 ): Promise<string | null> {
   const resolved = await resolveSession(token, now);
   return resolved.state === "submitted" ? resolved.session.email : null;
+}
+
+/**
+ * The funnel's sign-up step (DEC-003): the landing-form email for the code, recorded as
+ * "registration started" (§17). Null when the cookie isn't a submitted calculator.
+ */
+export async function beginFunnelSignUp(
+  token: string | undefined,
+  now = new Date(),
+): Promise<string | null> {
+  const resolved = await resolveSession(token, now);
+  if (resolved.state !== "submitted" || !resolved.session.email) return null;
+  await trackEvent(
+    resolved.session.organizationId,
+    "account.registration.started",
+    { data: { channel: "funnel" } },
+  );
+  return resolved.session.email;
 }
 
 export type CalculatorView =

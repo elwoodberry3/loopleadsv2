@@ -1,4 +1,5 @@
 import "server-only";
+import { trackEvent } from "@/server/events/store";
 import {
   signInCodeSchema,
   signInEmailSchema,
@@ -164,6 +165,9 @@ export async function verifySignInCode(input: {
     userId: account.userId,
     created: account.created,
   });
+  if (account.created)
+    await trackEvent(account.organizationId, "account.registration.completed");
+  await trackEvent(account.organizationId, "account.authentication.completed");
   // Reports that finished before the account existed get their email now (once each).
   const reportReady = await queueReportReadyEmails(
     account.organizationId,

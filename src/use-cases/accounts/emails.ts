@@ -65,3 +65,39 @@ export function reportEmail(
   });
   return { subject: t("subject", { business: businessName }), html, text };
 }
+
+/**
+ * Operational alert for the team (S8): what happened and the ids to look up, never
+ * customer email, names or report content. Sent in English to ALERT_EMAIL.
+ */
+export function alertEmail(alert: {
+  alert: "outbox_dead" | "scan_failed" | "report_late" | "refund_issued";
+  reportRequestId: string | null;
+  detail: string | null;
+  organizationId: string;
+}) {
+  const t = createTranslator({
+    locale: "en",
+    messages: MESSAGES.en,
+    namespace: "email.alert",
+  });
+  const { html, text } = renderSimpleEmail({
+    lang: "en",
+    heading: t(`${alert.alert}.title`),
+    paragraphs: [
+      t(`${alert.alert}.body`),
+      t("ids", {
+        organization: alert.organizationId,
+        report: alert.reportRequestId ?? "-",
+        detail: alert.detail ?? "-",
+      }),
+      t("runbook"),
+    ],
+    footer: t("footer"),
+  });
+  return {
+    subject: t("subject", { title: t(`${alert.alert}.title`) }),
+    html,
+    text,
+  };
+}

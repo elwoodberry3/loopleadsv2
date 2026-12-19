@@ -8,6 +8,10 @@
     {
       "path": "/api/cron/deep-watchdog",
       "schedule": "0 * * * *"
+    },
+    {
+      "path": "/api/cron/retention",
+      "schedule": "30 7 * * *"
     }
   ]
 }

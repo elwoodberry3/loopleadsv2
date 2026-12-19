@@ -1,6 +1,7 @@
 import "server-only";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { recordStripeEvent, tables, withOrg } from "@/server/db";
+import { recordEvent } from "@/server/events/store";
 
 type Tx = Parameters<Parameters<typeof withOrg>[1]>[0];
 
@@ -195,6 +196,20 @@ export async function applyPaid(
         deepScanRunId: scan!.id,
       })
       .where(eq(tables.purchase.id, p.id));
+    const tracked = {
+      reportRequestId: p.reportRequestId,
+      kind: "full" as const,
+    };
+    await recordEvent(tx, args.organizationId, "payment.succeeded", {
+      ...tracked,
+      data: { purchaseId: p.id },
+    });
+    await recordEvent(
+      tx,
+      args.organizationId,
+      "report.generation.queued",
+      tracked,
+    );
     return "applied";
   });
 }
@@ -220,7 +235,16 @@ export async function applyFailed(
           eq(tables.purchase.status, "pending"),
         ),
       )
-      .returning({ id: tables.purchase.id });
+      .returning({
+        id: tables.purchase.id,
+        reportRequestId: tables.purchase.reportRequestId,
+      });
+    if (updated[0])
+      await recordEvent(tx, args.organizationId, "payment.failed", {
+        reportRequestId: updated[0].reportRequestId,
+        kind: "full",
+        data: { purchaseId: updated[0].id },
+      });
     return updated.length ? "applied" : "ignored";
   });
 }

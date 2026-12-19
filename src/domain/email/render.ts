@@ -15,7 +15,8 @@ export type SimpleEmail = {
   lang: string;
   heading: string;
   paragraphs: string[];
-  button: { label: string; url: string };
+  /** Optional: operator alerts (S8) have no button. */
+  button?: { label: string; url: string };
   footer: string;
 };
 
@@ -23,8 +24,8 @@ export function renderSimpleEmail(e: SimpleEmail): {
   html: string;
   text: string;
 } {
-  const url = new URL(e.button.url);
-  if (url.protocol !== "https:" && url.hostname !== "localhost")
+  const url = e.button ? new URL(e.button.url) : null;
+  if (url && url.protocol !== "https:" && url.hostname !== "localhost")
     throw new Error("unsafe_url");
   const p = e.paragraphs
     .map(
@@ -36,15 +37,16 @@ export function renderSimpleEmail(e: SimpleEmail): {
     `<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;color:#121627">` +
     `<p style="font-size:20px;font-weight:bold;margin:0 0 24px">LoopLeads</p>` +
     `<h1 style="font-size:22px;margin:0 0 16px">${escapeHtml(e.heading)}</h1>${p}` +
-    `<p style="margin:24px 0"><a href="${escapeHtml(url.toString())}" style="background:#E07A40;color:#121627;font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:8px;display:inline-block">${escapeHtml(e.button.label)}</a></p>` +
+    (url && e.button
+      ? `<p style="margin:24px 0"><a href="${escapeHtml(url.toString())}" style="background:#E07A40;color:#121627;font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:8px;display:inline-block">${escapeHtml(e.button.label)}</a></p>`
+      : "") +
     `<p style="font-size:12px;color:#38434F;margin:32px 0 0">${escapeHtml(e.footer)}</p>` +
     `</div></body></html>`;
   const text = [
     e.heading,
     "",
     ...e.paragraphs,
-    "",
-    `${e.button.label}: ${url.toString()}`,
+    ...(url && e.button ? ["", `${e.button.label}: ${url.toString()}`] : []),
     "",
     e.footer,
   ].join("\n");

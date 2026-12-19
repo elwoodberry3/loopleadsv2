@@ -17,6 +17,7 @@ import type { Locale } from "@/contracts/locale";
 import { SUPPORT_EMAIL } from "@/contracts/support";
 import { Link } from "@/i18n/navigation";
 import { getLibraryItem, getListings } from "@/use-cases/accounts/library";
+import { noteReportViewed } from "@/use-cases/reports/view";
 import { requireAccount } from "@/use-cases/accounts/require-account";
 import { getPurchaseState } from "@/use-cases/checkout/checkout";
 import { parseCheckoutReturn } from "@/use-cases/checkout/urls";
@@ -78,6 +79,9 @@ export default async function ReportPage({
     getTranslations({ locale, namespace: "reportPage" }),
   ]);
   const query = await searchParams;
+  if (deep.state === "ready") await noteReportViewed(account, reportId, "full");
+  else if (view.report.state === "ready")
+    await noteReportViewed(account, reportId, "free");
   const returned = parseCheckoutReturn(query.checkout);
   // Stop reloading after a couple of minutes: Stripe's confirmation can lag (S6).
   const slow =

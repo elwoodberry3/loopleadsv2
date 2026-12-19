@@ -1,5 +1,7 @@
 import "server-only";
+import { queueAlert } from "@/server/alerts/store";
 import { requestDeliveryRefund } from "@/server/checkout/store";
+import { lateReports } from "@/server/events/store";
 import {
   startDeepScanRun,
   undeliveredPaidReports,
@@ -13,6 +15,10 @@ import { requestDeepJobs } from "./deep-request";
 
 /** Owner policy (2026-12-10): a paid report not delivered within 24 hours is refunded. */
 export const DELIVERY_PROMISE_MS = 24 * 60 * 60 * 1000;
+
+/** Delivery targets that raise an alert (DEC-011, owner 2026-12-19). */
+export const LATE_FREE_MINUTES = 5;
+export const LATE_FULL_MINUTES = 45;
 
 export type WatchdogAction = "refund" | "restart" | "wait" | "pdf";
 
@@ -46,6 +52,7 @@ export async function runDeepWatchdog(now = new Date()) {
     waiting: 0,
     pdf: 0,
     errors: 0,
+    late: 0,
   };
   const outbox: string[] = [];
   const restart: string[] = [];
@@ -65,6 +72,13 @@ export async function runDeepWatchdog(now = new Date()) {
         if (ids.length) {
           counts.refunded += 1;
           log.warn("delivery.refund_requested", { purchaseId: r.purchaseId });
+          const alert = await queueAlert(
+            r.organizationId,
+            "refund_issued",
+            r.purchaseId,
+            { reportRequestId: r.reportRequestId, detail: "full" },
+          );
+          if (alert) outbox.push(alert);
         }
       } else if (action === "restart") {
         restart.push(await startDeepScanRun(r.reportRequestId));
@@ -76,6 +90,19 @@ export async function runDeepWatchdog(now = new Date()) {
     } catch (error) {
       counts.errors += 1;
       log.error("delivery.check_failed", { purchaseId: r.purchaseId, error });
+    }
+  }
+  // Reports past the delivery targets (DEC-011): one alert per report.
+  for (const late of await lateReports(LATE_FREE_MINUTES, LATE_FULL_MINUTES)) {
+    const alert = await queueAlert(
+      late.organizationId,
+      "report_late",
+      `${late.kind}:${late.reportRequestId}`,
+      { reportRequestId: late.reportRequestId, detail: late.kind },
+    );
+    if (alert) {
+      outbox.push(alert);
+      counts.late += 1;
     }
   }
   if (outbox.length) await drainOutbox({ ids: outbox });

@@ -92,6 +92,13 @@
       "when": 1797526280230,
       "tag": "0012_acquisition",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797694154822,
+      "tag": "0013_events_retention",
+      "breakpoints": true
     }
   ]
 }
