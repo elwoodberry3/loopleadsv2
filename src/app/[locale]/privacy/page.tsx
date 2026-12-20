@@ -19,7 +19,7 @@ export async function generateMetadata({
   };
 }
 
-/** Privacy notice. DRAFT in every language — owner/legal to approve before production. */
+/** Privacy notice. Wording approved by the owner and counsel 2026-12-19 (EN and ES). */
 export default async function PrivacyPage({
   params,
 }: PageProps<"/[locale]/privacy">) {
@@ -33,9 +33,6 @@ export default async function PrivacyPage({
         <h1 className="mt-6 font-display text-3xl font-extrabold tracking-tight text-navy-900">
           {t("title")}
         </h1>
-        <p className="mt-2 text-sm font-semibold text-orange-700">
-          {t("status")}
-        </p>
         {SECTIONS.map((key) => (
           <section key={key} className="mt-8">
             <h2 className="font-display text-xl font-bold text-navy-900">

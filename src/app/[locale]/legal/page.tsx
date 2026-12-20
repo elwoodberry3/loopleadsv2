@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { DraftNotice, PageIntro, SitePage } from "@/components/site/site-page";
+import { PageIntro, SitePage } from "@/components/site/site-page";
 import { Card } from "@/components/ui/card";
 import type { Locale } from "@/contracts/locale";
 import { localeAlternates } from "@/i18n/metadata";
@@ -28,20 +28,16 @@ export async function generateMetadata({
   };
 }
 
-/** Legal and compliance index (S7). Every document is a draft until counsel approves it. */
+/** Legal and compliance index (S7). Wording approved by the owner and counsel 2026-12-19. */
 export default async function LegalPage({
   params,
 }: PageProps<"/[locale]/legal">) {
   const locale = (await params).locale as Locale;
   if (!isFunnelEnabled() || !isLocaleAvailable(locale)) notFound();
-  const [t, tSite] = await Promise.all([
-    getTranslations({ locale, namespace: "site.legal" }),
-    getTranslations({ locale, namespace: "site" }),
-  ]);
+  const t = await getTranslations({ locale, namespace: "site.legal" });
   return (
     <SitePage locale={locale} path="/legal" locales={availableLocales()} narrow>
       <PageIntro title={t("title")} intro={t("intro")} />
-      <DraftNotice>{tSite("legalDraft")}</DraftNotice>
       <ul className="mt-8 flex flex-col gap-4">
         {DOCS.map((d) => (
           <li key={d.key}>

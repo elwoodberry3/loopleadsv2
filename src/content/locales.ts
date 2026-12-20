@@ -5,8 +5,8 @@ import type { Locale } from "@/contracts/locale";
  * language; a unit test fails if they differ).
  *
  * - `product.freeName`: D1 is OPEN. "Free Local Visibility Report" is a placeholder.
- * - `consent.*` and `privacy.*`: DRAFT in every language; owner/legal to approve before
- *   production use. Bump CONSENT_TEXT_VERSION below when consent wording changes.
+ * - `consent.*`, `privacy.*` and the legal pages: approved by the owner and counsel on
+ *   2026-12-19 (EN and ES). Bump CONSENT_TEXT_VERSION below when consent wording changes.
  * - Copy rules (CLAUDE.md): no guarantees of rankings, leads or AI recommendations; no
  *   "instant" or "exactly what customers see" claims; the same claims in every language.
  */
@@ -17,7 +17,6 @@ import type { Locale } from "@/contracts/locale";
  * never auto-detects it.
  *
  * Spanish: reviewer named by the owner on 2026-12-19 (Marisol Ortiz-Rivera, Spanish copy lead).
- * Consent, privacy and legal wording stay drafts in every language until counsel approves.
  */
 export const LOCALE_RELEASE: Record<
   Locale,
@@ -38,6 +37,6 @@ export const LOCALE_NAMES: Record<Locale, string> = {
  * wording changes; the version is stored with each consent row.
  */
 export const CONSENT_TEXT_VERSION: Record<Locale, string> = {
-  en: "draft-2026-11-28",
-  es: "draft-es-2026-12-03",
+  en: "2026-12-19",
+  es: "es-2026-12-19",
 };

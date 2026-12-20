@@ -34,7 +34,7 @@ export default async function Page({
       locales={availableLocales()}
       namespace="refunds"
       sections={["delivery", "other", "how"]}
-      draft
+      narrow
     />
   );
 }

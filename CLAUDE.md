@@ -116,7 +116,7 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | CR decisions DEC-001, DEC-002, DEC-005 | Resolved by ADR-0004 and ADR-0006 (campaign registry owner still to be named) | APPROVED (2026-12-03) |
 | LL-CR-2026-001 decisions DEC-003, DEC-004, DEC-006 to DEC-018 | Listed in `docs/cr/LL-CR-2026-001.md` §25 (a different CR from LL-CR-2026-1211-001) | OPEN |
 | Data retention (DEC-009) | Periods in `docs/decisions/ADR-0003-retention.md`; daily job, dry run until enabled; stale leads reviewed by hand (HubSpot too) | APPROVED (2026-12-19) |
-| Consent and privacy wording | Draft text in `src/content/messages/{en,es}.json` | PROPOSED (owner/legal to approve) |
+| Consent, privacy and legal wording | Text in `src/content/messages/{en,es}.json`; consent versions `2026-12-19` / `es-2026-12-19` | APPROVED (2026-12-19, owner and counsel, EN and ES) |
 | File storage | Private Supabase Storage bucket, short-lived signed links after an ownership check; ready only once the PDF is stored | APPROVED (2026-12-11, ADR-0010) |
 | PDF method (S3) | Headless Chromium prints the real report page (tagged PDF); results show at once, Ready label and email wait for the stored PDF | APPROVED (2026-12-12) |
 | Background jobs | Postgres job table (`scan_run` leases, `app.claim_scan_runs`) | APPROVED (2026-12-10; replaces the Inngest/Trigger.dev proposal) |
@@ -130,7 +130,7 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | AI surfaces measured (D7) | OpenAI Responses API + web search; Gemini with Google Search grounding; Places API for review data. Deep report adds Gemini with Maps grounding as a separate third assistant. No AI Overviews (no official API). Label as API, never "what customers see" | APPROVED (2026-12-05; Maps added 2026-12-12) |
 | Deep report spec (S4) | 7 question styles, ~40 questions x 3 runs; "named in X of N", no overall score; competitors matched against Google's top 20; rule-based action plan (max 8); other listings entered by the customer (form in S5); free checklist rerun | APPROVED (2026-12-12) |
 | Signed-in app (S6) | Overview, My reports, Settings; listings saved per business and shown as "you told us" in later full reports; new report skips the landing form; support email support@loopleads.app; account deletion through support until S8 | APPROVED (2026-12-12) |
-| Public website (S7) | Site at `/`, landing at `/free-report`, sign-up at `/register`; pricing shows free and $79.99, done-for-you priced on request; legal pages are drafts pending counsel; proof shown only from real, approved data | APPROVED (2026-12-17) |
+| Public website (S7) | Site at `/`, landing at `/free-report`, sign-up at `/register`; pricing shows free and $79.99, done-for-you priced on request; legal pages approved 2026-12-19; proof shown only from real, approved data | APPROVED (2026-12-17) |
 | Delivery targets (DEC-011) | Alert if a free report isn't Ready in 5 minutes or a full report isn't delivered 45 minutes after payment; refund at 24 hours unchanged | APPROVED (2026-12-19) |
 | Release approval | Steve Berry (owner) signs off go-live; each S8c step needs explicit approval | APPROVED (2026-12-19) |
 | Cost ceiling per report (D11) | $1 per free report, $15 per paid report, enforced per scan | APPROVED (2026-12-10) |

@@ -65,7 +65,7 @@ describe("submitLead", () => {
       ["marketing_email", true],
       ["transactional_report", true],
     ]);
-    expect(consent[0]!.text_version).toMatch(/^draft-/);
+    expect(consent[0]!.text_version).toBe("2026-12-19");
 
     const [event] = await admin<
       { id: string; status: string; payload: Record<string, unknown> }[]
@@ -109,9 +109,7 @@ describe("submitLead", () => {
     expect(lead!.locale).toBe("es");
     const consent = await admin<{ text_version: string }[]>`
       select text_version from app.consent where lead_id = ${lead!.id}`;
-    expect(consent.every((c) => c.text_version.startsWith("draft-es-"))).toBe(
-      true,
-    );
+    expect(consent.every((c) => c.text_version.startsWith("es-"))).toBe(true);
     const [event] = await admin<{ payload: { locale?: string } }[]>`
       select payload from app.integration_event where organization_id = (
         select organization_id from app.lead where id = ${lead!.id})`;

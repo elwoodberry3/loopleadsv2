@@ -102,18 +102,6 @@ export function Bullets({ items }: { items: readonly string[] }) {
   );
 }
 
-/** "Draft, under legal review" notice for legal pages until counsel approves them. */
-export function DraftNotice({ children }: { children: ReactNode }) {
-  return (
-    <p
-      role="note"
-      className="mt-4 rounded-xl bg-orange-100 p-3 text-sm font-semibold text-orange-700"
-    >
-      {children}
-    </p>
-  );
-}
-
 /** A bullet list from the message catalog, stored as {"1": "...", "2": "..."} (key parity). */
 export function listItems(raw: unknown): string[] {
   return raw && typeof raw === "object"

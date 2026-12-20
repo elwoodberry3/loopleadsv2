@@ -3,7 +3,6 @@ import { getTranslations } from "next-intl/server";
 import {
   Bullets,
   listItems,
-  DraftNotice,
   PageIntro,
   Section,
   SitePage,
@@ -23,7 +22,7 @@ export async function ContentPage({
   locales,
   namespace,
   sections,
-  draft = false,
+  narrow = false,
   cta,
   before,
   after,
@@ -33,24 +32,20 @@ export async function ContentPage({
   locales: readonly Locale[];
   namespace: string;
   sections: readonly string[];
-  /** Legal copy not yet approved by counsel: shows the draft notice. */
-  draft?: boolean;
+  /** Narrow reading column (legal documents). */
+  narrow?: boolean;
   cta?: { label: string; href: string };
   before?: ReactNode;
   after?: ReactNode;
 }) {
-  const [t, tSite] = await Promise.all([
-    getTranslations({ locale, namespace: `site.${namespace}` }),
-    getTranslations({ locale, namespace: "site" }),
-  ]);
+  const t = await getTranslations({ locale, namespace: `site.${namespace}` });
   return (
-    <SitePage locale={locale} path={path} locales={locales} narrow={draft}>
+    <SitePage locale={locale} path={path} locales={locales} narrow={narrow}>
       <PageIntro
         eyebrow={t.has("eyebrow") ? t("eyebrow") : undefined}
         title={t("title")}
         intro={t.has("intro") ? t("intro") : undefined}
       />
-      {draft ? <DraftNotice>{tSite("legalDraft")}</DraftNotice> : null}
       {cta ? (
         <Link href={cta.href} className={`${buttonClass("primary")} mt-6`}>
           {cta.label}
