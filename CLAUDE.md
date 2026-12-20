@@ -55,6 +55,8 @@ paid analysis and help. Read `docs/build-plan.md` for the phase you are working 
   dependency overrides; sitemap/robots only for launched production; go-live switch
   `LAUNCH_APPROVED` (production refuses to start if `launchProblems()` finds anything);
   runbooks in `docs/runbooks/`. Phase 2b gate passed 2026-12-19; release approver: Steve Berry.
+- Production database migrated 2026-12-19 (all 15 migrations, DB migrate (production) run
+  50555214477).
 - Merged 2026-12-11: Slice C free baseline report (PR #20, migration 0004) and Stripe test-mode
   checkout + webhook (PR #21, migration 0005). Staging has both migrations.
 - **Product model changed 2026-12-10 (ADR-0009):** free baseline report + paid deep report run
@@ -108,7 +110,9 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | Category list (D6) | Interim curated list in `src/contracts/categories.ts`; final source still OPEN | APPROVED as interim (2026-11-28) |
 | LL-CR-2026-001 sequencing | Revenue path first: scan spike + Slices B–E, then F2–F4 (`docs/cr/traceability.md`) | APPROVED (2026-12-04; replaces 2026-12-03 order) |
 | Domains, i18n, acquisition/geo, events, visualization | ADR-0004 to ADR-0008 | APPROVED (2026-12-03) |
-| Languages | English at `/`, Spanish at `/es` (next-intl). Spanish copy is DRAFT: preview-only until a named reviewer approves | APPROVED (2026-12-03); Spanish copy PROPOSED |
+| Languages | English at `/`, Spanish at `/es` (next-intl). Spanish copy reviewer: Marisol Ortiz-Rivera; Spanish launches with English | APPROVED (2026-12-03; Spanish release 2026-12-19) |
+| Production address | `loopleads.app` for the site and email (`NEXT_PUBLIC_SITE_URL`, `EMAIL_FROM`) | APPROVED (2026-12-19) |
+| Sales tax | Not collected for the paid report (owner's accountant, 2026-12-19); no Stripe Tax | APPROVED (2026-12-19) |
 | CR decisions DEC-001, DEC-002, DEC-005 | Resolved by ADR-0004 and ADR-0006 (campaign registry owner still to be named) | APPROVED (2026-12-03) |
 | LL-CR-2026-001 decisions DEC-003, DEC-004, DEC-006 to DEC-018 | Listed in `docs/cr/LL-CR-2026-001.md` §25 (a different CR from LL-CR-2026-1211-001) | OPEN |
 | Data retention (DEC-009) | Periods in `docs/decisions/ADR-0003-retention.md`; daily job, dry run until enabled; stale leads reviewed by hand (HubSpot too) | APPROVED (2026-12-19) |
