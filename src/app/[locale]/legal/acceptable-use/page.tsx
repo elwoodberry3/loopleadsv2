@@ -34,7 +34,7 @@ export default async function Page({
       locales={availableLocales()}
       namespace="acceptableUse"
       sections={["allowed", "notAllowed", "enforcement"]}
-      draft
+      narrow
     />
   );
 }

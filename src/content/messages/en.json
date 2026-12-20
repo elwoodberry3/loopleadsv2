@@ -196,7 +196,6 @@
   },
   "privacy": {
     "title": "Privacy notice",
-    "status": "Draft — not yet approved",
     "sections": {
       "collect": {
         "title": "What we collect",
@@ -758,7 +757,6 @@
     }
   },
   "site": {
-    "legalDraft": "Draft: this document is under legal review and may change before launch.",
     "nav": {
       "label": "Main",
       "product": "Product",

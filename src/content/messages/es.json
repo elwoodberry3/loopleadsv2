@@ -196,7 +196,6 @@
   },
   "privacy": {
     "title": "Aviso de privacidad",
-    "status": "Borrador — todavía no aprobado",
     "sections": {
       "collect": {
         "title": "Qué recopilamos",
@@ -758,7 +757,6 @@
     }
   },
   "site": {
-    "legalDraft": "Borrador: este documento está en revisión legal y puede cambiar antes del lanzamiento.",
     "nav": {
       "label": "Principal",
       "product": "Producto",

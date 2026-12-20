@@ -42,7 +42,7 @@ export default async function Page({
         "liability",
         "changes",
       ]}
-      draft
+      narrow
     />
   );
 }

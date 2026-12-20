@@ -73,9 +73,9 @@ test.describe("public website (S7)", () => {
     await expect(
       page.getByRole("heading", { name: "In beta with" }),
     ).toHaveCount(0);
-    // Legal drafts are labelled as drafts.
+    // Approved legal pages carry no draft notice.
     await page.goto("/legal/terms");
-    await expect(page.getByRole("note")).toContainText("under legal review");
+    await expect(page.getByText("under legal review")).toHaveCount(0);
   });
 
   test("Spanish website pages are in Spanish", async ({ page }) => {
