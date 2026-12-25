@@ -43,7 +43,8 @@ export function e2eServerEnv(): Record<string, string> {
     LANDING_VIDEO_SRC: E2E_MEDIA.src,
     LANDING_VIDEO_CAPTIONS_SRC: E2E_MEDIA.captions,
     LANDING_VIDEO_POSTER_SRC: "",
-    NEXT_PUBLIC_GTM_ID: "",
+    // Tag Manager id for the consent tests; requests to Google are stubbed there.
+    NEXT_PUBLIC_GTM_ID: "GTM-E2ETEST",
     // The owner's Measures page (S8) opens for this address only.
     OWNER_EMAILS: E2E_OWNER_EMAIL,
   };

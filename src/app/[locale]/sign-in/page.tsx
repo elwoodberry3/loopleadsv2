@@ -6,7 +6,7 @@ import { requestCodeAction } from "@/app/actions/auth";
 import { AuthCard, FormNotice } from "@/components/auth/auth-card";
 import { buttonClass } from "@/components/ui/button";
 import { Field, inputClass } from "@/components/ui/field";
-import { SiteHeader } from "@/components/ui/site-header";
+import { PublicShell } from "@/components/site/site-page";
 import {
   parseReturnPath,
   parseSignInError,
@@ -38,8 +38,7 @@ export default async function SignInPage({
   const t = await getTranslations("auth");
   const available = isSignInAvailable();
   return (
-    <>
-      <SiteHeader path="/sign-in" locales={availableLocales()} />
+    <PublicShell locale={locale} path="/sign-in" locales={availableLocales()}>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-20 sm:px-6">
         <AuthCard eyebrow={t("eyebrow")} title={t("title")} intro={t("intro")}>
           {sp.signedOut === "1" ? (
@@ -100,6 +99,6 @@ export default async function SignInPage({
           )}
         </AuthCard>
       </main>
-    </>
+    </PublicShell>
   );
 }

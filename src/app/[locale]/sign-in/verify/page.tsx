@@ -7,7 +7,7 @@ import { requestCodeAction, verifyCodeAction } from "@/app/actions/auth";
 import { AuthCard, FormNotice } from "@/components/auth/auth-card";
 import { buttonClass } from "@/components/ui/button";
 import { Field, inputClass } from "@/components/ui/field";
-import { SiteHeader } from "@/components/ui/site-header";
+import { PublicShell } from "@/components/site/site-page";
 import {
   maskEmail,
   parseReturnPath,
@@ -47,8 +47,7 @@ export default async function VerifyPage({
   const error = parseSignInError(sp.error);
   const t = await getTranslations("auth");
   return (
-    <>
-      <SiteHeader path="/sign-in" locales={availableLocales()} />
+    <PublicShell locale={locale} path="/sign-in" locales={availableLocales()}>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-20 sm:px-6">
         <AuthCard
           eyebrow={t("eyebrow")}
@@ -116,6 +115,6 @@ export default async function VerifyPage({
           </p>
         </AuthCard>
       </main>
-    </>
+    </PublicShell>
   );
 }

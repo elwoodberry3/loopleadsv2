@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import Script from "next/script";
 import { LeadForm } from "@/components/landing/lead-form";
 import { Vsl } from "@/components/landing/vsl";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { SiteHeader } from "@/components/ui/site-header";
+import { ConsentGtm } from "@/components/site/consent-gtm";
+import { PublicShell } from "@/components/site/site-page";
 import { INTERIM_CATEGORIES } from "@/contracts/categories";
 import type { Locale } from "@/contracts/locale";
 import { localeAlternates } from "@/i18n/metadata";
@@ -59,28 +58,37 @@ async function Landing({ locale }: { locale: Locale }) {
     label: tCategory(c.slug),
   }));
   return (
-    <>
-      {gtmId ? <GoogleTagManager id={gtmId} /> : null}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[640px] bg-[radial-gradient(ellipse_at_top,color-mix(in_srgb,var(--color-orange-500)_16%,transparent),transparent_65%)]"
-      />
-      <SiteHeader path="/free-report" locales={availableLocales()} />
+    <PublicShell
+      locale={locale}
+      path="/free-report"
+      locales={availableLocales()}
+    >
+      {gtmId && /^GTM-[A-Z0-9]+$/.test(gtmId) ? (
+        <ConsentGtm id={gtmId} />
+      ) : null}
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-20 sm:px-6">
         <section
           aria-labelledby="hero-title"
-          className="motion-rise pt-6 text-center sm:pt-10"
+          className="on-ink bleed relative overflow-hidden bg-ink-900 pt-10 pb-14 text-center text-neutral-0 sm:pt-14 sm:pb-16"
         >
-          <Badge>{product}</Badge>
-          <h1
-            id="hero-title"
-            className="mx-auto mt-5 max-w-4xl font-display text-3xl font-extrabold tracking-tight text-balance text-navy-900 sm:text-5xl"
-          >
-            {t("headline")}
-          </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-pretty text-slate-500">
-            {t("subhead")}
-          </p>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 left-1/2 h-80 w-[36rem] -translate-x-1/2 rounded-full bg-orange-500/20 blur-3xl"
+          />
+          <div className="motion-rise relative">
+            <p className="inline-flex rounded-full border border-ink-700 bg-ink-900 px-3 py-1 text-sm font-semibold text-orange-500">
+              {product}
+            </p>
+            <h1
+              id="hero-title"
+              className="mx-auto mt-5 max-w-4xl font-display text-3xl font-extrabold tracking-tight text-balance sm:text-5xl"
+            >
+              {t("headline")}
+            </h1>
+            <p className="mx-auto mt-4 max-w-2xl text-lg text-pretty text-ink-300">
+              {t("subhead")}
+            </p>
+          </div>
         </section>
 
         {/* Form first in reading order; on wide screens the video sits to its left. */}
@@ -186,16 +194,6 @@ async function Landing({ locale }: { locale: Locale }) {
           {t("finePrint")}
         </p>
       </main>
-    </>
-  );
-}
-
-/** Loaded only on the landing page. Events never carry personal data (see components/landing/analytics). */
-function GoogleTagManager({ id }: { id: string }) {
-  if (!/^GTM-[A-Z0-9]+$/.test(id)) return null;
-  return (
-    <Script id="gtm" strategy="afterInteractive">
-      {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${id}');`}
-    </Script>
+    </PublicShell>
   );
 }
