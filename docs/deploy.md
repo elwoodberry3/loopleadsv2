@@ -241,3 +241,12 @@ after each production migration.
 
 Migration 0014 (`app.funnel_measures`): cohort rates for `/admin/measures`. Run **DB migrate
 (staging)** from the PR branch before testing its preview.
+
+## Landing video (media bucket)
+
+Video, poster and captions live together in a **public** Supabase Storage bucket `media`
+(production), one folder per version (`landing/2027-01/video.mp4`, `captions-en.vtt`,
+`captions-es.vtt`, `poster.jpg`). The player requests them with `crossOrigin="anonymous"`, so
+the host must send CORS headers (Supabase public objects do). To change the video: upload a new
+folder, point the four `LANDING_VIDEO_*` settings at it, redeploy. Never put customer files in
+`media`.

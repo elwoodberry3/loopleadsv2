@@ -51,6 +51,8 @@ export function Vsl({
     return (
       <div className={frame}>
         {/* Started by the visitor's click, so playback with sound is expected. */}
+        {/* crossOrigin: captions (.vtt) are served from the media bucket, another origin;
+            browsers only load cross-origin tracks for CORS requests. */}
         <video
           className="h-full w-full"
           controls
@@ -59,6 +61,7 @@ export function Vsl({
           preload="metadata"
           poster={posterSrc ?? undefined}
           aria-label={title}
+          crossOrigin="anonymous"
         >
           <source src={src} type="video/mp4" />
           <track
@@ -112,6 +115,7 @@ export function Vsl({
           controls
           preload="none"
           poster={posterSrc ?? undefined}
+          crossOrigin="anonymous"
         >
           <source src={src} type="video/mp4" />
           <track
