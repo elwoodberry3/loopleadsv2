@@ -38,6 +38,9 @@ test.describe("production hardening (S8)", () => {
     const sitemap = await request.get("/sitemap.xml");
     expect(sitemap.status()).toBe(200);
     expect(await sitemap.text()).not.toContain("<url>");
+    // Bots probe other sitemap names; those are "not found", never a server error.
+    for (const path of ["/sitemap_index.xml", "/sitemap-index.xml"])
+      expect((await request.get(path)).status(), path).toBe(404);
   });
 
   test("the Measures page is 'not found' for customers and open to the owner", async ({

@@ -11,7 +11,10 @@ import { isProductionDeployment, type Env } from "@/server/config";
  * Whether a language may be served here. Unreviewed languages (ADR-0005) are preview-only:
  * on production deployments they 404 and are never auto-detected.
  */
-export function isLocaleAvailable(locale: Locale, env: Env = process.env) {
+export function isLocaleAvailable(locale: string, env: Env = process.env) {
+  // Unknown segments (e.g. bots probing /sitemap_index.xml, matched as [locale]) are not a
+  // language: answer "not found" instead of throwing.
+  if (!isLocale(locale)) return false;
   return LOCALE_RELEASE[locale].reviewed || !isProductionDeployment(env);
 }
 

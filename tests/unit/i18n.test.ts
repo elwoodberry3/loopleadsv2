@@ -94,6 +94,13 @@ describe("language release gate (ADR-0005)", () => {
     );
   });
 
+  it("treats an unknown path segment as an unavailable language, not an error", () => {
+    for (const env of [{}, { VERCEL_ENV: "production" }]) {
+      expect(isLocaleAvailable("sitemap_index.xml", env)).toBe(false);
+      expect(isLocaleAvailable("wp-admin", env)).toBe(false);
+    }
+  });
+
   it("serves reviewed languages in production, each with a named reviewer", () => {
     for (const l of LOCALES)
       if (LOCALE_RELEASE[l].reviewed)
