@@ -2,7 +2,7 @@
   "cookies": [
     {
       "name": "ll_consent",
-      "value": "denied.2026-12-25",
+      "value": "granted.2026-12-25",
       "domain": "localhost",
       "path": "/",
       "expires": -1,

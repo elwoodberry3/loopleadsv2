@@ -59,8 +59,9 @@ paid analysis and help. Read `docs/build-plan.md` for the phase you are working 
   https://claude.ai/artifact/1PzfoZmoZrLszneT59wjM2), branch `claude/s9-public-theme`: Adbyrd
   theme on every public page (dark sticky header with language bar and mobile menu, dark hero
   bands, code-drawn pin-and-mesh hero, branded footer with Adbyrd's socials and HQ), cookie
-  banner (`ll_consent`; Tag Manager loads only after Accept, Consent Mode). Copy unchanged
-  except the new banner/footer/privacy strings, which await owner, counsel and Spanish review.
+  banner (`ll_consent`; Tag Manager and campaign attribution cookies only after Accept, removed
+  after Reject; Consent Mode). New banner/footer/privacy copy approved 2026-12-25 (owner,
+  counsel; Spanish by Marisol Ortiz-Rivera).
 - Production database migrated 2026-12-19 (all 15 migrations, DB migrate (production) run
   50555214477).
 - Merged 2026-12-11: Slice C free baseline report (PR #20, migration 0004) and Stripe test-mode
@@ -104,7 +105,7 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | Payment and paid delivery | Signed-in customers only; Stripe Checkout; paid report generated after the verified webhook and shown in the account | APPROVED (2026-12-11; replaces 2026-11-28 "account setup after payment") |
 | Funnel: generation | **Two-tier** (ADR-0009): free baseline report after the calculator; paid deep report generated only after verified payment. Two separate immutable snapshots | APPROVED (2026-12-10; replaces 2026-11-28 "generate once") |
 | Funnel: look | Premium Tailwind look with CSS-only animation; reduced motion respected | APPROVED (2026-11-28) |
-| Public site theme (LL-CR-2026-1225-001) | Follows adbyrd.com: Inter Variable, Adbyrd palette (`ink-*` tokens), dark header/hero/footer, sticky header + mobile menu, code-drawn hero, branded footer (Adbyrd socials + HQ), cookie banner gating Tag Manager. Public pages only; signed-in pages unchanged. No AI logo row | APPROVED (2026-12-25) |
+| Public site theme (LL-CR-2026-1225-001) | Follows adbyrd.com: Inter Variable, Adbyrd palette (`ink-*` tokens), dark header/hero/footer, sticky header + mobile menu, code-drawn hero, branded footer (Adbyrd socials + HQ), cookie banner gating Tag Manager and campaign attribution cookies. Public pages only; signed-in pages unchanged. No AI logo row | APPROVED (2026-12-25) |
 | Funnel exposure | Previews: `FUNNEL_ENABLED`. Production also needs `LAUNCH_APPROVED=true`, set only after the owner's release approval. Phase 2b gate passed 2026-12-19 | APPROVED (2026-11-28; switch 2026-12-19) |
 | Intake session | httpOnly cookie holding a random token; only its hash is stored; never in a URL | APPROVED (2026-11-28) |
 | Bot protection | Honeypot + minimum fill time + Postgres rate limits; no Turnstile (keeps no-JS posts) | APPROVED (2026-11-28) |

@@ -185,4 +185,34 @@ test.describe("cookie consent (LF-005)", () => {
     await page.goto("/pricing");
     await expect(page.getByTestId("cookie-consent")).toBeHidden();
   });
+
+  test("campaign attribution is recorded only after Accept and removed after Reject", async ({
+    page,
+    context,
+  }) => {
+    await watchGtm(page);
+    const attribution = async () =>
+      (await context.cookies())
+        .filter((c) => c.name.startsWith("ll_attr_"))
+        .map((c) => c.name)
+        .sort();
+    await page.goto("/free-report?utm_source=e2e&utm_campaign=consent");
+    expect(await attribution()).toEqual([]);
+    await page
+      .getByTestId("cookie-consent")
+      .getByRole("button", { name: "Accept all" })
+      .click();
+    await expect.poll(attribution).toEqual(["ll_attr_first", "ll_attr_last"]);
+
+    await page
+      .locator("footer")
+      .getByRole("button", { name: "Cookie settings" })
+      .click();
+    await page
+      .getByTestId("cookie-consent")
+      .getByRole("button", { name: "Reject non-essential" })
+      .click();
+    await page.goto("/pricing?utm_source=e2e");
+    expect(await attribution()).toEqual([]);
+  });
 });

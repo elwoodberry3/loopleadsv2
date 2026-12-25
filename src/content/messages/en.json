@@ -85,7 +85,7 @@
   "cookieConsent": {
     "label": "Cookie choices",
     "title": "Your privacy choices",
-    "body": "We use essential cookies to run this site, remember your language and keep you signed in. With your permission, we also use Google Tag Manager to measure how our ads perform. You can change your choice at any time from Cookie settings at the bottom of every page.",
+    "body": "We use essential cookies to run this site, remember your language and keep you signed in. With your permission, we also record which ad or campaign brought you here and use Google Tag Manager to measure how our ads perform. You can change your choice at any time from Cookie settings at the bottom of every page.",
     "privacyLink": "Read our privacy notice.",
     "acceptAll": "Accept all",
     "rejectNonEssential": "Reject non-essential",
@@ -95,7 +95,7 @@
     "essentialBody": "Sign-in, security, language and form protection. Needed for the site to work.",
     "alwaysOn": "always on",
     "analyticsTitle": "Advertising measurement",
-    "analyticsBody": "Google Tag Manager, which tells us which ads bring visitors. Off unless you turn it on."
+    "analyticsBody": "Which ad or campaign brought you here, and Google Tag Manager, which tells us which ads bring visitors. Off unless you turn it on."
   },
   "check": {
     "receivedLabel": "Request received",
@@ -228,7 +228,7 @@
       },
       "cookies": {
         "title": "Cookies and your choices",
-        "body": "Essential cookies keep you signed in, remember your language, protect our forms from bots and record which campaign brought you here. Google Tag Manager, which measures our advertising, loads only if you choose Accept all in the cookie banner. Your choice is kept for 12 months, and you can change it at any time with Cookie settings at the bottom of every page."
+        "body": "Essential cookies keep you signed in, remember your language and protect our forms from bots. Two things load only if you choose Accept all in the cookie banner: a record of which ad or campaign brought you here, and Google Tag Manager, which measures our advertising. Your choice is kept for 12 months, and you can change it at any time with Cookie settings at the bottom of every page; if you turn it off, we stop recording the campaign."
       },
       "keep": {
         "title": "How long we keep it",

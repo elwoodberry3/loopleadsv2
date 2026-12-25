@@ -43,6 +43,13 @@ function saveChoice(choice: ConsentChoice) {
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
   document.cookie = `${CONSENT_COOKIE}=${serializeConsent(choice, new Date())}; Max-Age=${CONSENT_MAX_AGE}; Path=/; SameSite=Lax${secure}`;
   window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: choice }));
+  // Accepting on a campaign link: ask for this page again so the proxy can record which
+  // campaign brought the visitor (it only does so with consent). Nothing changes on screen.
+  if (choice === "granted" && window.location.search)
+    void fetch(window.location.href, {
+      credentials: "same-origin",
+      cache: "no-store",
+    }).catch(() => undefined);
 }
 
 /**

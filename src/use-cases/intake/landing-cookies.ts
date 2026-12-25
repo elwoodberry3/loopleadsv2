@@ -24,6 +24,11 @@ export function landingCookies(input: {
   url: URL;
   referrer: string | null;
   hasFirstTouch: boolean;
+  /**
+   * The visitor accepted non-essential cookies (LL-CR-2026-1225-001): campaign attribution
+   * is recorded only then. The form timer is bot protection and always set.
+   */
+  campaignConsent: boolean;
   /** The page shows the free-report form (landing or register): start its fill timer. */
   form?: boolean;
   now?: Date;
@@ -46,7 +51,7 @@ export function landingCookies(input: {
     referrer: input.referrer,
     now,
   });
-  if (hasCampaignData(touch)) {
+  if (input.campaignConsent && hasCampaignData(touch)) {
     const value = signValue(touch);
     cookies.push({
       name: "attributionLast",

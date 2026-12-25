@@ -85,7 +85,7 @@
   "cookieConsent": {
     "label": "Opciones de cookies",
     "title": "Sus opciones de privacidad",
-    "body": "Usamos cookies esenciales para que este sitio funcione, recordar su idioma y mantener su sesión iniciada. Con su permiso, también usamos Google Tag Manager para medir el rendimiento de nuestros anuncios. Puede cambiar su elección en cualquier momento desde Configuración de cookies, al pie de cada página.",
+    "body": "Usamos cookies esenciales para que este sitio funcione, recordar su idioma y mantener su sesión iniciada. Con su permiso, también registramos qué anuncio o campaña lo trajo aquí y usamos Google Tag Manager para medir el rendimiento de nuestros anuncios. Puede cambiar su elección en cualquier momento desde Configuración de cookies, al pie de cada página.",
     "privacyLink": "Lea nuestro aviso de privacidad.",
     "acceptAll": "Aceptar todas",
     "rejectNonEssential": "Rechazar las no esenciales",
@@ -95,7 +95,7 @@
     "essentialBody": "Inicio de sesión, seguridad, idioma y protección de formularios. Necesarias para que el sitio funcione.",
     "alwaysOn": "siempre activas",
     "analyticsTitle": "Medición de publicidad",
-    "analyticsBody": "Google Tag Manager, que nos indica qué anuncios atraen visitantes. Desactivada a menos que usted la active."
+    "analyticsBody": "Qué anuncio o campaña lo trajo aquí, y Google Tag Manager, que nos indica qué anuncios atraen visitantes. Desactivada a menos que usted la active."
   },
   "check": {
     "receivedLabel": "Solicitud recibida",
@@ -228,7 +228,7 @@
       },
       "cookies": {
         "title": "Cookies y sus opciones",
-        "body": "Las cookies esenciales mantienen su sesión iniciada, recuerdan su idioma, protegen nuestros formularios contra bots y registran qué campaña lo trajo aquí. Google Tag Manager, que mide nuestra publicidad, solo se carga si elige Aceptar todas en el aviso de cookies. Su elección se guarda durante 12 meses y puede cambiarla en cualquier momento con Configuración de cookies, al pie de cada página."
+        "body": "Las cookies esenciales mantienen su sesión iniciada, recuerdan su idioma y protegen nuestros formularios contra bots. Dos cosas solo se cargan si elige Aceptar todas en el aviso de cookies: un registro de qué anuncio o campaña lo trajo aquí y Google Tag Manager, que mide nuestra publicidad. Su elección se guarda durante 12 meses y puede cambiarla en cualquier momento con Configuración de cookies, al pie de cada página; si la desactiva, dejamos de registrar la campaña."
       },
       "keep": {
         "title": "Cuánto tiempo lo guardamos",
