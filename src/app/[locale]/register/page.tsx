@@ -69,7 +69,12 @@ export default async function RegisterPage({
     <SitePage locale={locale} path="/register" locales={availableLocales()}>
       <div className="grid items-start gap-10 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <PageIntro eyebrow={product} title={t("title")} intro={t("intro")} />
+          <PageIntro
+            plain
+            eyebrow={product}
+            title={t("title")}
+            intro={t("intro")}
+          />
           <Bullets items={listItems(t.raw("steps"))} />
         </div>
         <Card className="p-5 sm:p-7 lg:col-span-6">

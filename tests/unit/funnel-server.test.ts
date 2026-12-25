@@ -134,6 +134,7 @@ describe("landing cookies (set by the proxy)", () => {
         url: new URL("https://x.test/?utm_source=g"),
         referrer: null,
         hasFirstTouch: false,
+        campaignConsent: true,
       }),
     ).toEqual([]);
   });
@@ -144,6 +145,7 @@ describe("landing cookies (set by the proxy)", () => {
       url: new URL("https://x.test/"),
       referrer: null,
       hasFirstTouch: false,
+      campaignConsent: true,
       now,
     });
     expect(plain.map((c) => c.name)).toEqual(["formIssuedAt"]);
@@ -153,6 +155,7 @@ describe("landing cookies (set by the proxy)", () => {
       url: new URL("https://x.test/?utm_source=google&email=owner@example.com"),
       referrer: "https://www.google.com/search?q=x",
       hasFirstTouch: false,
+      campaignConsent: true,
       now,
     });
     expect(campaign.map((c) => c.name)).toEqual([
@@ -173,6 +176,7 @@ describe("landing cookies (set by the proxy)", () => {
       url: new URL("https://x.test/?gclid=abc"),
       referrer: null,
       hasFirstTouch: true,
+      campaignConsent: true,
       now,
     });
     expect(returning.map((c) => c.name)).toEqual([
@@ -187,6 +191,7 @@ describe("landing cookies (set by the proxy)", () => {
       url: new URL("https://x.test/pricing?utm_source=newsletter"),
       referrer: null,
       hasFirstTouch: false,
+      campaignConsent: true,
       form: false,
       now,
     });
@@ -202,10 +207,23 @@ describe("landing cookies (set by the proxy)", () => {
         url: new URL("https://x.test/about"),
         referrer: null,
         hasFirstTouch: false,
+        campaignConsent: true,
         form: false,
         now,
       }),
     ).toEqual([]);
+  });
+
+  it("records campaign data only after the visitor accepts cookies (LL-CR-2026-1225-001)", () => {
+    vi.stubEnv("FUNNEL_ENABLED", "true");
+    const declined = landingCookies({
+      url: new URL("https://x.test/?utm_source=google&gclid=abc"),
+      referrer: "https://www.google.com/",
+      hasFirstTouch: false,
+      campaignConsent: false,
+      now,
+    });
+    expect(declined.map((c) => c.name)).toEqual(["formIssuedAt"]);
   });
 });
 

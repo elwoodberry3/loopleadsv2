@@ -21,6 +21,14 @@
   --color-neutral-100: #f6f4ef;
   --color-neutral-0: #ffffff;
 
+  /* APPROVED (LL-CR-2026-1225-001, D2): Adbyrd palette for the public website's dark
+     surfaces (header, hero, footer). ink-900 is Adbyrd's theme colour; the lighter
+     steps are interim until Adbyrd's full palette values are supplied. */
+  --color-ink-900: #1c2433;
+  --color-ink-800: #252f42;
+  --color-ink-700: #34405a;
+  --color-ink-300: #aeb6c6; /* muted text on ink: 7.64:1 on ink-900, 6.59:1 on ink-800 */
+
   /* PROPOSED extensions (not approved; do not treat as settled) */
   --color-orange-600: #c9672f; /* PROPOSED: hover/pressed orange */
   --color-orange-100: #fbeadf; /* PROPOSED: tinted orange surface */
@@ -58,7 +66,9 @@
 /* next/font sets these variables on <html> in src/app/layout.tsx. */
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display:
-    var(--font-inter-tight), var(--font-inter), ui-sans-serif, system-ui,
-    sans-serif;
+  /* LL-CR-2026-1225-001 D1: Inter Variable throughout, as on adbyrd.com. */
+  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
 }

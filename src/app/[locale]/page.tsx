@@ -3,8 +3,8 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { DEEP_REPORT_PRICE_CENTS } from "@/components/report/report-body";
+import { HeroArt } from "@/components/site/hero-art";
 import { Section, SitePage } from "@/components/site/site-page";
-import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { BACKERS, BETA_FIGURES, DESIGN_PARTNERS } from "@/content/proof";
@@ -58,33 +58,45 @@ async function SiteHome({ locale }: { locale: Locale }) {
     DESIGN_PARTNERS.length > 0 || BETA_FIGURES.length > 0 || BACKERS.length > 0;
   return (
     <SitePage locale={locale} path="/" locales={availableLocales()}>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[640px] bg-[radial-gradient(ellipse_at_top,color-mix(in_srgb,var(--color-orange-500)_16%,transparent),transparent_65%)]"
-      />
       <section
         aria-labelledby="hero-title"
-        className="motion-rise pt-6 sm:pt-12"
+        className="on-ink bleed relative -mt-8 overflow-hidden bg-ink-900 pt-10 pb-14 text-neutral-0 sm:pt-16 sm:pb-20"
       >
-        <Badge>{t("eyebrow")}</Badge>
-        <h1
-          id="hero-title"
-          className="mt-5 max-w-4xl font-display text-4xl font-extrabold tracking-tight text-balance text-navy-900 sm:text-6xl"
-        >
-          {t("title")}
-        </h1>
-        <p className="mt-5 max-w-2xl text-lg text-pretty text-slate-500">
-          {t("subtitle")}
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/register" className={buttonClass("primary")}>
-            {t("ctaPrimary")}
-          </Link>
-          <Link href="/product" className={buttonClass("secondary")}>
-            {t("ctaSecondary")}
-          </Link>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 right-0 h-96 w-96 rounded-full bg-orange-500/15 blur-3xl"
+        />
+        <div className="relative grid items-center gap-10 lg:grid-cols-12">
+          <div className="motion-rise lg:col-span-7">
+            <p className="inline-flex rounded-full border border-ink-700 bg-ink-900 px-3 py-1 text-sm font-semibold text-orange-500">
+              {t("eyebrow")}
+            </p>
+            <h1
+              id="hero-title"
+              className="mt-5 max-w-3xl font-display text-4xl font-extrabold tracking-tight text-balance sm:text-6xl"
+            >
+              {t("title")}
+            </h1>
+            <p className="mt-5 max-w-2xl text-lg text-pretty text-ink-300">
+              {t("subtitle")}
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/register" className={buttonClass("primary")}>
+                {t("ctaPrimary")}
+              </Link>
+              <Link
+                href="/product"
+                className="inline-flex min-h-12 items-center rounded-full border border-ink-700 px-6 font-semibold text-neutral-0 hover:bg-ink-800"
+              >
+                {t("ctaSecondary")}
+              </Link>
+            </div>
+            <p className="mt-4 text-sm text-ink-300">{t("trustLine")}</p>
+          </div>
+          <div className="flex justify-center lg:col-span-5">
+            <HeroArt />
+          </div>
         </div>
-        <p className="mt-4 text-sm text-slate-500">{t("trustLine")}</p>
       </section>
 
       {hasProof ? (

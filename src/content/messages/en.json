@@ -12,7 +12,9 @@
   },
   "header": {
     "homeLabel": "LoopLeads home",
-    "languageNav": "Language"
+    "languageNav": "Language",
+    "menu": "Menu",
+    "closeMenu": "Close menu"
   },
   "minimalHome": {
     "body": "LoopLeads shows local service businesses how they appear in Google search and AI assistants."
@@ -79,6 +81,21 @@
   "consent": {
     "transactional": "We'll use this email to send your report and messages about it.",
     "marketing": "Also send me occasional tips and product news from LoopLeads. Optional; unsubscribe anytime."
+  },
+  "cookieConsent": {
+    "label": "Cookie choices",
+    "title": "Your privacy choices",
+    "body": "We use essential cookies to run this site, remember your language and keep you signed in. With your permission, we also record which ad or campaign brought you here and use Google Tag Manager to measure how our ads perform. You can change your choice at any time from Cookie settings at the bottom of every page.",
+    "privacyLink": "Read our privacy notice.",
+    "acceptAll": "Accept all",
+    "rejectNonEssential": "Reject non-essential",
+    "settings": "Cookie settings",
+    "save": "Save my choice",
+    "essentialTitle": "Essential",
+    "essentialBody": "Sign-in, security, language and form protection. Needed for the site to work.",
+    "alwaysOn": "always on",
+    "analyticsTitle": "Advertising measurement",
+    "analyticsBody": "Which ad or campaign brought you here, and Google Tag Manager, which tells us which ads bring visitors. Off unless you turn it on."
   },
   "check": {
     "receivedLabel": "Request received",
@@ -208,6 +225,10 @@
       "share": {
         "title": "Who we share it with",
         "body": "Our CRM provider (HubSpot) receives your email and the details above so we can follow up about your report. We do not sell your information."
+      },
+      "cookies": {
+        "title": "Cookies and your choices",
+        "body": "Essential cookies keep you signed in, remember your language and protect our forms from bots. Two things load only if you choose Accept all in the cookie banner: a record of which ad or campaign brought you here, and Google Tag Manager, which measures our advertising. Your choice is kept for 12 months, and you can change it at any time with Cookie settings at the bottom of every page; if you turn it off, we stop recording the campaign."
       },
       "keep": {
         "title": "How long we keep it",
@@ -768,7 +789,18 @@
     },
     "footer": {
       "tagline": "Local visibility, measured: how AI assistants and Google present your business.",
-      "copyright": "© Adbyrd, LLC. LoopLeads is powered by Adbyrd.",
+      "poweredBy": "Powered by Adbyrd",
+      "social": {
+        "title": "Follow Adbyrd",
+        "newTab": "(opens in a new tab)"
+      },
+      "hq": {
+        "title": "Headquarters"
+      },
+      "ctaTitle": "See where you stand today.",
+      "copyright": "© {year} Adbyrd, LLC. LoopLeads is powered by Adbyrd.",
+      "privacyChoices": "Your privacy choices",
+      "cookieSettings": "Cookie settings",
       "product": {
         "title": "Product",
         "freeReport": "Free report",

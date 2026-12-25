@@ -14,6 +14,10 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: "retain-on-failure",
+    // A saved "accept" choice, so the cookie banner does not cover the pages under test and
+    // campaign attribution is recorded as before.
+    // tests/e2e/public-theme.spec.ts starts without it to test the banner itself.
+    storageState: "tests/e2e/support/consent-state.json",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {

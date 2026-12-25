@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   cacheComponents: true,
   poweredByHeader: false,
+  // Footer copyright year, fixed at build time (a render-time clock breaks prerendering).
+  env: { NEXT_PUBLIC_BUILD_YEAR: String(new Date().getFullYear()) },
   // Security headers on every route (S8); see src/contracts/security-headers.ts.
   async headers() {
     const dev = process.env.NODE_ENV === "development";
