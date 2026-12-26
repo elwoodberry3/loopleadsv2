@@ -121,6 +121,28 @@ describe("Supabase Auth client", () => {
       create_user: true,
     });
   });
+  it("reports Supabase's reason when it cannot send a code, without personal data", async () => {
+    expect(
+      await createSupabaseAuth({
+        ...cfg,
+        fetch: json(500, {
+          code: 500,
+          error_code: "unexpected_failure",
+          msg: "Error sending confirmation email to jane@example.com",
+        }),
+      }).sendCode("jane@example.com"),
+    ).toEqual({
+      ok: false,
+      code: "provider_error",
+      provider: { status: 500, code: "unexpected_failure" },
+    });
+    expect(
+      await createSupabaseAuth({
+        ...cfg,
+        fetch: json(400, { error_code: "jane@example.com" }),
+      }).sendCode("jane@example.com"),
+    ).toMatchObject({ provider: { status: 400, code: null } });
+  });
   it("maps verify results and errors", async () => {
     const ok = await createSupabaseAuth({
       ...cfg,
@@ -147,7 +169,11 @@ describe("Supabase Auth client", () => {
         ...cfg,
         fetch: json(429, { error_code: "over_email_send_rate_limit" }),
       }).sendCode("a@b.co"),
-    ).toEqual({ ok: false, code: "rate_limited" });
+    ).toEqual({
+      ok: false,
+      code: "rate_limited",
+      provider: { status: 429, code: "over_email_send_rate_limit" },
+    });
     expect(
       await createSupabaseAuth({
         ...cfg,
