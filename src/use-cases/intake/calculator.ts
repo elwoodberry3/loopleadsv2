@@ -1,3 +1,7 @@
+import {
+  categoryName,
+  resolveCategoryInput,
+} from "@/contracts/category-catalog";
 import { trackEvent } from "@/server/events/store";
 import {
   CALCULATOR_FIELDS,
@@ -184,6 +188,10 @@ export type SaveStepResult =
       kind: "invalid";
       fieldErrors: Partial<Record<CalculatorField, CalculatorErrorCode>>;
       values: Partial<Record<CalculatorField, string>>;
+      /** Closest category names when a typed category did not match (no JavaScript). */
+      categorySuggestions?: string[];
+      /** Display name of a known category id in `values`. */
+      categoryName?: string;
     }
   | { kind: "gone"; state: "missing" | "expired" | "submitted" }
   | { kind: "error"; formError: CalculatorErrorCode };
@@ -239,7 +247,31 @@ export async function saveCalculatorStep(
           if (STEP_FIELDS[step].includes(field) && !fieldErrors[field])
             fieldErrors[field] = issue.message as CalculatorErrorCode;
         }
-        return { kind: "invalid", fieldErrors, values };
+        const chosen = values.category ? categoryName(values.category) : null;
+        return {
+          kind: "invalid",
+          fieldErrors,
+          values,
+          ...(chosen ? { categoryName: chosen } : {}),
+        };
+      }
+      if (step === "service") {
+        // A typed name (no JavaScript) or a picked id; store the catalogue id.
+        const match = resolveCategoryInput(
+          String(draftToInput(draft).category ?? ""),
+        );
+        if (!match.ok)
+          return {
+            kind: "invalid",
+            fieldErrors: {
+              category: match.suggestions.length
+                ? "category_unknown"
+                : "category_required",
+            },
+            values,
+            categorySuggestions: match.suggestions,
+          };
+        draft.category = match.id;
       }
     }
 
@@ -295,6 +327,9 @@ export async function submitCalculator(
     );
     if (!parsed.success)
       return { kind: "go", step: firstIncompleteStep(session.draft) };
+    const category = resolveCategoryInput(parsed.data.category);
+    if (!category.ok) return { kind: "go", step: "service" };
+    parsed.data.category = category.id;
 
     const result = await submitCalculatorSession(
       session,

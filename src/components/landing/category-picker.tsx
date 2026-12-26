@@ -1,8 +1,8 @@
 "use client";
 
 import {
+  useEffect,
   useId,
-  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -10,10 +10,10 @@ import {
 } from "react";
 import { inputClass } from "@/components/ui/field";
 
-export type CategoryOption = { slug: string; label: string };
+/** A Google Business Profile category (LL-CR-2026-1226-001). */
+export type CategoryOption = { id: string; name: string };
 
 export type CategoryPickerCopy = {
-  choose: string;
   searchPlaceholder: string;
   listLabel: string;
   noMatch: string;
@@ -21,12 +21,13 @@ export type CategoryPickerCopy = {
 
 const subscribe = () => () => {};
 
-/** Case- and accent-insensitive match key, so "plomeria" finds "Plomería". */
+/** Case- and accent-insensitive match key. */
 function fold(text: string): string {
   return text
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
+    .toLowerCase()
+    .trim();
 }
 /** False during server render and hydration, true once JavaScript runs. */
 function useHydrated() {
@@ -40,36 +41,38 @@ function useHydrated() {
 type Props = {
   id: string;
   name: string;
-  options: readonly CategoryOption[];
-  defaultValue?: string;
+  /** The current choice, shown again after an error or on Back. */
+  defaultValue?: CategoryOption | null;
+  /** What was typed when there is no choice yet (no-JavaScript error round trip). */
+  defaultText?: string;
   describedBy?: string;
   invalid?: boolean;
+  /** Search endpoint (API routes are not language-prefixed). */
+  searchUrl?: string;
   copy: CategoryPickerCopy;
 };
 
 /**
- * Category picker. Without JavaScript it is a native <select>; with JavaScript it becomes
- * a searchable ARIA 1.2 combobox that posts the same field through a hidden input.
+ * Business type picker over Google's ~4,000 categories. Without JavaScript it is a text
+ * box and the server matches the typed name (suggesting close names if it can't). With
+ * JavaScript it is an ARIA 1.2 combobox that searches as you type, matching anywhere in a
+ * name, and posts the chosen category id through a hidden input.
  */
 export function CategoryPicker(props: Props) {
   const hydrated = useHydrated();
   if (!hydrated) {
     return (
-      <select
+      <input
         id={props.id}
         name={props.name}
-        defaultValue={props.defaultValue ?? ""}
+        type="text"
+        autoComplete="off"
+        defaultValue={props.defaultValue?.name ?? props.defaultText ?? ""}
+        placeholder={props.copy.searchPlaceholder}
         aria-describedby={props.describedBy}
         aria-invalid={props.invalid || undefined}
         className={inputClass}
-      >
-        <option value="">{props.copy.choose}</option>
-        {props.options.map((o) => (
-          <option key={o.slug} value={o.slug}>
-            {o.label}
-          </option>
-        ))}
-      </select>
+      />
     );
   }
   return <Combobox {...props} />;
@@ -78,40 +81,66 @@ export function CategoryPicker(props: Props) {
 function Combobox({
   id,
   name,
-  options,
   defaultValue,
+  defaultText,
   describedBy,
   invalid,
+  searchUrl = "/api/categories",
   copy,
 }: Props) {
   const listId = useId();
-  const initial = options.find((o) => o.slug === defaultValue) ?? null;
-  const [selected, setSelected] = useState<CategoryOption | null>(initial);
-  const [query, setQuery] = useState(initial?.label ?? "");
+  const [selected, setSelected] = useState<CategoryOption | null>(
+    defaultValue ?? null,
+  );
+  const [query, setQuery] = useState(defaultValue?.name ?? defaultText ?? "");
+  const [results, setResults] = useState<CategoryOption[]>([]);
+  const [searched, setSearched] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const filtered = useMemo(() => {
-    const q = fold(query.trim());
-    if (!q || q === fold(selected?.label ?? "")) return options;
-    return options.filter((o) => fold(o.label).includes(q));
-  }, [options, query, selected]);
+  // Search as the visitor types (debounced); the newest request wins.
+  useEffect(() => {
+    const q = query.trim();
+    if (!open || !q || (selected && fold(q) === fold(selected.name))) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      fetch(`${searchUrl}?q=${encodeURIComponent(q)}`, {
+        signal: controller.signal,
+      })
+        .then((r) => (r.ok ? r.json() : { results: [] }))
+        .then((body: { results?: CategoryOption[] }) => {
+          setResults(Array.isArray(body.results) ? body.results : []);
+          setSearched(q);
+          setActive(-1);
+        })
+        .catch(() => undefined);
+    }, 150);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query, open, searchUrl, selected]);
 
   const optionId = (i: number) => `${listId}-opt-${i}`;
+  const visible = open && query.trim() && searched ? results : [];
 
   function choose(option: CategoryOption | null) {
     setSelected(option);
-    setQuery(option?.label ?? "");
+    setQuery(option?.name ?? "");
     setOpen(false);
     setActive(-1);
   }
 
   function commitTyped() {
-    const q = fold(query.trim());
+    const q = fold(query);
     if (!q) return choose(null);
-    const exact = options.find((o) => fold(o.label) === q);
-    choose(exact ?? selected);
+    if (selected && fold(selected.name) === q) return setOpen(false);
+    const exact = results.find((o) => fold(o.name) === q);
+    if (exact) return choose(exact);
+    // Keep the typed words; the server matches them or suggests close names.
+    setSelected(null);
+    setOpen(false);
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
@@ -120,27 +149,27 @@ function Combobox({
         e.preventDefault();
         if (!open) setOpen(true);
         setActive((i) =>
-          filtered.length ? Math.min(i + 1, filtered.length - 1) : -1,
+          visible.length ? Math.min(i + 1, visible.length - 1) : -1,
         );
         break;
       }
       case "ArrowUp": {
         e.preventDefault();
         if (!open) setOpen(true);
-        setActive((i) => (filtered.length ? Math.max(i - 1, 0) : -1));
+        setActive((i) => (visible.length ? Math.max(i - 1, 0) : -1));
         break;
       }
       case "Home":
       case "End": {
-        if (!open || !filtered.length) break;
+        if (!open || !visible.length) break;
         e.preventDefault();
-        setActive(e.key === "Home" ? 0 : filtered.length - 1);
+        setActive(e.key === "Home" ? 0 : visible.length - 1);
         break;
       }
       case "Enter": {
-        if (open && active >= 0 && filtered[active]) {
+        if (open && active >= 0 && visible[active]) {
           e.preventDefault();
-          choose(filtered[active]);
+          choose(visible[active]);
         }
         break;
       }
@@ -149,7 +178,6 @@ function Combobox({
           e.preventDefault();
           setOpen(false);
           setActive(-1);
-          setQuery(selected?.label ?? "");
         } else if (query) {
           e.preventDefault();
           choose(null);
@@ -157,17 +185,17 @@ function Combobox({
         break;
       }
       case "Tab": {
-        if (open && active >= 0 && filtered[active]) choose(filtered[active]);
+        if (open && active >= 0 && visible[active]) choose(visible[active]);
         else commitTyped();
         break;
       }
     }
   }
 
-  const expanded = open && filtered.length > 0;
+  const expanded = visible.length > 0;
   return (
     <div className="relative">
-      <input type="hidden" name={name} value={selected?.slug ?? ""} />
+      <input type="hidden" name={name} value={selected?.id ?? query.trim()} />
       <input
         ref={inputRef}
         id={id}
@@ -186,6 +214,7 @@ function Combobox({
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
+          setSelected(null);
           setOpen(true);
           setActive(-1);
         }}
@@ -201,12 +230,12 @@ function Combobox({
         hidden={!expanded}
         className="absolute z-20 mt-2 max-h-64 w-full overflow-auto rounded-xl border border-neutral-200 bg-neutral-0 py-1 shadow-lift"
       >
-        {filtered.map((o, i) => (
+        {visible.map((o, i) => (
           <li
-            key={o.slug}
+            key={o.id}
             id={optionId(i)}
             role="option"
-            aria-selected={selected?.slug === o.slug}
+            aria-selected={selected?.id === o.id}
             // mousedown fires before the input's blur, so the click wins.
             onMouseDown={(e) => {
               e.preventDefault();
@@ -215,13 +244,13 @@ function Combobox({
             }}
             className={`cursor-pointer px-4 py-2.5 text-base text-navy-900 ${
               i === active ? "bg-orange-100" : ""
-            } ${selected?.slug === o.slug ? "font-semibold" : ""}`}
+            } ${selected?.id === o.id ? "font-semibold" : ""}`}
           >
-            {o.label}
+            {o.name}
           </li>
         ))}
       </ul>
-      {open && query && filtered.length === 0 ? (
+      {open && query.trim() && searched && results.length === 0 ? (
         <p role="status" className="mt-2 text-sm text-slate-500">
           {copy.noMatch}
         </p>

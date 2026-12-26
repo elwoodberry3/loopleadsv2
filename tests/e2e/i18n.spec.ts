@@ -72,8 +72,9 @@ test.describe("Spanish landing", () => {
       page.getByText(/Escriba un correo electrónico válido/),
     ).toBeVisible();
 
-    await categoryCombobox(page, /Tipo de negocio/).fill("plomeria");
-    await page.getByRole("option", { name: "Plomería" }).click();
+    // Google's category names are English (US list) in both languages.
+    await categoryCombobox(page, /Tipo de negocio/).fill("plumber");
+    await page.getByRole("option", { name: "Plumber", exact: true }).click();
     await fillAndSubmitEs(page, uniqueEmail());
     await expect(page).toHaveURL(/\/es\/check$/);
     await expect(
@@ -148,7 +149,7 @@ test.describe("Spanish with JavaScript off", () => {
 
   test("posts as a plain form and reaches /es/check", async ({ page }) => {
     await page.goto("/es/free-report");
-    await page.getByLabel(/Tipo de negocio/).selectOption("roofing");
+    await page.getByLabel(/Tipo de negocio/).fill("Roofing contractor");
     await fillAndSubmitEs(page, uniqueEmail());
     await expect(page).toHaveURL(/\/es\/check$/);
     await expect(

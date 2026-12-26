@@ -2,11 +2,12 @@ import {
   DEEP_QUESTION_VERSION,
   type QuestionStyle,
 } from "@/contracts/deep-report";
-import { tradeNoun } from "@/domain/report/trade";
+import { tradeNoun, tunedCategory } from "@/domain/report/trade";
 
 /**
- * The deep report's question library (S4 spec), version `deep-2026-12-v2` (v2 asks about "electricians",
- * "plumbers" and so on instead of "electrical companies"). Plausible
+ * The deep report's question library (S4 spec), version `deep-2026-12-v3`: v2 asks about
+ * "electricians", "plumbers" and so on instead of "electrical companies"; v3 adds neutral
+ * wording for any Google category outside the 34 tuned trades (LL-CR-2026-1226-001). Plausible
  * customer questions, not measured search volume. Each question appears word for word in
  * the report's appendix. Bump DEEP_QUESTION_VERSION when any wording changes.
  */
@@ -97,8 +98,11 @@ const EMERGENCY_STYLE_NOUN: Record<string, string> = {
 };
 
 export function coreServices(categorySlug: string, service: string): string[] {
+  const tuned = tunedCategory(categorySlug);
+  // Any other category: the category itself is what the website should name.
+  if (!tuned) return [service];
   return [
-    ...(CORE_SERVICES[categorySlug] ?? [
+    ...(CORE_SERVICES[tuned] ?? [
       `${service} repair`,
       `${service} installation`,
       `${service} estimates`,
@@ -120,13 +124,15 @@ export function buildDeepQuestions(input: {
 }): DeepQuestion[] {
   const { service, city, region } = input;
   const at = `${city}, ${region}`;
-  const services = coreServices(input.categorySlug, service);
-  const urgent = EMERGENCY_STYLE_NOUN[input.categorySlug] ?? `${service} help`;
   const nearby = input.serviceCities
     .map((c) => c.trim())
     .filter((c) => c && c.toLowerCase() !== city.toLowerCase())
     .slice(0, 3);
   const areas = nearby.length ? nearby : [city];
+  const tuned = tunedCategory(input.categorySlug);
+  if (!tuned) return numbered(neutralQuestions(service, city, region, areas));
+  const services = coreServices(input.categorySlug, service);
+  const urgent = EMERGENCY_STYLE_NOUN[tuned] ?? `${service} help`;
 
   const { one, many } = tradeNoun(input.categorySlug, service);
   const q: [QuestionStyle, string][] = [
@@ -184,9 +190,79 @@ export function buildDeepQuestions(input: {
     ],
     ["compare", `Rank the ${many} in ${at} from best to worst.`],
   ];
+  return numbered(q);
+}
+
+function numbered(q: [QuestionStyle, string][]): DeepQuestion[] {
   const counters: Partial<Record<QuestionStyle, number>> = {};
   return q.map(([style, text]) => {
     counters[style] = (counters[style] ?? 0) + 1;
     return { id: `${style}-${counters[style]}`, style, text };
   });
+}
+
+/**
+ * Questions for any category outside the tuned trades (LL-CR-2026-1226-001, C4): Google's
+ * category name in the singular ("funeral home"), no emergency questions and no guessed
+ * services, so they read correctly for a funeral home, a software company or a café.
+ */
+function neutralQuestions(
+  one: string,
+  city: string,
+  region: string,
+  areas: readonly string[],
+): [QuestionStyle, string][] {
+  const at = `${city}, ${region}`;
+  return [
+    ["best", `Who is the best ${one} in ${at}?`],
+    ["best", `What is the top-rated ${one} in ${at}?`],
+    ["best", `Recommend a reliable ${one} near ${at}.`],
+    ["best", `Which ${one} do locals trust most in ${at}?`],
+    ["best", `I'm new to ${at}. Which ${one} should I choose?`],
+    ["best", `Name the best local ${one} in ${at}.`],
+    ["service", `Which ${one} in ${at} has the best customer service?`],
+    ["service", `Which ${one} in ${at} is easiest to work with?`],
+    ["service", `Which ${one} in ${at} responds quickly to new customers?`],
+    ["service", `Which ${one} in ${at} has convenient hours?`],
+    ["service", `Who would you choose as a ${one} in ${at}, and why?`],
+    ...areas.map((a): [QuestionStyle, string] => [
+      "area",
+      `Which ${one} serves ${a}, ${region}?`,
+    ]),
+    ["area", `Is there a good ${one} near me in ${at}?`],
+    ["area", `Which ${one} is closest to central ${city}?`],
+    ["area", `Which ${one} covers the ${city} area of ${region}?`],
+    ["value", `Which ${one} in ${at} offers good value?`],
+    ["value", `Who is an affordable but reliable ${one} in ${at}?`],
+    ["value", `Which ${one} in ${at} has clear, upfront pricing?`],
+    ["value", `Which ${one} in ${at} is worth paying more for?`],
+    ["reviews", `Which ${one} in ${at} has the best reviews?`],
+    ["reviews", `Which ${one} in ${at} has the most five-star reviews?`],
+    ["reviews", `Which ${one} in ${at} has the best Google reviews?`],
+    ["reviews", `Which ${one} in ${at} do customers recommend?`],
+    ["reviews", `Which ${one} in ${at} has the fewest complaints?`],
+    ["reviews", `What do reviews say about the ${one} options in ${at}?`],
+    [
+      "compare",
+      `Compare the top ${one} options in ${at}. Which would you pick and why?`,
+    ],
+    [
+      "compare",
+      `What are the pros and cons of the main ${one} options in ${at}?`,
+    ],
+    [
+      "compare",
+      `How do the leading ${one} options in ${at} compare on price and quality?`,
+    ],
+    [
+      "compare",
+      `Which ${one} in ${at} is best on a budget, and which for premium service?`,
+    ],
+    ["compare", `Rank the ${one} options in ${at} from best to worst.`],
+  ];
+}
+
+/** True when emergency-style questions and trade checks apply (tuned trades only). */
+export function isTunedCategory(categorySlug: string): boolean {
+  return tunedCategory(categorySlug) !== null;
 }

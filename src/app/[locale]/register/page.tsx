@@ -14,7 +14,6 @@ import {
 } from "@/components/site/site-page";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { INTERIM_CATEGORIES } from "@/contracts/categories";
 import { COOKIES } from "@/contracts/cookies";
 import { LOCALE_FIELD, type Locale } from "@/contracts/locale";
 import { localeAlternates } from "@/i18n/metadata";
@@ -54,11 +53,10 @@ export default async function RegisterPage({
     access: jar.get(COOKIES.authAccess)?.value,
     refresh: jar.get(COOKIES.authRefresh)?.value,
   });
-  const [t, tForm, tConsent, tCategory, tProduct] = await Promise.all([
+  const [t, tForm, tConsent, tProduct] = await Promise.all([
     getTranslations({ locale, namespace: "site.register" }),
     getTranslations({ locale, namespace: "leadForm" }),
     getTranslations({ locale, namespace: "consent" }),
-    getTranslations({ locale, namespace: "categories" }),
     getTranslations({ locale, namespace: "product" }),
   ]);
   const product = tProduct("freeName");
@@ -92,10 +90,6 @@ export default async function RegisterPage({
           ) : (
             <LeadForm
               action={registerAction}
-              categories={INTERIM_CATEGORIES.map((c) => ({
-                slug: c.slug,
-                label: tCategory(c.slug),
-              }))}
               locale={locale}
               privacyHref={getPathname({ href: "/privacy", locale })}
               copy={{
@@ -112,7 +106,6 @@ export default async function RegisterPage({
                 honeypotLabel: tForm("honeypotLabel"),
                 privacyLink: tForm("privacyLink"),
                 picker: {
-                  choose: tForm("categoryChoose"),
                   searchPlaceholder: tForm("categorySearchPlaceholder"),
                   listLabel: tForm("categoryListLabel"),
                   noMatch: tForm("categoryNoMatch"),

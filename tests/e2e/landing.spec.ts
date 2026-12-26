@@ -74,7 +74,9 @@ test.describe("landing form", () => {
 
     await page.goto("/free-report?utm_source=e2e&utm_campaign=launch");
     await categoryCombobox(page, /Type of business/).fill("hvac");
-    await page.getByRole("option", { name: /HVAC/ }).click();
+    await page
+      .getByRole("option", { name: "HVAC contractor", exact: true })
+      .click();
     await fillAndSubmit(page, email);
     await expect(page).toHaveURL(/\/check$/);
     await expect(
@@ -92,7 +94,7 @@ test.describe("landing form", () => {
     expect(events).toContainEqual({
       event: "lead_form_submit",
       locale: "en",
-      category: "hvac",
+      category: "gcid:hvac_contractor",
     });
 
     const haystack = [...seen, JSON.stringify(events), page.url()]
@@ -130,7 +132,8 @@ test.describe("landing form with JavaScript off", () => {
 
   test("posts as a plain form and reaches /check", async ({ page }) => {
     await page.goto("/free-report");
-    await page.getByLabel(/Type of business/).selectOption("plumbing");
+    // Without JavaScript the business type is a text box; the server matches the name.
+    await page.getByLabel(/Type of business/).fill("Plumber");
     await fillAndSubmit(page, uniqueEmail());
     await expect(page).toHaveURL(/\/check$/);
     await expect(
@@ -157,17 +160,18 @@ test.describe("category picker", () => {
     await expect(combo).toBeFocused();
     await expect(combo).toHaveAttribute("aria-expanded", "false");
 
-    await page.keyboard.type("plum");
+    // Google's ~4,000 categories, searched anywhere in the name (LL-CR-2026-1226-001).
+    await page.keyboard.type("funeral home");
     await expect(combo).toHaveAttribute("aria-expanded", "true");
-    await expect(page.getByRole("option")).toHaveCount(1);
+    await expect(page.getByRole("option").first()).toHaveText("Funeral home");
     await page.keyboard.press("ArrowDown");
     await expect(combo).toHaveAttribute("aria-activedescendant", /opt-0$/);
     await page.keyboard.press("Enter");
-    await expect(combo).toHaveValue("Plumbing");
+    await expect(combo).toHaveValue("Funeral home");
     await expect(combo).toHaveAttribute("aria-expanded", "false");
     await expect(
       page.locator('input[type="hidden"][name="category"]'),
-    ).toHaveValue("plumbing");
+    ).toHaveValue("gcid:funeral_home");
 
     // Escape on a closed picker clears the choice (the field is optional).
     await page.keyboard.press("Escape");

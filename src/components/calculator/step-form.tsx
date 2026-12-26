@@ -46,7 +46,8 @@ type Props = {
     formData: FormData,
   ) => Promise<CalculatorFormState>;
   values: Partial<Record<CalculatorField, string>>;
-  categories: readonly CategoryOption[];
+  /** The saved business type (id and name), shown again on Back or after an error. */
+  selectedCategory: CategoryOption | null;
   states: readonly { code: string; name: string }[];
   copy: StepFormCopy;
   locale: Locale;
@@ -66,7 +67,7 @@ export function StepForm({
   step,
   action,
   values: saved,
-  categories,
+  selectedCategory,
   states,
   copy,
   locale,
@@ -214,8 +215,14 @@ export function StepForm({
               <CategoryPicker
                 id={p.id}
                 name={p.name}
-                options={categories}
-                defaultValue={p.defaultValue}
+                defaultValue={
+                  state.categoryName && p.defaultValue
+                    ? { id: p.defaultValue, name: state.categoryName }
+                    : selectedCategory && p.defaultValue === selectedCategory.id
+                      ? selectedCategory
+                      : null
+                }
+                defaultText={p.defaultValue}
                 describedBy={p.describedBy}
                 invalid={p.invalid}
                 copy={copy.picker}

@@ -1,6 +1,7 @@
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { INTERIM_CATEGORIES } from "@/contracts/categories";
+import { GBP_CATEGORIES } from "@/contracts/gbp-categories";
 import { getIntakeStatus } from "@/use-cases/intake/get-intake-status";
 import { adminUrl, TEST_DB } from "./db-urls";
 import {
@@ -122,6 +123,34 @@ describe("submitLead", () => {
     expect(leads).toEqual([{ locale: "en" }]);
   });
 
+  it("accepts a Google category by id or by typed name, and suggests close names (LL-CR-2026-1226-001)", async () => {
+    const byName = await submit({
+      email: uniqueEmail("Funeral"),
+      category: " funeral HOME ",
+    });
+    expect(byName.kind).toBe("accepted");
+    const [event] = await admin<{ payload: { categorySlug?: string } }[]>`
+      select payload from app.integration_event
+      where payload->>'categorySlug' = 'gcid:funeral_home'
+      order by created_at desc limit 1`;
+    expect(event?.payload.categorySlug).toBe("gcid:funeral_home");
+
+    const byId = await submit({
+      email: uniqueEmail("Software"),
+      category: "gcid:software_company",
+    });
+    expect(byId.kind).toBe("accepted");
+
+    const near = await submit({
+      email: uniqueEmail("Near"),
+      category: "funeral parlour",
+    });
+    expect(near.kind).toBe("invalid");
+    if (near.kind !== "invalid") return;
+    expect(near.fieldErrors?.category).toBe("category_unknown");
+    expect(near.categorySuggestions).toContain("Funeral home");
+  });
+
   it("records only the last touch for a returning lead", async () => {
     const email = uniqueEmail("Returning");
     await submit({ email });
@@ -217,6 +246,16 @@ describe("intake session lookup", () => {
     expect(await getIntakeStatus(result.sessionToken, later)).toEqual({
       state: "expired",
     });
+  });
+});
+
+describe("Google category seed (LL-CR-2026-1226-001)", () => {
+  it("matches src/contracts/gbp-categories.ts exactly", async () => {
+    const rows = await admin<{ slug: string; label: string }[]>`
+      select slug, label from app.category where source = 'gbp'`;
+    const db = new Map(rows.map((r) => [r.slug, r.label]));
+    expect(db.size).toBe(GBP_CATEGORIES.length);
+    for (const [id, name] of GBP_CATEGORIES) expect(db.get(id), id).toBe(name);
   });
 });
 

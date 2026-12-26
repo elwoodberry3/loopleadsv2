@@ -22,6 +22,7 @@ import { requireAccount } from "@/use-cases/accounts/require-account";
 import { getPurchaseState } from "@/use-cases/checkout/checkout";
 import { parseCheckoutReturn } from "@/use-cases/checkout/urls";
 import { isFunnelEnabled } from "@/use-cases/funnel";
+import { categoryName } from "@/use-cases/categories";
 import { availableLocales, isLocaleAvailable } from "@/use-cases/locale";
 import { requestPdfJobs } from "@/use-cases/reports/pdf-request";
 import { getAccountReport } from "@/use-cases/reports/view";
@@ -184,7 +185,8 @@ export default async function ReportPage({
               categoryLabel={
                 tCategory.has(deep.report.business.categorySlug)
                   ? tCategory(deep.report.business.categorySlug)
-                  : deep.report.business.categorySlug
+                  : (categoryName(deep.report.business.categorySlug) ??
+                    deep.report.business.categorySlug)
               }
             />
             <h2 className="mt-12 font-display text-xl font-extrabold text-navy-900">

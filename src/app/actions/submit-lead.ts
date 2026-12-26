@@ -87,7 +87,12 @@ async function handleLead(
       status: result.kind,
       fieldErrors: {
         email: message(result.fieldErrors?.email),
-        category: message(result.fieldErrors?.category),
+        category:
+          result.fieldErrors?.category === "category_unknown"
+            ? t("category_unknown", {
+                suggestions: (result.categorySuggestions ?? []).join(", "),
+              })
+            : message(result.fieldErrors?.category),
       },
       formError: message(result.formError),
       values: result.values,

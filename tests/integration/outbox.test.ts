@@ -56,7 +56,7 @@ describe("HubSpot outbox drain", () => {
     const [sentEmail, props] = hs.upsertContactByEmail.mock.calls[0]!;
     expect(sentEmail).toBe(email);
     expect(props).toMatchObject({
-      ll_category: "roofing",
+      ll_category: "Roofing",
       ll_first_utm_source: "google",
       ll_gclid_present: "true",
       ll_marketing_consent: "true",

@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { CATEGORY_SLUGS } from "./categories";
 
 /** Field names posted by the landing form (also used by the no-JS form post). */
 export const LEAD_FORM_FIELDS = {
@@ -19,6 +18,7 @@ export const LEAD_FORM_ERROR_CODES = [
   "email_too_long",
   "email_invalid",
   "category_invalid",
+  "category_unknown",
   "form_expired",
   "rate_limited",
   "server_error",
@@ -35,10 +35,17 @@ export const leadFormSchema = z.object({
     .min(1, code("email_required"))
     .max(254, code("email_too_long"))
     .pipe(z.email({ error: code("email_invalid") })),
-  // Optional: an empty choice means "not given".
+  // Optional: an empty choice means "not given". A Google category id from the picker,
+  // or a typed name without JavaScript; the server matches it to the catalogue
+  // (LL-CR-2026-1226-001), so the browser never needs the 4,000-name list.
   category: z.preprocess(
-    (v) => (v === "" || v === null ? undefined : v),
-    z.enum(CATEGORY_SLUGS, { error: code("category_invalid") }).optional(),
+    (v) =>
+      (typeof v === "string" && v.trim() === "") || v === null ? undefined : v,
+    z
+      .string({ error: code("category_invalid") })
+      .trim()
+      .max(120, code("category_invalid"))
+      .optional(),
   ),
   // An unticked checkbox is not posted at all, so a missing key means "no".
   marketingConsent: z
@@ -63,7 +70,13 @@ export type LeadFormState = {
   status: "idle" | "invalid" | "rate_limited" | "error";
   fieldErrors?: Partial<Record<"email" | "category", string>>;
   formError?: string;
-  values?: { email?: string; category?: string; marketingConsent?: boolean };
+  values?: {
+    email?: string;
+    category?: string;
+    /** Display name of the chosen category, so the picker can show it again. */
+    categoryName?: string;
+    marketingConsent?: boolean;
+  };
 };
 
 export const initialLeadFormState: LeadFormState = { status: "idle" };

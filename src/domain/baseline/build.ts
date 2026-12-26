@@ -323,3 +323,12 @@ export function baselineQuestion(
 ): string {
   return `Who are the best ${trade} in ${city}, ${region}? Please name specific local businesses.`;
 }
+
+/** Any category outside the tuned trades: Google's name in the singular ("funeral home"). */
+export function neutralBaselineQuestion(
+  one: string,
+  city: string,
+  region: string,
+): string {
+  return `Which ${one} would you recommend in ${city}, ${region}? Please name specific local businesses.`;
+}

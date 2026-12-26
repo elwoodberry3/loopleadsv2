@@ -4,7 +4,7 @@
   },
   "meta": {
     "siteTitle": "LoopLeads",
-    "siteDescription": "LoopLeads shows local service businesses how they appear in Google search and AI assistants.",
+    "siteDescription": "LoopLeads shows local businesses how they appear in Google search and AI assistants.",
     "landingTitle": "LoopLeads — Free Local Visibility Report",
     "checkTitle": "Your request — LoopLeads",
     "privacyTitle": "Privacy notice — LoopLeads",
@@ -17,7 +17,7 @@
     "closeMenu": "Close menu"
   },
   "minimalHome": {
-    "body": "LoopLeads shows local service businesses how they appear in Google search and AI assistants."
+    "body": "LoopLeads shows local businesses how they appear in Google search and AI assistants."
   },
   "landing": {
     "headline": "See how your business shows up when local customers ask Google and AI assistants.",
@@ -60,10 +60,9 @@
     "categoryLabel": "Type of business",
     "categoryHint": "Helps us ask the questions your customers ask.",
     "optional": "(optional)",
-    "categoryChoose": "Choose your type of business",
-    "categorySearchPlaceholder": "Start typing, e.g. plumbing",
+    "categorySearchPlaceholder": "Start typing, e.g. plumber or bakery",
     "categoryListLabel": "Business categories",
-    "categoryNoMatch": "No matching category. You can leave this blank.",
+    "categoryNoMatch": "No matching business type. Try another word, or leave this blank.",
     "honeypotLabel": "Leave this field empty",
     "sending": "Sending…",
     "privacyLink": "Privacy notice",
@@ -71,7 +70,8 @@
       "email_required": "Enter your email address.",
       "email_too_long": "That email address is too long.",
       "email_invalid": "Enter a valid email address, like name@example.com.",
-      "category_invalid": "Choose a category from the list.",
+      "category_invalid": "Choose your type of business from the list.",
+      "category_unknown": "We couldn't find that business type. Did you mean: {suggestions}?",
       "form_expired": "This page was open for a long time. Please submit again.",
       "rate_limited": "Too many attempts. Please wait a few minutes and try again.",
       "server_error": "Something went wrong on our side. Please try again in a moment.",
@@ -134,8 +134,8 @@
     },
     "intros": {
       "business": "We use your business name to look for you in search results and AI answers.",
-      "location": "This sets the local market we check. Many trades don't show a street address, and that's fine.",
-      "service": "The questions we test depend on your trade and the area you serve.",
+      "location": "This sets the local market we check. Many businesses don't show a street address, and that's fine.",
+      "service": "The questions we test depend on your type of business and the area you serve.",
       "review": "Make sure everything is right before we prepare your {product}."
     },
     "fields": {
@@ -171,11 +171,10 @@
       }
     },
     "optional": "(optional)",
-    "chooseCategory": "Choose your type of business",
-    "categorySearch": "Start typing, e.g. plumbing",
+    "categorySearch": "Start typing, e.g. plumber or bakery",
     "categoryList": "Business categories",
     "chooseState": "Choose a state",
-    "categoryNoMatch": "No matching category. Choose the closest one.",
+    "categoryNoMatch": "No matching business type. Try another word, such as \"restaurant\" or \"contractor\".",
     "back": "Back",
     "save": "Save for later",
     "next": "Next",
@@ -202,6 +201,7 @@
       "region_required": "Choose your state.",
       "postal_code_invalid": "Enter a 5-digit ZIP code.",
       "category_required": "Choose your type of business.",
+      "category_unknown": "We couldn't find that business type. Did you mean: {suggestions}?",
       "service_area_too_many": "List up to 5 cities or ZIP codes.",
       "service_area_entry_too_long": "Each city or ZIP code must be 60 characters or fewer.",
       "incomplete": "Some details are missing. Please check each step.",
@@ -824,13 +824,13 @@
     },
     "home": {
       "metaTitle": "LoopLeads: is AI recommending your business?",
-      "metaDescription": "See how often ChatGPT and Gemini name your local service business, who they name instead, and what to fix first. Free to start.",
+      "metaDescription": "See how often ChatGPT and Gemini name your local business, who they name instead, and what to fix first. Free to start.",
       "eyebrow": "Local visibility, measured",
       "title": "Find out whether AI assistants recommend your business, or your competitors.",
       "subtitle": "LoopLeads asks ChatGPT and Gemini the questions your customers ask, checks your Google profile and website, and shows you where you stand, with every answer on record.",
       "ctaPrimary": "Get my free report",
       "ctaSecondary": "See how it works",
-      "trustLine": "Free to start. No password and no credit card. Built for HVAC, plumbing, electrical and other home-service businesses.",
+      "trustLine": "Free to start. No password and no credit card. Built for any local business with a Google listing.",
       "proofTitle": "In beta with",
       "figures": {
         "reports": "Reports delivered, as of {date}",
@@ -855,7 +855,7 @@
       },
       "howTitle": "How it works",
       "how": {
-        "step1": "Tell us your business name, city and trade. It takes about two minutes.",
+        "step1": "Tell us your business name, city and type of business. It takes about two minutes.",
         "step2": "We check your Google profile and website, and ask AI assistants about your area.",
         "step3": "Your report appears in your account, with a PDF you can keep and share."
       },
@@ -955,7 +955,7 @@
       "metaTitle": "Full AI Visibility Report — LoopLeads",
       "eyebrow": "Full report",
       "title": "Full AI Visibility Report",
-      "intro": "Everything AI assistants say about your trade in your area, measured carefully enough to act on.",
+      "intro": "Everything AI assistants say about your type of business in your area, measured carefully enough to act on.",
       "ctaFull": "Start with the free report",
       "sections": {
         "inside": {
@@ -965,7 +965,7 @@
             "2": "AI visibility by question style: best, emergency, specific services, neighborhoods, price, reviews, comparisons",
             "3": "Who AI names instead, with Google ratings and review counts",
             "4": "Your Google standing against the top 10 local results",
-            "5": "Checks for your trade, such as service pages and a license number",
+            "5": "Checks for your type of business, such as the services and areas your website names",
             "6": "Listing consistency, including the listings you tell us about",
             "7": "An action plan of up to eight steps",
             "8": "Every question and answer summary, with sources, model and date"
@@ -1070,8 +1070,8 @@
         "who": {
           "title": "Who it's for",
           "items": {
-            "1": "Home-service businesses with more than one location or service area",
-            "2": "Marketing agencies that serve local service businesses",
+            "1": "Local businesses with more than one location or service area",
+            "2": "Marketing agencies that serve local businesses",
             "3": "Teams that want the findings acted on, not just reported"
           }
         },
@@ -1094,7 +1094,7 @@
       "metaTitle": "About — LoopLeads",
       "eyebrow": "About",
       "title": "We measure what AI tells your customers.",
-      "intro": "More people ask AI assistants who to call. LoopLeads shows local service businesses what those assistants actually say, so they can act on facts.",
+      "intro": "More people ask AI assistants who to call. LoopLeads shows local businesses what those assistants actually say, so they can act on facts.",
       "sections": {
         "why": {
           "title": "Why LoopLeads exists",
@@ -1120,9 +1120,9 @@
       "title": "Media kit",
       "intro": "Descriptions, facts and brand assets for writing about LoopLeads.",
       "shortTitle": "Short description",
-      "short": "LoopLeads shows local service businesses how often AI assistants like ChatGPT and Gemini recommend them, who gets recommended instead, and what to fix first.",
+      "short": "LoopLeads shows local businesses how often AI assistants like ChatGPT and Gemini recommend them, who gets recommended instead, and what to fix first.",
       "longTitle": "Longer description",
-      "long": "LoopLeads is a visibility report for local service businesses such as HVAC, plumbing and electrical contractors. It asks AI assistants the questions customers ask, checks the business's Google profile and website, and reports how often the business is named, which competitors are named instead and what to fix first. Every finding carries its source and date. LoopLeads is powered by Adbyrd, LLC and is currently in beta.",
+      "long": "LoopLeads is a visibility report for any local business with a Google listing, from contractors and restaurants to funeral homes and software companies. It asks AI assistants the questions customers ask, checks the business's Google profile and website, and reports how often the business is named, which competitors are named instead and what to fix first. Every finding carries its source and date. LoopLeads is powered by Adbyrd, LLC and is currently in beta.",
       "factsTitle": "Facts",
       "facts": {
         "1": "Product: LoopLeads, a free Local Visibility Report and a paid Full AI Visibility Report",

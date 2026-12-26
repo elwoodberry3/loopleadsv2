@@ -129,6 +129,11 @@ export type DeepBuildInput = {
   expectedServices: string[];
   serviceCities: string[];
   emergencyCategory: boolean;
+  /**
+   * Emergency and licence checks apply: tuned home-service trades only. Any other Google
+   * category reports them as not applicable (LL-CR-2026-1226-001). Defaults to true.
+   */
+  tradeChecks?: boolean;
   answers: AnswerRow[];
   /** What the customer told us about other listings (S6); absent sites are "not provided". */
   listings?: {
@@ -158,6 +163,9 @@ export function categoryChecks(input: DeepBuildInput): DeepCategoryCheck[] {
     service_cities_named: cities,
     license_shown: ["license number"],
   };
+  const tradeOnly = (id: string) =>
+    !(input.tradeChecks ?? true) &&
+    (id === "emergency_service_named" || id === "license_shown");
   if (input.site.status !== "ok") {
     const reason = input.site.reason;
     return CATEGORY_CHECK_IDS.map((id) => ({
@@ -166,7 +174,7 @@ export function categoryChecks(input: DeepBuildInput): DeepCategoryCheck[] {
       found: null,
       expected: expected[id],
       evidence: "UNAVAILABLE",
-      unavailableReason: reason,
+      unavailableReason: tradeOnly(id) ? "not_applicable" : reason,
       source: "business_website",
       observedAt: at,
     }));
@@ -195,15 +203,36 @@ export function categoryChecks(input: DeepBuildInput): DeepCategoryCheck[] {
     source: "business_website",
     observedAt: at,
   });
+  const notApplicable = (
+    id: (typeof CATEGORY_CHECK_IDS)[number],
+  ): DeepCategoryCheck => ({
+    id,
+    status: "not_checked",
+    found: null,
+    expected: expected[id],
+    evidence: "UNAVAILABLE",
+    unavailableReason: "not_applicable",
+    source: "business_website",
+    observedAt: at,
+  });
+  const trade = input.tradeChecks ?? true;
   return [
-    make("core_services_named", services, services.length >= 2),
-    make("emergency_service_named", emergency, emergency.length > 0),
+    make(
+      "core_services_named",
+      services,
+      services.length >= Math.min(2, expected.core_services_named.length),
+    ),
+    trade
+      ? make("emergency_service_named", emergency, emergency.length > 0)
+      : notApplicable("emergency_service_named"),
     make(
       "service_cities_named",
       foundCities,
       foundCities.length === cities.length,
     ),
-    make("license_shown", license ? [license[1]!] : [], license !== null),
+    trade
+      ? make("license_shown", license ? [license[1]!] : [], license !== null)
+      : notApplicable("license_shown"),
   ];
 }
 

@@ -1,7 +1,7 @@
 import "server-only";
 import { queueAlert } from "@/server/alerts/store";
 import { trackEvent } from "@/server/events/store";
-import { tradeNoun } from "@/domain/report/trade";
+import { tradeNoun, tunedCategory } from "@/domain/report/trade";
 import {
   BASELINE_STEPS,
   type AiSurface,
@@ -9,10 +9,12 @@ import {
   type StepState,
   type UnavailableReason,
 } from "@/contracts/baseline-report";
+import { categoryName } from "@/contracts/category-catalog";
 import { INTERIM_CATEGORIES } from "@/contracts/categories";
 import { US_STATES } from "@/contracts/us-states";
 import {
   baselineQuestion,
+  neutralBaselineQuestion,
   buildBaselineReport,
   normalizeName,
   type AiAnswer,
@@ -81,11 +83,20 @@ const SURFACES: AiSurface[] = [
 
 /** The service in the customer's words: the category label without its explanation. */
 export function serviceTerm(categorySlug: string): string {
-  const label =
-    INTERIM_CATEGORIES.find((c) => c.slug === categorySlug)?.label ??
-    categorySlug;
-  const bare = label.replace(/\s*\(.*\)\s*/, "").trim();
-  return bare === bare.toUpperCase() ? bare : bare.toLowerCase();
+  // Tuned trades keep their own label ("plumbing"); any other category uses Google's name.
+  const tuned = tunedCategory(categorySlug);
+  const interim = tuned
+    ? INTERIM_CATEGORIES.find((c) => c.slug === tuned)?.label
+    : undefined;
+  if (interim) {
+    const bare = interim.replace(/\s*\(.*\)\s*/, "").trim();
+    return bare === bare.toUpperCase() ? bare : bare.toLowerCase();
+  }
+  const name = categoryName(categorySlug) ?? categorySlug;
+  // "Funeral home" → "funeral home"; keep acronyms and digits ("HVAC contractor", "3D …").
+  return /^[A-Z][a-z]/.test(name)
+    ? name[0]!.toLowerCase() + name.slice(1)
+    : name;
 }
 
 const hostOf = (url: string | null | undefined) => {
@@ -187,11 +198,14 @@ export async function runBaselineScan(
     target.website ?? (places.status === "found" ? places.place.website : null);
   const regionName =
     US_STATES.find((s) => s.code === target.region)?.name ?? target.region;
-  const question = baselineQuestion(
-    tradeNoun(target.categorySlug, serviceTerm(target.categorySlug)).many,
-    target.city,
-    target.region,
-  );
+  const service = serviceTerm(target.categorySlug);
+  const question = tunedCategory(target.categorySlug)
+    ? baselineQuestion(
+        tradeNoun(target.categorySlug, service).many,
+        target.city,
+        target.region,
+      )
+    : neutralBaselineQuestion(service, target.city, target.region);
 
   await mark("website", "running");
   const sitePromise: Promise<WebsiteFacts> = website

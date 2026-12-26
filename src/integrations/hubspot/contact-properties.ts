@@ -1,3 +1,4 @@
+import { categoryName } from "@/contracts/category-catalog";
 import { z } from "zod";
 import { LOCALES } from "@/contracts/locale";
 import { HUBSPOT_PROPERTIES } from "./schemas";
@@ -34,7 +35,10 @@ export function toContactProperties(
   const props: Record<string, string> = {
     [HUBSPOT_PROPERTIES.leadId]: p.leadId,
   };
-  if (p.categorySlug) props[HUBSPOT_PROPERTIES.category] = p.categorySlug;
+  // Google's category name ("Funeral home"), not the stored id (LL-CR-2026-1226-001).
+  if (p.categorySlug)
+    props[HUBSPOT_PROPERTIES.category] =
+      categoryName(p.categorySlug) ?? p.categorySlug;
   if (p.locale) props[HUBSPOT_PROPERTIES.locale] = p.locale;
   // First touch is sent once, for a new lead (null afterwards).
   const ft = p.firstTouch;

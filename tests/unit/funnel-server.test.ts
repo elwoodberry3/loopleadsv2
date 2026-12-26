@@ -238,7 +238,7 @@ describe("HubSpot contact mapping", () => {
   it("never sets lifecyclestage, and sends consent only on an explicit opt-in", () => {
     expect(toContactProperties(base)).toEqual({
       ll_lead_id: base.leadId,
-      ll_category: "hvac",
+      ll_category: "HVAC (heating and air conditioning)",
     });
     expect(
       toContactProperties({ ...base, marketingConsent: true }),

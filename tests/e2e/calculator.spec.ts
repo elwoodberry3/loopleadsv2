@@ -53,7 +53,9 @@ async function chooseCategory(page: Page) {
     .getByRole("combobox", { name: /Type of business/ })
     .and(page.locator("input"));
   await picker.fill("hvac");
-  await page.getByRole("option", { name: /HVAC/ }).click();
+  await page
+    .getByRole("option", { name: "HVAC contractor", exact: true })
+    .click();
   await page.getByLabel(/Other cities or ZIP codes/).fill("Plano, McKinney");
 }
 
@@ -438,7 +440,7 @@ test.describe("calculator with JavaScript off", () => {
   test("every step posts as a plain form", async ({ page }) => {
     await page.goto("/free-report");
     await page.getByLabel("Email").fill(uniqueEmail());
-    await page.getByLabel(/Type of business/).selectOption("plumbing");
+    await page.getByLabel(/Type of business/).fill("Plumber");
     await page.waitForTimeout(HUMAN_DELAY_MS);
     await page.getByRole("button", { name: "Request my free report" }).click();
 
@@ -447,12 +449,31 @@ test.describe("calculator with JavaScript off", () => {
     await fillLocation(page);
     await next(page).click();
     await expect(heading(page, "What you do and where")).toBeVisible();
-    // Pre-filled from the landing page; the native select needs no JavaScript.
-    await expect(page.getByLabel(/Type of business/)).toHaveValue("plumbing");
+    // Pre-filled from the landing page; the text box needs no JavaScript.
+    await expect(page.getByLabel(/Type of business/)).toHaveValue("Plumber");
     await next(page).click();
     await expect(heading(page, "Check your details")).toBeVisible();
     await page.getByRole("button", { name: "Request my report" }).click();
     // The progress page refreshes itself (meta refresh), so no JavaScript is needed.
     await expectReport(page);
+  });
+});
+
+test.describe("business type without JavaScript (LL-CR-2026-1226-001)", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("suggests Google's names when a typed type doesn't match", async ({
+    page,
+  }) => {
+    await page.goto("/free-report");
+    await page.getByLabel("Email").fill(uniqueEmail());
+    await page.getByLabel(/Type of business/).fill("funeral parlour");
+    await page.waitForTimeout(HUMAN_DELAY_MS);
+    await page.getByRole("button", { name: "Request my free report" }).click();
+    await expect(
+      page.getByText(
+        /We couldn't find that business type. Did you mean:.*Funeral home/,
+      ),
+    ).toBeVisible();
   });
 });

@@ -134,12 +134,13 @@ describe("lead form schema", () => {
     ).toBe("hvac");
   });
 
-  it("rejects a missing or invalid email and an unknown category, with error codes", () => {
+  it("rejects a missing or invalid email and an over-long category, with error codes", () => {
+    // Whether a category exists is checked on the server against the catalogue.
     const missing = leadFormSchema.safeParse({});
     expect(missing.error?.issues[0]?.message).toBe("email_required");
     const bad = leadFormSchema.safeParse({
       email: "nope",
-      category: "spaceships",
+      category: "x".repeat(121),
     });
     const messages = Object.fromEntries(
       (bad.error?.issues ?? []).map((i) => [String(i.path[0]), i.message]),

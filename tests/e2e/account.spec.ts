@@ -39,7 +39,9 @@ async function fillCalculator(page: Page) {
     .getByRole("combobox", { name: /Type of business/ })
     .and(page.locator("input"));
   await picker.fill("hvac");
-  await page.getByRole("option", { name: /HVAC/ }).click();
+  await page
+    .getByRole("option", { name: "HVAC contractor", exact: true })
+    .click();
   await next.click();
   await page.getByRole("button", { name: "Request my report" }).click();
 }

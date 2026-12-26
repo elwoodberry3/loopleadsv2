@@ -41,8 +41,12 @@ function formFields(formData: FormData): Record<string, string | undefined> {
 
 async function translator(locale: Locale) {
   const t = await getTranslations({ locale, namespace: "calculator.errors" });
-  return (code: CalculatorErrorCode | undefined) =>
-    code ? t(code) : undefined;
+  return (code: CalculatorErrorCode | undefined, suggestions?: string[]) =>
+    code === "category_unknown"
+      ? t(code, { suggestions: (suggestions ?? []).join(", ") })
+      : code
+        ? t(code)
+        : undefined;
 }
 
 /**
@@ -71,8 +75,16 @@ export async function saveCalculatorStepAction(
     case "invalid": {
       const fieldErrors: Partial<Record<CalculatorField, string>> = {};
       for (const [field, code] of Object.entries(result.fieldErrors))
-        fieldErrors[field as CalculatorField] = message(code);
-      return { status: "invalid", fieldErrors, values: result.values };
+        fieldErrors[field as CalculatorField] = message(
+          code,
+          result.categorySuggestions,
+        );
+      return {
+        status: "invalid",
+        fieldErrors,
+        values: result.values,
+        categoryName: result.categoryName,
+      };
     }
     case "error":
       return { status: "error", formError: message(result.formError) };
