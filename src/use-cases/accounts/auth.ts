@@ -97,7 +97,12 @@ export async function requestSignInCode(input: {
   }
   const sent = await provider.sendCode(email);
   if (!sent.ok) {
-    log.warn("auth.code_send_failed", { code: sent.code });
+    // Supabase's status and code say why (e.g. 500 unexpected_failure = its email sender failed).
+    log.warn("auth.code_send_failed", {
+      code: sent.code,
+      providerStatus: sent.provider?.status ?? null,
+      providerCode: sent.provider?.code ?? null,
+    });
     return {
       ok: false,
       error: sent.code === "rate_limited" ? "rate_limited" : "unavailable",

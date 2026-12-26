@@ -21,9 +21,15 @@ export type AuthFailure =
   | "provider_error";
 
 export type AuthProvider = {
-  sendCode(
-    email: string,
-  ): Promise<{ ok: true } | { ok: false; code: AuthFailure }>;
+  sendCode(email: string): Promise<
+    | { ok: true }
+    | {
+        ok: false;
+        code: AuthFailure;
+        /** Supabase's own status and error code, for logs (never personal data). */
+        provider?: { status: number | null; code: string | null };
+      }
+  >;
   verifyCode(
     email: string,
     code: string,
@@ -72,6 +78,14 @@ function toSession(raw: unknown): AuthSession | null {
     expiresIn: s.data.expires_in,
     user: { id: s.data.user.id, email: s.data.user.email },
   };
+}
+
+/** Supabase's machine error code (e.g. "signup_disabled"), safe to log; null if none. */
+function providerCodeOf(body: unknown): string | null {
+  const e = errorSchema.safeParse(body);
+  if (!e.success) return null;
+  const raw = String(e.data.error_code ?? e.data.code ?? e.data.error ?? "");
+  return /^[a-z0-9_]{1,64}$/i.test(raw) ? raw : null;
 }
 
 function failureOf(status: number, body: unknown): AuthFailure {
@@ -125,10 +139,19 @@ export function createSupabaseAuth(opts: {
         method: "POST",
         body: { email, create_user: true },
       });
-      if (!r) return { ok: false, code: "provider_error" };
+      if (!r)
+        return {
+          ok: false,
+          code: "provider_error",
+          provider: { status: null, code: "unreachable" },
+        };
       return r.status === 200
         ? { ok: true }
-        : { ok: false, code: failureOf(r.status, r.body) };
+        : {
+            ok: false,
+            code: failureOf(r.status, r.body),
+            provider: { status: r.status, code: providerCodeOf(r.body) },
+          };
     },
     async verifyCode(email, code) {
       const r = await call("/verify", {
