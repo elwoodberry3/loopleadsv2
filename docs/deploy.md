@@ -250,3 +250,11 @@ Video, poster and captions live together in a **public** Supabase Storage bucket
 the host must send CORS headers (Supabase public objects do). To change the video: upload a new
 folder, point the four `LANDING_VIDEO_*` settings at it, redeploy. Never put customer files in
 `media`.
+
+## Business categories (LL-CR-2026-1226-001)
+
+Migration 0015 adds Google's 4,032 Business Profile categories to `app.category` (source
+`gbp`). Run **DB migrate (staging)** from the PR branch, and **DB migrate (production)** after
+merge (owner approval). To update the list: replace the CSV in `db/seed/`, run
+`node scripts/gbp-categories.ts db/seed/<file>.csv`, and add a migration that inserts new rows;
+the integration test fails until the database and `src/contracts/gbp-categories.ts` match.

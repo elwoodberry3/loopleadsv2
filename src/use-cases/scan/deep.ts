@@ -1,7 +1,7 @@
 import "server-only";
 import { queueAlert } from "@/server/alerts/store";
 import { trackEvent } from "@/server/events/store";
-import { tradeNoun } from "@/domain/report/trade";
+import { tradeNoun, tunedCategory } from "@/domain/report/trade";
 import { loadListings } from "@/server/reports/listings-store";
 import type { UnavailableReason } from "@/contracts/baseline-report";
 import { DEEP_SURFACES, type DeepSurface } from "@/contracts/deep-report";
@@ -115,6 +115,8 @@ type Plan = {
   expectedServices: string[];
   serviceCities: string[];
   emergencyCategory: boolean;
+  /** Emergency and licence checks apply (tuned trades only, LL-CR-2026-1226-001). */
+  tradeChecks: boolean;
   baseline: unknown;
   self: { name: string; website: string | null };
   /** City, state and service cities, for the generic-name guard (absent in old plans). */
@@ -157,8 +159,11 @@ export async function planDeepScan(
     BASELINE_COST_CAP_USD.gemini;
   const service = serviceTerm(target.categorySlug);
   // Search for the trade ("electricians"), not the category ("electrical"), so a power
-  // utility doesn't come back as a competitor.
-  const query = `${tradeNoun(target.categorySlug, service).many} in ${target.city}, ${target.region}`;
+  // utility doesn't come back as a competitor. Any other category searches Google's own
+  // category name ("funeral home in Kalamazoo, MI").
+  const query = tunedCategory(target.categorySlug)
+    ? `${tradeNoun(target.categorySlug, service).many} in ${target.city}, ${target.region}`
+    : `${service} in ${target.city}, ${target.region}`;
   let candidates: Candidate[] = [];
   let standing: StandingPlan = {
     status: "unavailable",
@@ -227,7 +232,8 @@ export async function planDeepScan(
     maps: location ?? null,
     expectedServices: coreServices(target.categorySlug, service),
     serviceCities,
-    emergencyCategory: EMERGENCY.has(target.categorySlug),
+    emergencyCategory: EMERGENCY.has(tunedCategory(target.categorySlug) ?? ""),
+    tradeChecks: tunedCategory(target.categorySlug) !== null,
     places: [target.city, target.region, ...serviceCities],
     baseline: scan.report,
     self: {
@@ -431,6 +437,7 @@ async function processOne(
       expectedServices: plan.expectedServices,
       serviceCities: plan.serviceCities,
       emergencyCategory: plan.emergencyCategory,
+      tradeChecks: plan.tradeChecks,
       answers,
       listings,
     });

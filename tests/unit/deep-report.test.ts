@@ -449,15 +449,41 @@ describe("deep report assembly", () => {
     ).toBe(false);
   });
 
-  it("still reads reports saved with the v1 question set (snapshots never change)", () => {
+  it("still reads reports saved with older question sets (snapshots never change)", () => {
     const r = buildDeepReport(input());
-    expect(r.questionVersion).toBe("deep-2026-12-v2");
-    const old = {
-      ...r,
-      questionVersion: "deep-2026-12-v1",
-      competitors: r.competitors.map((c) => ({ ...c, area: undefined })),
-    };
-    expect(deepReportSchema.safeParse(old).success).toBe(true);
+    expect(r.questionVersion).toBe("deep-2026-12-v3");
+    for (const questionVersion of ["deep-2026-12-v1", "deep-2026-12-v2"]) {
+      const old = {
+        ...r,
+        questionVersion,
+        competitors: r.competitors.map((c) => ({ ...c, area: undefined })),
+      };
+      expect(deepReportSchema.safeParse(old).success).toBe(true);
+    }
+  });
+
+  it("marks trade-only checks not applicable outside the tuned trades (LL-CR-2026-1226-001)", () => {
+    const checks = categoryChecks(
+      input({ tradeChecks: false, expectedServices: ["funeral home"] }),
+    );
+    for (const id of ["emergency_service_named", "license_shown"])
+      expect(checks.find((c) => c.id === id)).toMatchObject({
+        status: "not_checked",
+        unavailableReason: "not_applicable",
+      });
+    expect(checks).toHaveLength(4);
+    const offline = categoryChecks(
+      input({
+        tradeChecks: false,
+        site: { status: "unavailable", reason: "no_website" },
+      }),
+    );
+    expect(
+      offline.find((c) => c.id === "license_shown")?.unavailableReason,
+    ).toBe("not_applicable");
+    expect(
+      offline.find((c) => c.id === "core_services_named")?.unavailableReason,
+    ).toBe("no_website");
   });
 
   it("checks the category on the home page, or marks it not checked with the reason", () => {

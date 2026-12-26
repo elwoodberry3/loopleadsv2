@@ -3,6 +3,10 @@ import {
   attributionTouchSchema,
   type AttributionTouch,
 } from "@/contracts/attribution";
+import {
+  categoryName,
+  resolveCategoryInput,
+} from "@/contracts/category-catalog";
 import { SESSION_MAX_AGE_SECONDS } from "@/contracts/cookies";
 import {
   LEAD_FORM_FIELDS,
@@ -49,6 +53,7 @@ export type SubmitLeadContext = {
 export type SubmittedValues = {
   email: string;
   category: string;
+  categoryName?: string;
   marketingConsent: boolean;
 };
 
@@ -57,6 +62,8 @@ export type SubmitLeadResult =
       kind: "invalid" | "rate_limited" | "error";
       fieldErrors?: Partial<Record<"email" | "category", LeadFormErrorCode>>;
       formError?: LeadFormErrorCode;
+      /** Closest category names when a typed category did not match (no JavaScript). */
+      categorySuggestions?: string[];
       values: SubmittedValues;
     }
   | { kind: "dropped" }
@@ -128,7 +135,38 @@ export async function submitLead(
             : "category_invalid";
       }
     }
-    return { kind: "invalid", fieldErrors, values };
+    // Report an unknown category alongside an email problem, not one at a time.
+    const typed = form[LEAD_FORM_FIELDS.category]?.trim();
+    let categorySuggestions: string[] | undefined;
+    if (typed && !fieldErrors.category) {
+      const match = resolveCategoryInput(typed);
+      if (!match.ok) {
+        fieldErrors.category = match.suggestions.length
+          ? "category_unknown"
+          : "category_invalid";
+        categorySuggestions = match.suggestions;
+      }
+    }
+    return { kind: "invalid", fieldErrors, categorySuggestions, values };
+  }
+
+  let categoryId: string | undefined;
+  if (parsed.data.category) {
+    const match = resolveCategoryInput(parsed.data.category);
+    if (!match.ok)
+      return {
+        kind: "invalid",
+        fieldErrors: {
+          category: match.suggestions.length
+            ? "category_unknown"
+            : "category_invalid",
+        },
+        categorySuggestions: match.suggestions,
+        values,
+      };
+    categoryId = match.id;
+    values.category = match.id;
+    values.categoryName = categoryName(match.id) ?? undefined;
   }
 
   try {
@@ -159,7 +197,7 @@ export async function submitLead(
       leadId: lead.leadId,
       leadCreated: lead.created,
       submissionId: randomUUID(),
-      categorySlug: parsed.data.category,
+      categorySlug: categoryId,
       marketingConsent: parsed.data.marketingConsent,
       consentTextVersion: CONSENT_TEXT_VERSION[ctx.locale],
       locale: ctx.locale,

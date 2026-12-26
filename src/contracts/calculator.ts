@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { CATEGORY_SLUGS } from "./categories";
 import { US_STATE_CODES } from "./us-states";
 
 /**
@@ -53,6 +52,7 @@ export const CALCULATOR_ERROR_CODES = [
   "region_required",
   "postal_code_invalid",
   "category_required",
+  "category_unknown",
   "service_area_too_many",
   "service_area_entry_too_long",
   "incomplete",
@@ -150,7 +150,12 @@ export const locationStepSchema = z.object({
 });
 
 export const serviceStepSchema = z.object({
-  category: z.enum(CATEGORY_SLUGS, { error: code("category_required") }),
+  // Google category id (picker) or typed name (no JavaScript); the server resolves it.
+  category: z
+    .string({ error: code("category_required") })
+    .trim()
+    .min(1, code("category_required"))
+    .max(120, code("category_required")),
   serviceArea: z.preprocess(
     (v) => (typeof v === "string" ? parseServiceArea(v) : (v ?? [])),
     z
@@ -213,6 +218,8 @@ export type CalculatorFormState = {
   fieldErrors?: Partial<Record<CalculatorField, string>>;
   formError?: string;
   values?: Partial<Record<CalculatorField, string>>;
+  /** Display name of a chosen category id in `values`, so the picker shows it again. */
+  categoryName?: string;
 };
 
 export const initialCalculatorFormState: CalculatorFormState = {

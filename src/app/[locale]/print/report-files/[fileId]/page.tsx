@@ -1,3 +1,4 @@
+import { categoryName } from "@/use-cases/categories";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
@@ -78,7 +79,8 @@ export default async function PrintReportPage({
           categoryLabel={
             tCategory.has(print.report.business.categorySlug)
               ? tCategory(print.report.business.categorySlug)
-              : print.report.business.categorySlug
+              : (categoryName(print.report.business.categorySlug) ??
+                print.report.business.categorySlug)
           }
           printed
         />

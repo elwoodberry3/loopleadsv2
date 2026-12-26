@@ -155,20 +155,25 @@ export async function DeepReportBody({
               </tr>
             </thead>
             <tbody>
-              {report.styles.map((row) => (
-                <tr key={row.style} className="border-b border-neutral-200">
-                  <th scope="row" className={`${td} text-left font-semibold`}>
-                    {t(`styles.${row.style}`)}
-                  </th>
-                  {row.results.map((r) => (
-                    <td key={r.surface} className={td}>
-                      {r.answered > 0
-                        ? t("share", { named: r.named, answered: r.answered })
-                        : t("noAnswers")}
-                    </td>
-                  ))}
-                </tr>
-              ))}
+              {report.styles
+                // A style with no questions (emergency, outside the tuned trades) is left out.
+                .filter((row) =>
+                  report.appendix.some((q) => q.style === row.style),
+                )
+                .map((row) => (
+                  <tr key={row.style} className="border-b border-neutral-200">
+                    <th scope="row" className={`${td} text-left font-semibold`}>
+                      {t(`styles.${row.style}`)}
+                    </th>
+                    {row.results.map((r) => (
+                      <td key={r.surface} className={td}>
+                        {r.answered > 0
+                          ? t("share", { named: r.named, answered: r.answered })
+                          : t("noAnswers")}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
             </tbody>
           </table>
         </div>
@@ -295,36 +300,39 @@ export async function DeepReportBody({
         <h2 className={h2}>{t("categoryTitle")}</h2>
         <p className="mt-1 text-slate-500">{t("categoryIntro")}</p>
         <ul className="mt-4 flex flex-col gap-3">
-          {report.categoryChecks.map((c) => {
-            const missing = c.expected.filter(
-              (e) => !(c.found ?? []).includes(e),
-            );
-            return (
-              <li
-                key={c.id}
-                className="rounded-xl border border-neutral-200 p-4"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold text-navy-900">
-                    {t(`categoryChecks.${c.id}.title`)}
-                  </span>
-                  <span
-                    className={`rounded-full px-3 py-0.5 text-sm font-semibold ${STATUS_CLASS[c.status]}`}
-                  >
-                    {tb(`status.${c.status}`)}
-                  </span>
-                </div>
-                <p className="mt-2 text-slate-500">
-                  {c.status === "not_checked"
-                    ? reason(c.unavailableReason)
-                    : t(`categoryChecks.${c.id}.${c.status}`, {
-                        found: list(c.found ?? []),
-                        missing: list(missing),
-                      })}
-                </p>
-              </li>
-            );
-          })}
+          {report.categoryChecks
+            // Trade-only checks (emergency, licence) don't apply to other categories.
+            .filter((c) => c.unavailableReason !== "not_applicable")
+            .map((c) => {
+              const missing = c.expected.filter(
+                (e) => !(c.found ?? []).includes(e),
+              );
+              return (
+                <li
+                  key={c.id}
+                  className="rounded-xl border border-neutral-200 p-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold text-navy-900">
+                      {t(`categoryChecks.${c.id}.title`)}
+                    </span>
+                    <span
+                      className={`rounded-full px-3 py-0.5 text-sm font-semibold ${STATUS_CLASS[c.status]}`}
+                    >
+                      {tb(`status.${c.status}`)}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-slate-500">
+                    {c.status === "not_checked"
+                      ? reason(c.unavailableReason)
+                      : t(`categoryChecks.${c.id}.${c.status}`, {
+                          found: list(c.found ?? []),
+                          missing: list(missing),
+                        })}
+                  </p>
+                </li>
+              );
+            })}
         </ul>
       </Card>
 

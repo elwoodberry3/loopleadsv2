@@ -15,3 +15,4 @@ blob-report
 
 # drizzle-kit owns its generated migration metadata
 db/migrations/meta
+src/contracts/gbp-categories.ts

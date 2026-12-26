@@ -43,6 +43,11 @@ async function interimCategoryCount() {
     select count(*)::int as n from app.category where source = 'interim'`;
   return row!.n;
 }
+async function googleCategoryCount() {
+  const [row] = await sql<{ n: number }[]>`
+    select count(*)::int as n from app.category where source = 'gbp'`;
+  return row!.n;
+}
 async function rlsEnabled(table: string) {
   const [row] = await sql<{ on: boolean }[]>`
     select relrowsecurity as on from pg_class where oid = ${`app.${table}`}::regclass`;
@@ -61,7 +66,7 @@ describe("migrations", () => {
   it("apply cleanly to a fresh database", async () => {
     await runMigrations(url());
     expect(await appTableCount()).toBe(23);
-    expect(await appliedCount()).toBe(15);
+    expect(await appliedCount()).toBe(16);
     expect(await rlsEnabled("lead")).toBe(true);
     expect(await rlsEnabled("purchase")).toBe(true);
     expect(await functionExists("hit_rate_limit")).toBe(true);
@@ -81,22 +86,34 @@ describe("migrations", () => {
 
   it("are idempotent when re-run", async () => {
     await runMigrations(url());
-    expect(await appliedCount()).toBe(15);
+    expect(await appliedCount()).toBe(16);
   });
 
-  it("roll back 1 step (funnel measures) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 1)).toEqual([
+  it("roll back 1 step (Google categories) and re-apply", async () => {
+    expect(await googleCategoryCount()).toBe(4032);
+    expect(await rollbackMigrations(url(), 1)).toEqual(["0015_gbp_categories"]);
+    expect(await googleCategoryCount()).toBe(0);
+    expect(await interimCategoryCount()).toBe(34);
+    await runMigrations(url());
+    expect(await googleCategoryCount()).toBe(4032);
+    expect(await appliedCount()).toBe(16);
+  });
+
+  it("roll back 2 steps (funnel measures) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 2)).toEqual([
+      "0015_gbp_categories",
       "0014_funnel_measures",
     ]);
     expect(await functionExists("funnel_measures")).toBe(false);
     expect(await functionExists("event_measures")).toBe(true);
     await runMigrations(url());
     expect(await functionExists("funnel_measures")).toBe(true);
-    expect(await appliedCount()).toBe(15);
+    expect(await appliedCount()).toBe(16);
   });
 
-  it("roll back 2 steps (events and retention) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 2)).toEqual([
+  it("roll back 3 steps (events and retention) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 3)).toEqual([
+      "0015_gbp_categories",
       "0014_funnel_measures",
       "0013_events_retention",
     ]);
@@ -105,11 +122,12 @@ describe("migrations", () => {
     await runMigrations(url());
     expect(await functionExists("retention_sweep")).toBe(true);
     expect(await rlsEnabled("app_event")).toBe(true);
-    expect(await appliedCount()).toBe(15);
+    expect(await appliedCount()).toBe(16);
   });
 
-  it("roll back 3 steps (acquisition) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 3)).toEqual([
+  it("roll back 4 steps (acquisition) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 4)).toEqual([
+      "0015_gbp_categories",
       "0014_funnel_measures",
       "0013_events_retention",
       "0012_acquisition",
@@ -121,11 +139,12 @@ describe("migrations", () => {
     expect(await columnExists("report_request", "acquisition_channel")).toBe(
       true,
     );
-    expect(await appliedCount()).toBe(15);
+    expect(await appliedCount()).toBe(16);
   });
 
-  it("roll back 4 steps (listings and settings) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 4)).toEqual([
+  it("roll back 5 steps (listings and settings) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 5)).toEqual([
+      "0015_gbp_categories",
       "0014_funnel_measures",
       "0013_events_retention",
       "0012_acquisition",
@@ -136,11 +155,12 @@ describe("migrations", () => {
     await runMigrations(url());
     expect(await functionExists("set_account_locale")).toBe(true);
     expect(await rlsEnabled("business_listing")).toBe(true);
-    expect(await appliedCount()).toBe(15);
+    expect(await appliedCount()).toBe(16);
   });
 
-  it("roll back 5 steps (paid delivery) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 5)).toEqual([
+  it("roll back 6 steps (paid delivery) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 6)).toEqual([
+      "0015_gbp_categories",
       "0014_funnel_measures",
       "0013_events_retention",
       "0012_acquisition",
@@ -151,11 +171,12 @@ describe("migrations", () => {
     expect(await appTableCount()).toBe(21);
     await runMigrations(url());
     expect(await functionExists("undelivered_paid_reports")).toBe(true);
-    expect(await appliedCount()).toBe(15);
+    expect(await appliedCount()).toBe(16);
   });
 
-  it("roll back 6 steps (deep scan) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 6)).toEqual([
+  it("roll back 7 steps (deep scan) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 7)).toEqual([
+      "0015_gbp_categories",
       "0014_funnel_measures",
       "0013_events_retention",
       "0012_acquisition",
@@ -168,11 +189,12 @@ describe("migrations", () => {
     await runMigrations(url());
     expect(await functionExists("start_deep_scan")).toBe(true);
     expect(await rlsEnabled("scan_answer")).toBe(true);
-    expect(await appliedCount()).toBe(15);
+    expect(await appliedCount()).toBe(16);
   });
 
-  it("roll back 7 steps (report files) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 7)).toEqual([
+  it("roll back 8 steps (report files) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 8)).toEqual([
+      "0015_gbp_categories",
       "0014_funnel_measures",
       "0013_events_retention",
       "0012_acquisition",
@@ -186,11 +208,12 @@ describe("migrations", () => {
     await runMigrations(url());
     expect(await functionExists("claim_report_files")).toBe(true);
     expect(await rlsEnabled("report_file")).toBe(true);
-    expect(await appliedCount()).toBe(15);
+    expect(await appliedCount()).toBe(16);
   });
 
-  it("roll back 8 steps (free limit) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 8)).toEqual([
+  it("roll back 9 steps (free limit) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 9)).toEqual([
+      "0015_gbp_categories",
       "0014_funnel_measures",
       "0013_events_retention",
       "0012_acquisition",
@@ -203,11 +226,12 @@ describe("migrations", () => {
     expect(await functionExists("recent_free_report")).toBe(false);
     await runMigrations(url());
     expect(await functionExists("recent_free_report")).toBe(true);
-    expect(await appliedCount()).toBe(15);
+    expect(await appliedCount()).toBe(16);
   });
 
-  it("roll back 9 steps (accounts) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 9)).toEqual([
+  it("roll back 10 steps (accounts) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 10)).toEqual([
+      "0015_gbp_categories",
       "0014_funnel_measures",
       "0013_events_retention",
       "0012_acquisition",
@@ -221,11 +245,12 @@ describe("migrations", () => {
     expect(await functionExists("ensure_account")).toBe(false);
     await runMigrations(url());
     expect(await functionExists("ensure_account")).toBe(true);
-    expect(await appliedCount()).toBe(15);
+    expect(await appliedCount()).toBe(16);
   });
 
-  it("roll back 10 steps (purchases) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 10)).toEqual([
+  it("roll back 11 steps (purchases) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 11)).toEqual([
+      "0015_gbp_categories",
       "0014_funnel_measures",
       "0013_events_retention",
       "0012_acquisition",
@@ -241,11 +266,12 @@ describe("migrations", () => {
     expect(await appTableCount()).toBe(17);
     await runMigrations(url());
 
-    expect(await appliedCount()).toBe(15);
+    expect(await appliedCount()).toBe(16);
   });
 
-  it("roll back 11 steps (scan jobs) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 11)).toEqual([
+  it("roll back 12 steps (scan jobs) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 12)).toEqual([
+      "0015_gbp_categories",
       "0014_funnel_measures",
       "0013_events_retention",
       "0012_acquisition",
@@ -261,11 +287,12 @@ describe("migrations", () => {
     expect(await functionExists("claim_scan_runs")).toBe(false);
     await runMigrations(url());
 
-    expect(await appliedCount()).toBe(15);
+    expect(await appliedCount()).toBe(16);
   });
 
-  it("roll back 12 steps (lead locale) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 12)).toEqual([
+  it("roll back 13 steps (lead locale) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 13)).toEqual([
+      "0015_gbp_categories",
       "0014_funnel_measures",
       "0013_events_retention",
       "0012_acquisition",
@@ -282,11 +309,12 @@ describe("migrations", () => {
     expect(await leadHasLocale()).toBe(false);
     await runMigrations(url());
     expect(await leadHasLocale()).toBe(true);
-    expect(await appliedCount()).toBe(15);
+    expect(await appliedCount()).toBe(16);
   });
 
-  it("roll back 13 steps (intake functions and seed) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 13)).toEqual([
+  it("roll back 14 steps (intake functions and seed) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 14)).toEqual([
+      "0015_gbp_categories",
       "0014_funnel_measures",
       "0013_events_retention",
       "0012_acquisition",
@@ -305,11 +333,12 @@ describe("migrations", () => {
     expect(await interimCategoryCount()).toBe(0);
     await runMigrations(url());
 
-    expect(await appliedCount()).toBe(15);
+    expect(await appliedCount()).toBe(16);
   });
 
-  it("roll back 14 steps (security layer) and re-apply", async () => {
-    expect(await rollbackMigrations(url(), 14)).toEqual([
+  it("roll back 15 steps (security layer) and re-apply", async () => {
+    expect(await rollbackMigrations(url(), 15)).toEqual([
+      "0015_gbp_categories",
       "0014_funnel_measures",
       "0013_events_retention",
       "0012_acquisition",
@@ -329,11 +358,12 @@ describe("migrations", () => {
     expect(await appliedCount()).toBe(1);
     await runMigrations(url());
     expect(await rlsEnabled("lead")).toBe(true);
-    expect(await appliedCount()).toBe(15);
+    expect(await appliedCount()).toBe(16);
   });
 
   it("roll back completely and re-apply", async () => {
     expect(await rollbackMigrations(url(), "all")).toEqual([
+      "0015_gbp_categories",
       "0014_funnel_measures",
       "0013_events_retention",
       "0012_acquisition",
@@ -354,6 +384,6 @@ describe("migrations", () => {
     expect(await appliedCount()).toBe(0);
     await runMigrations(url());
     expect(await appTableCount()).toBe(23);
-    expect(await appliedCount()).toBe(15);
+    expect(await appliedCount()).toBe(16);
   });
 });

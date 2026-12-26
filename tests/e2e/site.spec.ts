@@ -129,7 +129,9 @@ test.describe("public website (S7)", () => {
       .getByRole("combobox", { name: /Type of business/ })
       .and(page.locator("input"))
       .fill("hvac");
-    await page.getByRole("option", { name: /HVAC/ }).click();
+    await page
+      .getByRole("option", { name: "HVAC contractor", exact: true })
+      .click();
     await next.click();
     await page.getByRole("button", { name: "Request my report" }).click();
     await expect(page).toHaveURL(/\/account\/reports\/[0-9a-f-]{36}$/, {

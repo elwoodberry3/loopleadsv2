@@ -13,10 +13,11 @@ import { dataModeSchema } from "./report-snapshot";
  */
 export const DEEP_SCHEMA_VERSION = 1 as const;
 export const DEEP_METHODOLOGY = "deep-2026-12-v1" as const;
-export const DEEP_QUESTION_VERSION = "deep-2026-12-v2" as const;
+export const DEEP_QUESTION_VERSION = "deep-2026-12-v3" as const;
 /** Every question set a stored snapshot may carry; snapshots are never rewritten. */
 export const DEEP_QUESTION_VERSIONS = [
   "deep-2026-12-v1",
+  "deep-2026-12-v2",
   DEEP_QUESTION_VERSION,
 ] as const;
 

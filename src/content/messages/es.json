@@ -4,7 +4,7 @@
   },
   "meta": {
     "siteTitle": "LoopLeads",
-    "siteDescription": "LoopLeads muestra a los negocios de servicios locales cómo aparecen en Google y en los asistentes de inteligencia artificial.",
+    "siteDescription": "LoopLeads muestra a los negocios locales cómo aparecen en Google y en los asistentes de inteligencia artificial.",
     "landingTitle": "LoopLeads — Informe Gratuito de Visibilidad Local",
     "checkTitle": "Su solicitud — LoopLeads",
     "privacyTitle": "Aviso de privacidad — LoopLeads",
@@ -17,7 +17,7 @@
     "closeMenu": "Cerrar menú"
   },
   "minimalHome": {
-    "body": "LoopLeads muestra a los negocios de servicios locales cómo aparecen en Google y en los asistentes de inteligencia artificial."
+    "body": "LoopLeads muestra a los negocios locales cómo aparecen en Google y en los asistentes de inteligencia artificial."
   },
   "landing": {
     "headline": "Vea cómo aparece su negocio cuando los clientes de su zona preguntan a Google y a los asistentes de IA.",
@@ -60,10 +60,9 @@
     "categoryLabel": "Tipo de negocio",
     "categoryHint": "Nos ayuda a hacer las preguntas que hacen sus clientes.",
     "optional": "(opcional)",
-    "categoryChoose": "Elija su tipo de negocio",
-    "categorySearchPlaceholder": "Empiece a escribir, p. ej. plomería",
+    "categorySearchPlaceholder": "Empiece a escribir, p. ej. plomero o panadería",
     "categoryListLabel": "Tipos de negocio",
-    "categoryNoMatch": "Ningún tipo coincide. Puede dejar este campo en blanco.",
+    "categoryNoMatch": "Ningún tipo de negocio coincide. Pruebe otra palabra o deje este campo en blanco.",
     "honeypotLabel": "Deje este campo vacío",
     "sending": "Enviando…",
     "privacyLink": "Aviso de privacidad",
@@ -71,7 +70,8 @@
       "email_required": "Escriba su correo electrónico.",
       "email_too_long": "Ese correo electrónico es demasiado largo.",
       "email_invalid": "Escriba un correo electrónico válido, como nombre@ejemplo.com.",
-      "category_invalid": "Elija un tipo de negocio de la lista.",
+      "category_invalid": "Elija su tipo de negocio de la lista.",
+      "category_unknown": "No encontramos ese tipo de negocio. ¿Quiso decir: {suggestions}?",
       "form_expired": "Esta página estuvo abierta mucho tiempo. Envíe el formulario de nuevo.",
       "rate_limited": "Demasiados intentos. Espere unos minutos y vuelva a intentarlo.",
       "server_error": "Algo salió mal de nuestro lado. Vuelva a intentarlo en un momento.",
@@ -134,8 +134,8 @@
     },
     "intros": {
       "business": "Usamos el nombre de su negocio para buscarlo en resultados de búsqueda y respuestas de IA.",
-      "location": "Esto define el mercado local que revisamos. Muchos oficios no muestran una dirección, y no hay problema.",
-      "service": "Las preguntas que probamos dependen de su oficio y de la zona donde trabaja.",
+      "location": "Esto define el mercado local que revisamos. Muchos negocios no muestran una dirección, y no hay problema.",
+      "service": "Las preguntas que probamos dependen de su tipo de negocio y de la zona donde trabaja.",
       "review": "Confirme que todo esté correcto antes de que preparemos su {product}."
     },
     "fields": {
@@ -171,11 +171,10 @@
       }
     },
     "optional": "(opcional)",
-    "chooseCategory": "Elija su tipo de negocio",
-    "categorySearch": "Empiece a escribir, p. ej. plomería",
+    "categorySearch": "Empiece a escribir, p. ej. plomero o panadería",
     "categoryList": "Tipos de negocio",
     "chooseState": "Elija un estado",
-    "categoryNoMatch": "No hay coincidencias. Elija el tipo más parecido.",
+    "categoryNoMatch": "Ningún tipo de negocio coincide. Pruebe otra palabra, como «restaurante» o «contratista».",
     "back": "Atrás",
     "save": "Guardar para después",
     "next": "Siguiente",
@@ -202,6 +201,7 @@
       "region_required": "Elija su estado.",
       "postal_code_invalid": "Escriba un código postal de 5 dígitos.",
       "category_required": "Elija su tipo de negocio.",
+      "category_unknown": "No encontramos ese tipo de negocio. ¿Quiso decir: {suggestions}?",
       "service_area_too_many": "Indique hasta 5 ciudades o códigos postales.",
       "service_area_entry_too_long": "Cada ciudad o código postal debe tener 60 caracteres o menos.",
       "incomplete": "Faltan algunos datos. Revise cada paso.",
@@ -824,13 +824,13 @@
     },
     "home": {
       "metaTitle": "LoopLeads: ¿la IA recomienda su negocio?",
-      "metaDescription": "Vea con qué frecuencia ChatGPT y Gemini nombran su negocio de servicios locales, a quién nombran en su lugar y qué corregir primero. Empiece gratis.",
+      "metaDescription": "Vea con qué frecuencia ChatGPT y Gemini nombran su negocio local, a quién nombran en su lugar y qué corregir primero. Empiece gratis.",
       "eyebrow": "Visibilidad local, medida",
       "title": "Descubra si los asistentes de IA recomiendan su negocio o a su competencia.",
       "subtitle": "LoopLeads les hace a ChatGPT y Gemini las preguntas que hacen sus clientes, revisa su perfil de Google y su sitio web, y le muestra dónde está, con cada respuesta registrada.",
       "ctaPrimary": "Obtener mi informe gratis",
       "ctaSecondary": "Ver cómo funciona",
-      "trustLine": "Empiece gratis. Sin contraseña y sin tarjeta de crédito. Hecho para negocios de climatización, plomería, electricidad y otros servicios para el hogar.",
+      "trustLine": "Empiece gratis. Sin contraseña y sin tarjeta de crédito. Hecho para cualquier negocio local con ficha en Google.",
       "proofTitle": "En beta con",
       "figures": {
         "reports": "Informes entregados, al {date}",
@@ -855,7 +855,7 @@
       },
       "howTitle": "Cómo funciona",
       "how": {
-        "step1": "Díganos el nombre de su negocio, la ciudad y su oficio. Toma unos dos minutos.",
+        "step1": "Díganos el nombre de su negocio, la ciudad y su tipo de negocio. Toma unos dos minutos.",
         "step2": "Revisamos su perfil de Google y su sitio web, y preguntamos a los asistentes de IA sobre su zona.",
         "step3": "Su informe aparece en su cuenta, con un PDF que puede guardar y compartir."
       },
@@ -955,7 +955,7 @@
       "metaTitle": "Informe Completo de Visibilidad en IA — LoopLeads",
       "eyebrow": "Informe completo",
       "title": "Informe Completo de Visibilidad en IA",
-      "intro": "Todo lo que los asistentes de IA dicen sobre su oficio en su zona, medido con el cuidado suficiente para actuar.",
+      "intro": "Todo lo que los asistentes de IA dicen sobre su tipo de negocio en su zona, medido con el cuidado suficiente para actuar.",
       "ctaFull": "Empezar con el informe gratuito",
       "sections": {
         "inside": {
@@ -965,7 +965,7 @@
             "2": "Visibilidad en IA por estilo de pregunta: el mejor, emergencias, servicios específicos, vecindarios, precio, reseñas, comparaciones",
             "3": "A quién nombra la IA en su lugar, con calificaciones y número de reseñas en Google",
             "4": "Su posición en Google frente a los 10 primeros resultados locales",
-            "5": "Revisiones para su oficio, como páginas de servicios y número de licencia",
+            "5": "Revisiones para su tipo de negocio, como los servicios y las zonas que nombra su sitio web",
             "6": "Coherencia de sus fichas, incluidas las que usted nos indique",
             "7": "Un plan de acción de hasta ocho pasos",
             "8": "Cada pregunta y un resumen de las respuestas, con fuentes, modelo y fecha"
@@ -1070,8 +1070,8 @@
         "who": {
           "title": "Para quién es",
           "items": {
-            "1": "Negocios de servicios para el hogar con más de una ubicación o zona de servicio",
-            "2": "Agencias de marketing que atienden a negocios de servicios locales",
+            "1": "Negocios locales con más de una ubicación o zona de servicio",
+            "2": "Agencias de marketing que atienden a negocios locales",
             "3": "Equipos que quieren que se actúe sobre los hallazgos, no solo recibirlos"
           }
         },
@@ -1094,7 +1094,7 @@
       "metaTitle": "Nosotros — LoopLeads",
       "eyebrow": "Nosotros",
       "title": "Medimos lo que la IA les dice a sus clientes.",
-      "intro": "Cada vez más personas preguntan a asistentes de IA a quién llamar. LoopLeads muestra a los negocios de servicios locales lo que esos asistentes dicen realmente, para que actúen con datos.",
+      "intro": "Cada vez más personas preguntan a asistentes de IA a quién llamar. LoopLeads muestra a los negocios locales lo que esos asistentes dicen realmente, para que actúen con datos.",
       "sections": {
         "why": {
           "title": "Por qué existe LoopLeads",
@@ -1120,9 +1120,9 @@
       "title": "Kit de prensa",
       "intro": "Descripciones, datos y recursos de marca para escribir sobre LoopLeads.",
       "shortTitle": "Descripción breve",
-      "short": "LoopLeads muestra a los negocios de servicios locales con qué frecuencia los recomiendan asistentes de IA como ChatGPT y Gemini, a quién recomiendan en su lugar y qué corregir primero.",
+      "short": "LoopLeads muestra a los negocios locales con qué frecuencia los recomiendan asistentes de IA como ChatGPT y Gemini, a quién recomiendan en su lugar y qué corregir primero.",
       "longTitle": "Descripción extensa",
-      "long": "LoopLeads es un informe de visibilidad para negocios de servicios locales, como contratistas de climatización, plomería y electricidad. Hace a los asistentes de IA las preguntas que hacen los clientes, revisa el perfil de Google y el sitio web del negocio, e informa con qué frecuencia se nombra al negocio, a qué competidores se nombra en su lugar y qué corregir primero. Cada hallazgo indica su fuente y su fecha. LoopLeads funciona con Adbyrd, LLC y actualmente está en beta.",
+      "long": "LoopLeads es un informe de visibilidad para cualquier negocio local con ficha en Google, desde contratistas y restaurantes hasta funerarias y empresas de software. Hace a los asistentes de IA las preguntas que hacen los clientes, revisa el perfil de Google y el sitio web del negocio, e informa con qué frecuencia se nombra al negocio, a qué competidores se nombra en su lugar y qué corregir primero. Cada hallazgo indica su fuente y su fecha. LoopLeads funciona con Adbyrd, LLC y actualmente está en beta.",
       "factsTitle": "Datos",
       "facts": {
         "1": "Producto: LoopLeads, un Informe Gratuito de Visibilidad Local y un Informe Completo de Visibilidad en IA de pago",

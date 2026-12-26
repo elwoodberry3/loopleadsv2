@@ -62,6 +62,10 @@ paid analysis and help. Read `docs/build-plan.md` for the phase you are working 
   banner (`ll_consent`; Tag Manager and campaign attribution cookies only after Accept, removed
   after Reject; Consent Mode). New banner/footer/privacy copy approved 2026-12-25 (owner,
   counsel; Spanish by Marisol Ortiz-Rivera).
+- LL-CR-2026-1226-001 business categories for any business (APPROVED 2026-12-26; Claude Doc
+  https://claude.ai/artifact/8ABLcBRbWKGBZjEfcP6s2u), branch `claude/gbp-categories`, migration
+  0015: Google's category list in the picker, report wording for any category, site copy for
+  any local business (EN + ES approved).
 - Production database migrated 2026-12-19 (all 15 migrations, DB migrate (production) run
   50555214477).
 - Merged 2026-12-11: Slice C free baseline report (PR #20, migration 0004) and Stripe test-mode
@@ -115,7 +119,7 @@ Never treat PROPOSED or OPEN as settled. If a task depends on an OPEN item, stop
 | Calculator (Slice B) | 4 steps: business name + website; street (optional), city, state, ZIP; confirm category + up to 5 service cities/ZIPs; review. Manual entry today; Google Places matching to be added | APPROVED (2026-12-05) |
 | Google Places API | Business matching and profile data, for the business and its competitors | APPROVED (2026-12-10) |
 | HubSpot business fields | `ll_business_name`, `ll_city`, `ll_state` sent after the calculator | APPROVED (2026-12-05) |
-| Category list (D6) | Interim curated list in `src/contracts/categories.ts`; final source still OPEN | APPROVED as interim (2026-11-28) |
+| Category list (D6, LL-CR-2026-1226-001) | Google Business Profile categories (4,032, US English) from the owner-supplied export `db/seed/gbp-categories-us-en-2026-12-25.csv` → `src/contracts/gbp-categories.ts` (generated) + migration 0015; primary category only; server-side type-ahead `/api/categories`. The 34 interim categories stay for existing rows and are the tuned trades (Google ids alias to them); every other category gets neutral, singular report wording with no emergency questions (`deep-2026-12-v3`). Google's Business Profile API list to replace the export when access is granted | APPROVED (2026-12-26; replaces 2026-11-28 interim) |
 | LL-CR-2026-001 sequencing | Revenue path first: scan spike + Slices B–E, then F2–F4 (`docs/cr/traceability.md`) | APPROVED (2026-12-04; replaces 2026-12-03 order) |
 | Domains, i18n, acquisition/geo, events, visualization | ADR-0004 to ADR-0008 | APPROVED (2026-12-03) |
 | Languages | English at `/`, Spanish at `/es` (next-intl). Spanish copy reviewer: Marisol Ortiz-Rivera; Spanish launches with English | APPROVED (2026-12-03; Spanish release 2026-12-19) |

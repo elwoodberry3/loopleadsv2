@@ -10,11 +10,7 @@ import {
 } from "@/contracts/lead-form";
 import { LOCALE_FIELD, type Locale } from "@/contracts/locale";
 import { track } from "./analytics";
-import {
-  CategoryPicker,
-  type CategoryOption,
-  type CategoryPickerCopy,
-} from "./category-picker";
+import { CategoryPicker, type CategoryPickerCopy } from "./category-picker";
 
 export type LeadFormCopy = {
   title: string;
@@ -34,20 +30,13 @@ export type LeadFormCopy = {
 
 type Props = {
   action: (state: LeadFormState, formData: FormData) => Promise<LeadFormState>;
-  categories: readonly CategoryOption[];
   copy: LeadFormCopy;
   locale: Locale;
   /** Localized path of the privacy notice. */
   privacyHref: string;
 };
 
-export function LeadForm({
-  action,
-  categories,
-  copy,
-  locale,
-  privacyHref,
-}: Props) {
+export function LeadForm({ action, copy, locale, privacyHref }: Props) {
   const [state, formAction, pending] = useActionState(
     action,
     initialLeadFormState,
@@ -123,8 +112,12 @@ export function LeadForm({
           <CategoryPicker
             id="lead-category"
             name={LEAD_FORM_FIELDS.category}
-            options={categories}
-            defaultValue={values.category}
+            defaultValue={
+              values.category && values.categoryName
+                ? { id: values.category, name: values.categoryName }
+                : null
+            }
+            defaultText={values.category}
             describedBy={describedBy}
             invalid={invalid}
             copy={copy.picker}

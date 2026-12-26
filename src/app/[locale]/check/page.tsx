@@ -35,11 +35,11 @@ import {
   type CalculatorStep,
   type FieldStep,
 } from "@/contracts/calculator";
-import { INTERIM_CATEGORIES } from "@/contracts/categories";
 import { COOKIES } from "@/contracts/cookies";
 import type { Locale } from "@/contracts/locale";
 import { US_STATES } from "@/contracts/us-states";
 import { Link } from "@/i18n/navigation";
+import { categoryName } from "@/use-cases/categories";
 import { isFunnelEnabled } from "@/use-cases/funnel";
 import { getCalculatorView } from "@/use-cases/intake/calculator";
 import { availableLocales, isLocaleAvailable } from "@/use-cases/locale";
@@ -124,17 +124,17 @@ export default async function CheckPage({
     getTranslations("product"),
   ]);
   const product = tProduct("freeName");
-  const categories = INTERIM_CATEGORIES.map((c) => ({
-    slug: c.slug,
-    label: tCategory(c.slug),
-  }));
-  const categoryLabel = (slug: string | undefined) =>
-    categories.find((c) => c.slug === slug)?.label ?? null;
+  // Interim categories have translated labels; Google's are English names.
+  const categoryLabel = (id: string | undefined) =>
+    !id ? null : tCategory.has(id) ? tCategory(id) : categoryName(id);
+
   const stateName = (code: string | undefined) =>
     US_STATES.find((s) => s.code === code)?.name ?? null;
   const stepLabel = (step: CalculatorStep) => t(`steps.${step}`);
   const index = CALCULATOR_STEPS.indexOf(view.step);
   const v = view.values;
+  const chosenId = v.category;
+  const chosenName = categoryLabel(chosenId);
   const label = (f: CalculatorField) => t(`fields.${f}.label`);
 
   const fieldCopy = {} as StepFormCopy["fields"];
@@ -226,7 +226,11 @@ export default async function CheckPage({
                 step={view.step as FieldStep}
                 action={saveCalculatorStepAction}
                 values={v}
-                categories={categories}
+                selectedCategory={
+                  chosenId && chosenName
+                    ? { id: chosenId, name: chosenName }
+                    : null
+                }
                 states={US_STATES}
                 locale={locale}
                 copy={{
@@ -241,7 +245,6 @@ export default async function CheckPage({
                   chooseState: t("chooseState"),
                   fields: fieldCopy,
                   picker: {
-                    choose: t("chooseCategory"),
                     searchPlaceholder: t("categorySearch"),
                     listLabel: t("categoryList"),
                     noMatch: t("categoryNoMatch"),

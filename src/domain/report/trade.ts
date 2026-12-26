@@ -41,9 +41,66 @@ const TRADES: Record<string, TradeNoun> = {
   siding: { one: "siding contractor", many: "siding contractors" },
 };
 
+/**
+ * Google categories that are one of the 34 tuned trades (LL-CR-2026-1226-001, C4): they
+ * keep the trade's wording, services and emergency questions. Closest match where Google
+ * has no exact name (foundation repair, mold remediation, water heater, solar).
+ */
+const TUNED_ALIASES: Record<string, string> = {
+  "gcid:hvac_contractor": "hvac",
+  "gcid:air_conditioning_contractor": "hvac",
+  "gcid:plumber": "plumbing",
+  "gcid:electrician": "electrical",
+  "gcid:roofing_contractor": "roofing",
+  "gcid:general_contractor": "general-contracting",
+  "gcid:remodeler": "home-remodeling",
+  "gcid:kitchen_remodeler": "kitchen-bath-remodeling",
+  "gcid:bathroom_remodeler": "kitchen-bath-remodeling",
+  "gcid:landscaper": "landscaping",
+  "gcid:lawn_care_service": "lawn-care",
+  "gcid:tree_service": "tree-service",
+  "gcid:pest_control_service": "pest-control",
+  "gcid:house_cleaning_service": "house-cleaning",
+  "gcid:carpet_cleaning_service": "carpet-cleaning",
+  "gcid:painter": "painting",
+  "gcid:flooring_contractor": "flooring",
+  "gcid:garage_door_supplier": "garage-door",
+  "gcid:handyman": "handyman",
+  "gcid:pool_cleaning_service": "pool-spa",
+  "gcid:swimming_pool_contractor": "pool-spa",
+  "gcid:fence_contractor": "fencing",
+  "gcid:concrete_contractor": "concrete-masonry",
+  "gcid:masonry_contractor": "concrete-masonry",
+  "gcid:water_damage_restoration_service": "water-damage-restoration",
+  "gcid:septic_system_service": "septic",
+  "gcid:solar_energy_company": "solar",
+  "gcid:window_installation_service": "windows-doors",
+  "gcid:gutter_cleaning_service": "gutters",
+  "gcid:gutter_service": "gutters",
+  "gcid:siding_contractor": "siding",
+  "gcid:insulation_contractor": "insulation",
+  "gcid:appliance_repair_service": "appliance-repair",
+  "gcid:locksmith": "locksmith",
+  "gcid:junk_removal_service": "junk-removal",
+};
+
+/** The tuned trade a stored category belongs to, or null for any other category. */
+export function tunedCategory(categorySlug: string): string | null {
+  if (!categorySlug.startsWith("gcid:")) return categorySlug;
+  return TUNED_ALIASES[categorySlug] ?? null;
+}
+
+/** Tuned trades that the alias table maps Google ids to (for tests). */
+export const TUNED_ALIAS_IDS = Object.keys(TUNED_ALIASES);
+
+/**
+ * Trade nouns for tuned trades. Any other category has no reliable plural, so it is
+ * phrased in the singular with Google's name (see domain/deep/questions).
+ */
 export function tradeNoun(categorySlug: string, service: string): TradeNoun {
+  const tuned = tunedCategory(categorySlug);
   return (
-    TRADES[categorySlug] ?? {
+    (tuned ? TRADES[tuned] : undefined) ?? {
       one: `${service} company`,
       many: `${service} companies`,
     }

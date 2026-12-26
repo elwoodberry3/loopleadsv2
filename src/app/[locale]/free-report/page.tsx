@@ -6,7 +6,6 @@ import { Vsl } from "@/components/landing/vsl";
 import { Card } from "@/components/ui/card";
 import { ConsentGtm } from "@/components/site/consent-gtm";
 import { PublicShell } from "@/components/site/site-page";
-import { INTERIM_CATEGORIES } from "@/contracts/categories";
 import type { Locale } from "@/contracts/locale";
 import { localeAlternates } from "@/i18n/metadata";
 import { getPathname } from "@/i18n/navigation";
@@ -41,22 +40,17 @@ const WHAT_YOU_GET = ["where", "who", "gaps"] as const;
 const HOW_IT_WORKS = ["step1", "step2", "step3"] as const;
 
 async function Landing({ locale }: { locale: Locale }) {
-  const [t, tForm, tConsent, tVideo, tCategory, tProduct] = await Promise.all([
+  const [t, tForm, tConsent, tVideo, tProduct] = await Promise.all([
     getTranslations("landing"),
     getTranslations("leadForm"),
     getTranslations("consent"),
     getTranslations("video"),
-    getTranslations("categories"),
     getTranslations("product"),
   ]);
   const product = tProduct("freeName");
   const video = getLandingVideo(locale);
   const gtmId = getGtmId();
   const videoTitle = t("videoTitle");
-  const categories = INTERIM_CATEGORIES.map((c) => ({
-    slug: c.slug,
-    label: tCategory(c.slug),
-  }));
   return (
     <PublicShell
       locale={locale}
@@ -99,7 +93,6 @@ async function Landing({ locale }: { locale: Locale }) {
           >
             <LeadForm
               action={submitLeadAction}
-              categories={categories}
               locale={locale}
               privacyHref={getPathname({ href: "/privacy", locale })}
               copy={{
@@ -116,7 +109,6 @@ async function Landing({ locale }: { locale: Locale }) {
                 honeypotLabel: tForm("honeypotLabel"),
                 privacyLink: tForm("privacyLink"),
                 picker: {
-                  choose: tForm("categoryChoose"),
                   searchPlaceholder: tForm("categorySearchPlaceholder"),
                   listLabel: tForm("categoryListLabel"),
                   noMatch: tForm("categoryNoMatch"),

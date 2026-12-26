@@ -1,7 +1,6 @@
 import "server-only";
 import type { AttributionTouch } from "@/contracts/attribution";
 import { eq } from "drizzle-orm";
-import type { CategorySlug } from "@/contracts/categories";
 import type { Locale } from "@/contracts/locale";
 import { tables, withOrg } from "@/server/db";
 import { recordEvent } from "@/server/events/store";
@@ -11,7 +10,8 @@ export type LeadSubmission = {
   leadId: string;
   leadCreated: boolean;
   submissionId: string;
-  categorySlug: CategorySlug | undefined;
+  /** Catalogue id (Google category id, or an interim slug), already resolved. */
+  categorySlug: string | undefined;
   marketingConsent: boolean;
   consentTextVersion: string;
   locale: Locale;

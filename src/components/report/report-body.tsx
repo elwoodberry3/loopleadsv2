@@ -1,3 +1,4 @@
+import { categoryName } from "@/contracts/category-catalog";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { BaselineReport, StepState } from "@/contracts/baseline-report";
 import type { Locale } from "@/contracts/locale";
@@ -39,7 +40,9 @@ export async function ReportBody({
     <BaselineResults
       locale={locale}
       report={report.report}
-      categoryLabel={tCategory.has(slug) ? tCategory(slug) : slug}
+      categoryLabel={
+        tCategory.has(slug) ? tCategory(slug) : (categoryName(slug) ?? slug)
+      }
       price={format.number(DEEP_REPORT_PRICE_CENTS / 100, {
         style: "currency",
         currency: "USD",
